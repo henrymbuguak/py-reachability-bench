@@ -57,8 +57,8 @@ def check(data: dict[str, Any], clones: Path | None) -> list[str]:
             problems.append(f"{label}: commit is not a full 40-character SHA")
         if p["framework"] not in FRAMEWORKS:
             problems.append(f"{label}: framework {p['framework']!r} not in {sorted(FRAMEWORKS)}")
-        if p["selection"] not in {"hand", "rule-v1"}:
-            problems.append(f"{label}: selection must be hand or rule-v1")
+        if p["selection"] != "hand" and not re.fullmatch(r"rule-v\d+", str(p["selection"])):
+            problems.append(f"{label}: selection must be hand or rule-v<version>")
         if p["role"] not in ROLES:
             problems.append(f"{label}: role {p['role']!r} not in {sorted(ROLES)}")
         if p["role"] == "tuning" and not p.get("why_tuning"):

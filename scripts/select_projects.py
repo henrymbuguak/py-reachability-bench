@@ -2,15 +2,16 @@
 # requires-python = ">=3.12"
 # dependencies = ["pyyaml==6.0.3", "packaging==24.2", "markdown-it-py==3.0.0", "docutils==0.21.2"]
 # ///
-"""Run SELECTION.md (version 1): save the searches, then apply criteria 1 to 6 in search order.
+"""Run SELECTION.md (version 2): save the searches, then apply criteria 1 to 6 in search order.
 
     uv run scripts/select_projects.py search                 # saves selection/search-<today>/
     uv run scripts/select_projects.py run --snapshot DATE --work DIR [--no-install]
 
 `run` appends one entry per candidate to selection/log.yaml and resumes where the log stops, so
-it can be interrupted. It stops at 30 included projects or when the lists run out. Candidates
-are cloned into DIR. Their code never runs on this machine: the classifier only reads files, and
-dependencies are installed inside the official python:<minor> Docker image.
+it can be interrupted. Included projects are logged with selection: rule-v2. It stops at 30
+included projects or when the lists run out. Candidates are cloned into DIR. Their code never
+runs on this machine: the classifier only reads files, and dependencies are installed inside the
+official python:<minor> Docker image.
 
 --no-install stops each candidate after criterion 5 and logs it as "pending install". That's for
 dry runs only; a pending entry is never counted as included.
@@ -41,7 +42,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import classify_application  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-RULE_VERSION = 1
+RULE_VERSION = 2
 FRAMEWORKS = ["django", "flask", "fastapi"]
 QUERY = ("{fw} in:name,description,topics,readme language:Python stars:>=100 archived:false"
          " fork:false")
@@ -294,7 +295,7 @@ def lockfile_pins(root: Path, name: str) -> dict[str, str] | None:
         lock = tomllib.loads(path.read_text())
         return {p["name"].lower(): p["version"] for p in lock.get("package", [])
                 if "default" in p.get("groups", ["default"])}
-    return None  # uv.lock: cannot exist before the 2021 cutoff; never reached for version 1
+    return None  # uv.lock: cannot exist before the 2021 cutoff; never reached under this rule
 
 
 def dockerfile_requirements(root: Path) -> list[str]:
@@ -472,7 +473,7 @@ def decide(item: dict[str, Any], fw: str, rank: int, position: int, snapshot: st
     entry["python_tried"] = tried
     if used is None:
         return done("excluded", 6, "dependencies do not install")
-    return done("included", None, None, python=used)
+    return done("included", None, None, python=used, selection=f"rule-v{RULE_VERSION}")
 
 
 def cmd_run(args: argparse.Namespace) -> int:

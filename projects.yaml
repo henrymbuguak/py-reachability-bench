@@ -10,8 +10,8 @@
 #   A project moves from held-out to tuning, for good, as soon as anyone reads its code or its
 #   sweep to write a rule, or changes a tool because of its results. It never moves back.
 #
-# selection: hand (chosen before SELECTION.md existed; reported as a separate tier) or rule-v1
-#   (chosen by SELECTION.md version 1; only these make the headline held-out figure).
+# selection: hand (chosen before SELECTION.md existed; reported as a separate tier) or rule-vN
+#   (chosen by SELECTION.md version N; only these make the headline held-out figure).
 #
 # python: the version the project itself states at the commit, with where it says so; null when
 #   it states none. The harness records the version it actually runs.

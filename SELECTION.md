@@ -1,8 +1,13 @@
 # How new projects are chosen
 
-**Version 1, approved and frozen on 30 November 2026.** Nothing below has been run yet. The
-approved text is tagged `selection-v1` in this repository. Any later change becomes version 2
-with a dated entry under "Changes", and projects chosen under version 1 keep that version.
+**Version 2, approved and frozen on 30 November 2026.** Nothing below has been run yet, and
+no project was chosen under version 1. Each approved text is tagged in this repository
+(`selection-v1`, `selection-v2`). Any later change becomes a new version with a dated entry
+under "Changes", and projects keep the version they were chosen under.
+
+`scripts/select_projects.py` runs this rule, and `scripts/classify_application.py` is criterion
+2. The text and the scripts are meant to say the same thing; where they differ, the scripts
+win, and the difference is fixed in the next version.
 
 ## Why there is a rule
 
@@ -141,7 +146,15 @@ one that fails is recorded as `failed_at_criterion` with its reason.
 
    "Based on", "derived from" and "ported from" don't exclude: those projects have their own
    code.
-4. **An OSI-approved licence** file (SPDX-identifiable) at the chosen commit.
+4. **An OSI-approved licence** file at the root at the chosen commit, named `LICENSE`,
+   `LICENCE` or `COPYING`, optionally with `.md`, `.txt` or `.rst`. The licence is identified by
+   phrases from its own text: the script lists the phrases for each SPDX licence it knows (MIT,
+   BSD-2-Clause, BSD-3-Clause, Apache-2.0, GPL-2.0, GPL-3.0, LGPL-2.1, LGPL-3.0, AGPL-3.0,
+   MPL-2.0, EUPL-1.2, ISC, Zlib, Unlicense), and all of a licence's phrases must appear. A
+   licence's text can name another one; GPL-3.0, for example, mentions the Affero licence. So if
+   several match, the one whose first phrase comes earliest in the file wins, and a tie goes to
+   the more specific licence (BSD-3-Clause before BSD-2-Clause). No match means "no OSI
+   licence".
 5. **At least 10 exact pins** in its production dependency file (defined below). Exact means
    `==` in a requirements file, or any locked version in a lockfile. Ten is a pragmatic minimum,
    chosen so a project has enough dependency surface to produce several alerts. It's arbitrary
@@ -158,10 +171,15 @@ The first rule that matches, at the chosen commit:
 
 1. A lockfile at the root: `poetry.lock`, `Pipfile.lock`, `pdm.lock` or `uv.lock`, taking only its
    main or default group, never dev, test or optional groups. If there are several, the first in
-   this list wins.
-2. The requirements file named in the project's own production install step: the `pip install
-   -r` in its root `Dockerfile` (the final stage), or its deployment documentation linked from
-   the README. Includes it pulls in with `-r` are followed.
+   this list wins. A `poetry.lock` without per-package categories (Poetry 1.5 and later) gives
+   its main group as the closure of the `[tool.poetry.dependencies]` in `pyproject.toml`
+   through the lockfile's dependency lists.
+2. The requirements files installed in the project's own production install step, which is the
+   final stage of its root `Dockerfile`: **every** file passed to `pip install -r` there, in
+   order, except names caught by the rule below. Includes they pull in with `-r` are followed,
+   and the pins are pooled. Deployment documentation is not read, because it isn't
+   machine-readable. A project whose final stage installs no requirements file (for example, it
+   installs a built wheel) falls through to rule 3.
 3. `requirements.txt` at the root.
 4. The first that exists of `requirements/production.txt`, `requirements/prod.txt`,
    `requirements/deploy.txt`, `requirements/base.txt`, `requirements/common.txt` and
@@ -244,7 +262,7 @@ After selection stops, 40 logged criterion-2 decisions are drawn at random, 20 i
 excluded, with the seed set to the search snapshot's date as an integer (`YYYYMMDD`). Someone
 who didn't run the selection judges each one by hand as application or not, from the README and
 the tree. The disagreement rate is published as the test's estimated error, with an exact 95%
-interval. Under version 1 the audit **never changes a decision**. A high error rate can only
+interval. Under this version the audit **never changes a decision**. A high error rate can only
 lead to a version 2 for a later snapshot.
 
 ### The funnel
@@ -270,3 +288,13 @@ held-out bound can be quoted without them.
 ## Changes
 
 - 2026-11-30: version 1 approved and frozen, after three rounds of external review.
+- 2026-11-30: version 2, before the search was run, so no project was ever chosen under
+  version 1. Writing the selection runner showed three places where version 1 left room for
+  judgment; version 2 writes the runner's mechanical reading into the rule:
+  - the production install step is read from the Dockerfile only; linked deployment
+    documentation is dropped;
+  - when the final stage installs several requirements files, all of them count;
+  - licences are identified by fixed phrases, with an order for overlapping matches.
+
+  It also states how a `poetry.lock` without categories gives its main group, and that the
+  scripts are the reference.
