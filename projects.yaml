@@ -8,7 +8,10 @@
 #   held-out  nobody has tuned anything on this project. Only these count toward the headline
 #             false-clear bound, which is run once per release and published unchanged.
 #   A project moves from held-out to tuning, for good, as soon as anyone reads its code or its
-#   sweep to write a rule. It never moves back.
+#   sweep to write a rule, or changes a tool because of its results. It never moves back.
+#
+# selection: hand (chosen before SELECTION.md existed; reported as a separate tier) or rule-v1
+#   (chosen by SELECTION.md version 1; only these make the headline held-out figure).
 #
 # python: the version the project itself states at the commit, with where it says so; null when
 #   it states none. The harness records the version it actually runs.
@@ -22,13 +25,13 @@
 schema: 1
 
 projects:
-  # --- tuning ------------------------------------------------------------------------------
   - name: shop
     repo: https://github.com/henrymbuguak/Shopping-Cart-Using-Django-2.0-and-Python-3.6
     commit: 1aa90f67f4559a36d8049d8a2d3fe622791ee95c
     commit_date: 2017-12-30
     framework: django
     licence: null # no licence file; the dataset maintainer owns this repository
+    selection: hand
     role: tuning
     python: null # README says 3.6; Django 2.0 is run on 3.8, as 3.6 is no longer installable
     requirements: [requirements.txt]
@@ -41,6 +44,7 @@ projects:
     commit_date: 2020-12-03
     framework: django
     licence: GPL-3.0-only
+    selection: hand
     role: tuning
     python: null
     requirements: [requirements.txt]
@@ -53,6 +57,7 @@ projects:
     commit_date: 2021-05-26
     framework: django
     licence: BSD-3-Clause
+    selection: hand
     role: tuning
     python: {version: "3.9", source: docker/Dockerfile}
     requirements: [requirements.txt]
@@ -65,23 +70,25 @@ projects:
     commit_date: 2021-05-31
     framework: django
     licence: BSD-2-Clause
+    selection: hand
     role: tuning
     python: {version: "3.8.9", source: runtime.txt}
     requirements: [requirements.txt]
     settings: null
     why_tuning: plotly, Faker, PyYAML and other rules written against its import sweep
 
-  # --- held-out ----------------------------------------------------------------------------
   - name: djangogirls
     repo: https://github.com/DjangoGirls/djangogirls
     commit: a20a44996a2bab088e3ce36e6ec0fcdb5c4f5b22
     commit_date: 2021-05-10
     framework: django
     licence: BSD-3-Clause
-    role: held-out
+    selection: hand
+    role: tuning
     python: {version: "3.5", source: .travis.yml}
     requirements: [requirements.txt]
     settings: djangogirls.settings
+    why_tuning: a django-extensions rule was written because this project was blocked by it (dropped before publication); moved 2026-11-30
 
   - name: fastapi-realworld
     repo: https://github.com/nsidnev/fastapi-realworld-example-app
@@ -89,6 +96,7 @@ projects:
     commit_date: 2021-02-14
     framework: fastapi
     licence: MIT
+    selection: hand
     role: held-out
     python: {version: "3.8.1", source: Dockerfile}
     requirements: [poetry.lock]
@@ -100,6 +108,7 @@ projects:
     commit_date: 2021-06-01
     framework: django
     licence: BSD-3-Clause
+    selection: hand
     role: held-out
     python: {version: "3.9.0", source: runtime.txt}
     requirements: [requirements.txt]
@@ -111,6 +120,7 @@ projects:
     commit_date: 2021-06-01
     framework: django
     licence: BSD-3-Clause
+    selection: hand
     role: held-out
     python: {version: "3.9", source: Dockerfile}
     requirements: [requirements/default.txt]
@@ -122,6 +132,7 @@ projects:
     commit_date: 2021-06-01
     framework: django
     licence: MIT
+    selection: hand
     role: held-out
     python: {version: "3.6", source: tox.ini}
     requirements: [requirements/deploy.txt] # "for our production systems"; includes pip.txt
@@ -133,6 +144,7 @@ projects:
     commit_date: 2021-05-26
     framework: django
     licence: BSD-3-Clause
+    selection: hand
     role: held-out
     python: {version: "3.6", source: Dockerfile}
     requirements: [requirements/prod.txt]
@@ -144,10 +156,12 @@ projects:
     commit_date: 2021-06-01
     framework: django
     licence: Apache-2.0
-    role: held-out
+    selection: hand
+    role: tuning
     python: {version: "3.6", source: .github/workflows (lowest of the matrix)}
     requirements: [requirements.txt]
     settings: netbox.settings # manage.py lives in netbox/
+    why_tuning: a gunicorn rule was written because this project was blocked by it (dropped before publication); moved 2026-11-30
 
   - name: ralph
     repo: https://github.com/allegro/ralph
@@ -155,6 +169,7 @@ projects:
     commit_date: 2021-05-25
     framework: django
     licence: Apache-2.0
+    selection: hand
     role: held-out
     python: {version: "3.6", source: .github/workflows}
     requirements: [requirements/prod.txt]
@@ -166,6 +181,7 @@ projects:
     commit_date: 2021-05-07
     framework: django
     licence: MIT
+    selection: hand
     role: held-out
     python: {version: "3.6", source: compose/django/Dockerfile}
     requirements: [requirements.txt]
@@ -177,6 +193,7 @@ projects:
     commit_date: 2021-05-19
     framework: flask
     licence: BSD-3-Clause
+    selection: hand
     role: held-out
     python: null # setup.py says only >3.5
     requirements: [requirements.txt]
@@ -188,6 +205,7 @@ projects:
     commit_date: 2021-06-01
     framework: fastapi
     licence: Apache-2.0
+    selection: hand
     role: held-out
     python: {version: "3.8", source: Dockerfile}
     requirements: [requirements-base.txt]
@@ -199,6 +217,7 @@ projects:
     commit_date: 2021-05-14
     framework: flask
     licence: BSD-2-Clause
+    selection: hand
     role: held-out
     python: {version: "3.7", source: Dockerfile}
     requirements: [requirements.txt]
@@ -210,6 +229,7 @@ projects:
     commit_date: 2021-06-01
     framework: flask
     licence: Apache-2.0
+    selection: hand
     role: held-out
     python: {version: "3.7", source: Dockerfile}
     requirements: [requirements.txt]

@@ -13,3 +13,10 @@
   `SELECTION.md`). On known cases it includes 17 of 17 applications and excludes 5 of 5
   non-applications and 19 of 20 web libraries.
 - `HELD-OUT.md`: roles, sealing and hash commitments for held-out material.
+
+### Changed
+
+- djangogirls and netbox move to tuning: rules were written because they were blocked (both
+  dropped before publication). 11 projects remain held out.
+- Each project records `selection` (`hand` or `rule-v1`); hand-picked projects are a separate
+  tier and never make the headline held-out figure.

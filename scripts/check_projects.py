@@ -28,7 +28,7 @@ REPO = re.compile(r"^https://github\.com/([\w.-]+)/([\w.-]+)$")
 FRAMEWORKS = {"django", "flask", "fastapi"}
 ROLES = {"tuning", "held-out"}
 REQUIRED = {"name", "repo", "commit", "commit_date", "framework", "licence", "role", "python",
-            "requirements", "settings"}
+            "requirements", "settings", "selection"}
 MIN_PROJECTS = 10
 
 
@@ -57,6 +57,8 @@ def check(data: dict[str, Any], clones: Path | None) -> list[str]:
             problems.append(f"{label}: commit is not a full 40-character SHA")
         if p["framework"] not in FRAMEWORKS:
             problems.append(f"{label}: framework {p['framework']!r} not in {sorted(FRAMEWORKS)}")
+        if p["selection"] not in {"hand", "rule-v1"}:
+            problems.append(f"{label}: selection must be hand or rule-v1")
         if p["role"] not in ROLES:
             problems.append(f"{label}: role {p['role']!r} not in {sorted(ROLES)}")
         if p["role"] == "tuning" and not p.get("why_tuning"):
