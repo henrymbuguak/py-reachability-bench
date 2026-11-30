@@ -369,9 +369,11 @@ def stated_python(root: Path) -> tuple[str | None, str | None]:
     if (root / "Dockerfile").is_file():
         stages = re.findall(r"^\s*FROM\s+(\S+)", (root / "Dockerfile").read_text(), re.M | re.I)
         if stages and stages[-1].lower().startswith("python:"):
-            v = minor(stages[-1])
-            if v:
-                return v, "Dockerfile"
+            # Only a tag that starts with the version states one: "3.8-slim" does, while
+            # "3-alpine3.12" names a major only (3.12 is the Alpine release).
+            m = re.match(r"(3\.\d+)(?:\D|$)", stages[-1].split(":", 1)[1])
+            if m:
+                return m.group(1), "Dockerfile"
     for name in ("setup.py", "setup.cfg"):
         if (root / name).is_file():
             text = (root / name).read_text()

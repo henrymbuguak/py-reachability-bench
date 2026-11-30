@@ -24,3 +24,8 @@
   dropped before publication). 11 projects remain held out.
 - Each project records `selection` (`hand` or `rule-v<version>`); hand-picked projects are a separate
   tier and never make the headline held-out figure.
+- Selection run on search snapshot 2026-11-30 under `SELECTION.md` version 3: 25 held-out
+  projects added (`selection: rule-v3`), 42 pinned in all. The funnel, the corrections and the
+  known errors are in `selection/README.md`.
+- `select_projects.py`: installs from a writable copy, retries clones, reads the Python version
+  only from a tag that starts with it, and appends correction entries (`--redo`).

@@ -25,7 +25,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 SHA = re.compile(r"^[0-9a-f]{40}$")
 REPO = re.compile(r"^https://github\.com/([\w.-]+)/([\w.-]+)$")
-FRAMEWORKS = {"django", "flask", "fastapi"}
+FRAMEWORKS = {"django", "flask", "fastapi", "none"}
 ROLES = {"tuning", "held-out"}
 REQUIRED = {"name", "repo", "commit", "commit_date", "framework", "licence", "role", "python",
             "requirements", "settings", "selection"}
@@ -108,7 +108,7 @@ def check_clone(p: dict[str, Any], clones: Path) -> list[str]:
         if git("cat-file", "-t", f"{p['commit']}:{f}") != "blob":
             problems.append(f"{label}: {f} not in the commit")
     py = p["python"]
-    if isinstance(py, dict):
+    if isinstance(py, dict) and not str(py["source"]).startswith("selection/"):
         source = str(py["source"]).split(" ")[0]
         if git("cat-file", "-t", f"{p['commit']}:{source}") not in {"blob", "tree"}:
             problems.append(f"{label}: python source {source} not in the commit")

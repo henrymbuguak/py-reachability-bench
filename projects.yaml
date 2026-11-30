@@ -235,6 +235,311 @@ projects:
     requirements: [requirements.txt]
     settings: null
 
+  # --- chosen by SELECTION.md version 3, search snapshot 2026-11-30 ---
+  - name: paperless-ngx
+    repo: https://github.com/paperless-ngx/paperless-ngx
+    github_id: 458648791
+    commit: fcc4ecd007e9fbcc6d05f7d83de6d198c39ab149
+    commit_date: 2021-05-29
+    framework: django
+    licence: GPL-3.0
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.7", source: selection/log.yaml}
+    requirements: [Pipfile.lock]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: posthog
+    repo: https://github.com/PostHog/posthog
+    github_id: 235901813
+    commit: cc04325a808f2c5b67abd8456fca8a66904e0a1d
+    commit_date: 2021-05-31
+    framework: django
+    licence: MIT
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: linkding
+    repo: https://github.com/sissbruecker/linkding
+    github_id: 194212327
+    commit: 2fb0bb122443eb1b6cfe07e80d166df40a43b151
+    commit_date: 2021-05-14
+    framework: django
+    licence: MIT
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.9", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: inventree
+    repo: https://github.com/inventree/InvenTree
+    github_id: 85894461
+    commit: 96624d1175a54212cc9fb6133bd3812f1dfd0f48
+    commit_date: 2021-06-01
+    framework: django
+    licence: MIT
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.7", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: simple-login-app
+    repo: https://github.com/simple-login/app
+    github_id: 228877522
+    commit: 22096cae66402b6a6dccb7fb54ccf33ce5306253
+    commit_date: 2021-05-31
+    framework: flask
+    licence: MIT
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.7", source: selection/log.yaml}
+    requirements: [poetry.lock]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: djangoblog
+    repo: https://github.com/liangliangyy/DjangoBlog
+    github_id: 72640835
+    commit: 1008ee62b72d417b58ed028f9c1e030d5e9f0950
+    commit_date: 2021-05-14
+    framework: django
+    licence: MIT
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.6", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: proxypool
+    repo: https://github.com/Python3WebSpider/ProxyPool
+    github_id: 96698133
+    commit: 1de4f95d3ac8b7fc1657f8e4fd127b263709be0a
+    commit_date: 2021-06-01
+    framework: flask
+    licence: MIT
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.6", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: django-defectdojo
+    repo: https://github.com/DefectDojo/django-DefectDojo
+    github_id: 31028375
+    commit: acdca8fb2ab0c59430d6088f688ee5fa6834fb08
+    commit_date: 2021-05-31
+    framework: django
+    licence: BSD-3-Clause
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.7", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: mediacms
+    repo: https://github.com/mediacms-io/mediacms
+    github_id: 321785127
+    commit: 171b9f84d7b9d6ed32d9002d46ad159c7ea0dc08
+    commit_date: 2021-05-31
+    framework: django
+    licence: AGPL-3.0
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: greaterwms
+    repo: https://github.com/GreaterWMS/GreaterWMS
+    github_id: 266941405
+    commit: ffde84dbe7bedda02dbf5ba3487e5e427e7281a1
+    commit_date: 2021-05-31
+    framework: django
+    licence: Apache-2.0
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.7", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: nyaa
+    repo: https://github.com/nyaadevs/nyaa
+    github_id: 91119673
+    commit: 4fe0ff5b1aa7ec7c9bb2667d97e10ce2a318c676
+    commit_date: 2020-07-12
+    framework: flask
+    licence: GPL-3.0
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.7", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: pinry
+    repo: https://github.com/pinry/pinry
+    github_id: 8568252
+    commit: be519cc754645ec08ebd1f012d3bce30f8bcef84
+    commit_date: 2021-05-31
+    framework: django
+    licence: BSD-2-Clause
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.7", source: selection/log.yaml}
+    requirements: [Pipfile.lock]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: aswan
+    repo: https://github.com/momosecurity/aswan
+    github_id: 191920852
+    commit: 5ef9766e3bef815f5bcc63becd3eef172ca9a8b6
+    commit_date: 2021-05-11
+    framework: django
+    licence: LGPL-2.1
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.6", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: opencve
+    repo: https://github.com/opencve/opencve
+    github_id: 298383750
+    commit: c7a86dba7020bb63786893b80a2be6c6632353b2
+    commit_date: 2021-05-15
+    framework: flask
+    licence: Apache-2.0
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.6", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: alerta
+    repo: https://github.com/alerta/alerta
+    github_id: 3877327
+    commit: 3511ec02318c93fa568e9a25a2978c9943102b59
+    commit_date: 2021-05-23
+    framework: flask
+    licence: Apache-2.0
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: bookwyrm
+    repo: https://github.com/bookwyrm-social/bookwyrm
+    github_id: 236415735
+    commit: 9a57abcd3d491c1a0d958468f184bcf5da41b5bc
+    commit_date: 2021-05-27
+    framework: django
+    licence: MIT
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.9", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: tubesync
+    repo: https://github.com/meeb/tubesync
+    github_id: 314975143
+    commit: 72dfe51a469566d09a0faaa25a6e648cb5ba73fd
+    commit_date: 2021-05-27
+    framework: django
+    licence: AGPL-3.0
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.7", source: selection/log.yaml}
+    requirements: [Pipfile.lock]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: indico
+    repo: https://github.com/indico/indico
+    github_id: 2113067
+    commit: 6dea57afc69fefabbb0b266995b97a8851590fc7
+    commit_date: 2021-05-31
+    framework: flask
+    licence: MIT
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.9", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: django-crm
+    repo: https://github.com/Django-CRM/Django-CRM
+    github_id: 92284018
+    commit: 3f889e0f02ae9fd3d79fca6962db8d27fdf4cc7b
+    commit_date: 2021-04-18
+    framework: django
+    licence: MIT
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.6", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: ipproxytool
+    repo: https://github.com/awolfly9/IPProxyTool
+    github_id: 75624435
+    commit: 4e4e3aadd30a75f74393b54e8077568b6a58a813
+    commit_date: 2021-03-10
+    framework: flask
+    licence: MIT
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.6", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: photonix
+    repo: https://github.com/photonixapp/photonix
+    github_id: 84252717
+    commit: b82ba0934dfe2d9df2523c0d7c437947ed490c4b
+    commit_date: 2021-04-18
+    framework: django
+    licence: AGPL-3.0
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: fx-private-relay
+    repo: https://github.com/mozilla/fx-private-relay
+    github_id: 190652903
+    commit: 63c8ff34430f73de06f35037a360d7f9dde7c27f
+    commit_date: 2021-05-28
+    framework: django
+    licence: MPL-2.0
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.7", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: etesync-server
+    repo: https://github.com/etesync/server
+    github_id: 111317770
+    commit: 43d5af32d72d5f59de7f31698076becf2430ccaa
+    commit_date: 2021-04-17
+    framework: django
+    licence: AGPL-3.0
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.6", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation (HELD-OUT.md)
+  - name: openapi-python-client
+    repo: https://github.com/openapi-generators/openapi-python-client
+    github_id: 240776275
+    commit: 47a0e93bdb23985cedf069e0ba0d4900240aa4ca
+    commit_date: 2021-05-24
+    framework: none # pins no web framework: a CLI tool the application test let through (a Typer `app = typer.Typer()`); kept, as version 3 decides
+    licence: MIT
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.6", source: selection/log.yaml}
+    requirements: [poetry.lock]
+    settings: null # left for Curation (HELD-OUT.md)
+
+  - name: shynet
+    repo: https://github.com/milesmcc/shynet
+    github_id: 254441446
+    commit: a4785b1a0cf2fab5b1293dd722ea7117c2e64275
+    commit_date: 2021-05-23
+    framework: django
+    licence: Apache-2.0
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.6", source: selection/log.yaml}
+    requirements: [Pipfile.lock]
+    settings: null # left for Curation (HELD-OUT.md)
+    note: included by a correction entry (first excluded because the runner read the Alpine tag as the Python version)
+
+
 # Candidates screened in and left out, with the reason. They stay listed so the selection can be
 # checked: nothing was dropped for how a tool scored on it.
 excluded:
