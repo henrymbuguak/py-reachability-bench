@@ -147,12 +147,21 @@ def git(repo: Path, *args: str, check: bool = True) -> str:
 
 def clone(item: dict[str, Any], work: Path) -> Path:
     dest = work / item["full_name"].replace("/", "__")
-    if not dest.exists():
-        subprocess.run(["git", "clone", "--quiet", "--filter=blob:none", "--no-checkout",
-                        "--single-branch", "--branch", item["default_branch"],
-                        item["clone_url"], str(dest)], check=True, capture_output=True,
-                       env={**os.environ, "GIT_LFS_SKIP_SMUDGE": "1", "GIT_TERMINAL_PROMPT": "0"})
-    return dest
+    if dest.exists():
+        return dest
+    # Network faults are retried; a clone that still fails stops the run without a decision.
+    for attempt in range(4):
+        out = subprocess.run(["git", "clone", "--quiet", "--filter=blob:none", "--no-checkout",
+                              "--single-branch", "--branch", item["default_branch"],
+                              item["clone_url"], str(dest)], capture_output=True, text=True,
+                             env={**os.environ, "GIT_LFS_SKIP_SMUDGE": "1",
+                                  "GIT_TERMINAL_PROMPT": "0"})
+        if out.returncode == 0:
+            return dest
+        subprocess.run(["rm", "-rf", str(dest)], check=False)
+        if attempt < 3:
+            time.sleep(30 * (attempt + 1))
+    raise RuntimeError(f"clone failed 4 times: {out.stderr.strip()[-300:]}")
 
 
 def choose_commit(repo: Path, branch: str) -> tuple[str | None, str | None]:
