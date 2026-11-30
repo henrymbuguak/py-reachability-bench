@@ -30,84 +30,118 @@ approximate 95% upper bound, assuming independent groups", never just "the 95% b
   common infrastructure. Different package versions can share most of their code. Any of these
   can make one tool error recur across many groups, and then the true bound is wider than the
   stated one.
-- **Partly handled by the rule.** Exact duplicates and declared forks are excluded (criterion 2).
+- **Partly handled by the rule.** Forks are left out of the search, and renames, mirrors and
+  declared copies are excluded (criterion 3).
 
 ## Population
 
 The population the rule can actually reach is narrower than "Python web applications", and the
 results describe only it:
 
-> Public GitHub repositories with at least 100 stars, written in Python, that **advertise
-> Django, Flask or FastAPI as a repository topic**, describe themselves as an application, were
-> active in the year before the cutoff, **declare their production dependencies with at least 10
-> exact pins or a lockfile**, and whose dependencies still install.
+> Public GitHub repositories with at least 100 stars, mainly written in Python, that **name
+> Django, Flask or FastAPI in their name, description, topics or README**, have an application
+> entry point or a platform deployment manifest, were active in the year before the cutoff,
+> **declare their production dependencies with at least 10 exact pins or a lockfile**, and whose
+> dependencies still install.
 
 Each clause narrows it in a known direction:
 
-- **Topic advertising.** Many mature projects never set GitHub topics, or set them
-  inconsistently. They aren't reachable at all, however popular they are.
+- **Naming the framework.** A project that never names its framework is unreachable, however
+  popular. Measured on the 17 hand-picked applications already pinned: a topic-only search
+  reaches 9 of them; this search reaches 14. Redash, dispatch and readthedocs.org never name
+  their framework and would be missed. Topics were read in November 2026 and READMEs at the
+  pinned commits, so the figures are approximate.
 - **Stars.** Star-ranked selection favours mature, popular, well-documented projects.
+- **The application test.** It's mechanical, so it misclassifies some projects (see criterion 2
+  for how often, on known cases).
 - **Exact pins.** Projects with lockfiles or pinned, reproducible deployments are much more
   likely to pass. Projects from the same era that used loose version ranges are
   disproportionately excluded.
 - **Installing.** Projects whose dependencies no longer install are excluded, and they skew
   older and less maintained.
 
-Results say nothing, on their own, about private or in-house applications, less popular ones, or
-ones with loose dependency specifications.
+Results say nothing, on their own, about private or in-house applications, less popular ones,
+ones that never name their framework, or ones with loose dependency specifications. The funnel
+(below) is published so readers can see how much each clause removed.
 
 ## Candidate source
 
 1. Run each of these GitHub repository searches once, through the REST search API
-   (`sort=stars`, `order=desc`, first 300 results), and save the raw responses, with the date,
-   in `selection/search-<date>/<framework>.json`:
-   - `language:Python topic:django stars:>=100 archived:false fork:false`
-   - the same with `topic:flask`
-   - the same with `topic:fastapi`
+   (`sort=stars`, `order=desc`, first 300 results), and save the raw responses in
+   `selection/search-<YYYY-MM-DD>/<framework>.json`. The folder's date is the **search
+   snapshot** id, and every log entry names it.
+   - `django in:name,description,topics,readme language:Python stars:>=100 archived:false fork:false`
+   - the same with `flask`
+   - the same with `fastapi`
 2. **Search order** is fixed by those saved files and nothing else. Each list is in the order the
    API returned it (descending stars at search time). The three lists are interleaved by rank:
    django #1, flask #1, fastapi #1, django #2, and so on. A list that runs out is skipped. A
    repository that appears in more than one list is handled at its first position and skipped
-   after that.
+   after that. GitHub's ranking can be unstable near ties. The saved files settle the order, and
+   the search is never re-run for the same snapshot.
 3. Candidates are handled strictly in that order. Nothing is added from memory or elsewhere,
    and nothing is skipped ahead of the stopping point.
 
 ## Inclusion criteria
 
 A candidate is included when all of these hold. They are checked in this order, and the first
-one that fails is recorded as the reason.
+one that fails is recorded as `failed_at_criterion` with its reason.
 
-1. **An application**, decided mechanically from two texts: the repository's GitHub
-   `description` (from the saved search response) and the README's *lead*, its first prose
-   paragraph after the title, skipping badges, images and blank lines. Words are matched whole,
-   ignoring case, singular or plural. The steps run in order, and the first that decides wins:
-   1. **Excluded** if the description or lead contains any of: template, boilerplate, starter,
-      cookiecutter, skeleton, scaffold, tutorial, course, book, workshop, example, sample, demo,
-      vulnerable, library, package, SDK, extension, plugin, framework, toolkit. This is
-      deliberately broad: a real application that calls itself "built on the Django framework"
-      is lost, which costs sample size but never adds a wrong project.
-   2. **Excluded** if the README's install instructions are `pip install <the repository's own
-      name>` followed by an `import` of it, before any heading named below.
-   3. **Included** if the description or lead contains any of: application, app, platform,
-      service, server, system, software, site, website, portal, CMS, dashboard, tracker, *and*
-      the README has a heading containing any of: install, installation, setup, getting started,
-      quickstart, deploy, deployment, running, run, docker, self-host, hosting.
-   4. **Otherwise excluded** as "ambiguous application status". Exclusion is the tie-break, so the
-      decision never has to be argued.
-
-   The words matched are recorded in the log for each decision.
-2. **Not already pinned and not a duplicate.** Excluded if the repository, its declared fork
-   parent, or a repository whose README says it is a copy or mirror is already in
-   `projects.yaml`.
-3. **An OSI-approved licence** file (SPDX-identifiable) at the chosen commit.
-4. **A chosen commit, active at the cutoff.** The default branch is the one GitHub reports in
+1. **A chosen commit, active at the cutoff.** The default branch is the one GitHub reports in
    the saved search response, as observed at selection time, and it is recorded in the log.
    Walking that branch's first-parent history back from its tip, the chosen commit is the first
    one whose committer date is strictly before **2021-06-01 00:00 UTC**. It must be no more than
    365 days before the cutoff, so that projects abandoned years earlier aren't pinned at their
    last breath. Otherwise the reason is "no commit before cutoff" or "inactive at cutoff".
    From then on the full SHA is the pin. The branch is only recorded so an auditor can retrace
-   the choice, even after a later branch rename or history rewrite.
+   the choice, even after a later branch rename or history rewrite. Every later criterion reads
+   the tree at this commit.
+2. **An application.** **`scripts/classify_application.py` is the definition.** The steps below
+   describe it, and where they differ, the script wins. Its inputs are the GitHub
+   `description` from the saved search response and the checkout at the chosen commit. It reads
+   the README's *lead*: the first top-level paragraph with at least 20 letters after the first
+   heading, parsed (never rendered) with markdown-it-py 3.0.0 in CommonMark mode, or with
+   docutils 0.21.2 for `.rst`. Images, badges and raw HTML are dropped. Steps run in order, and
+   the first that decides wins:
+   1. **Excluded** if the description or lead contains a non-application marker: template,
+      boilerplate, starter, cookiecutter, skeleton, scaffold, tutorial, workshop, vulnerable,
+      demo, demonstration, example (not in "for example"), sample, showcase, or "companion code".
+   2. **Excluded** as a library if the README tells the reader to `pip install` the repository's
+      own name, or mentions `INSTALLED_APPS`, which is how reusable Django apps are added.
+   3. **Included** if the tree has evidence of a running service: a platform deployment manifest
+      at the root (`Procfile`, `app.json`, `fly.toml`, `render.yaml`, `app.yaml`), or an entry
+      point. An entry point is a Python file, at most three folders deep, with a module-level
+      `app = <call>(` or `application = <call>(`. That's how Django
+      (`get_wsgi_application()`), Flask (`Flask(__name__)`, `create_app()`) and FastAPI
+      (`FastAPI()`) apps start; libraries build these in functions instead. Folders whose names
+      start with test, example, sample, demo, doc, sandbox, bench, script, tutorial or a dot are
+      skipped. Dockerfiles and compose files don't count, because libraries keep them for
+      development.
+   4. **Otherwise excluded** as "ambiguous application status". Exclusion is the tie-break, so the
+      decision never has to be argued.
+
+   The script's output (decision, step, what matched, the lead it read) is stored in the log.
+
+   **How well it works on known cases.** The rule was developed against these cases, so these
+   are in-sample figures, not an error rate:
+   - It includes all 17 hand-picked applications in `projects.yaml`.
+   - It excludes all 5 known non-applications among the earlier candidates: a template, a book's
+     companion code, a tutorial, a demo, and a deliberately vulnerable app.
+   - It excludes 19 of 20 web libraries (Django, Flask, FastAPI, DRF, Celery, gunicorn, Werkzeug,
+     Tornado, sentry-python and others). The one it includes is uWSGI, which is mainly C and so
+     outside `language:Python`.
+
+   An earlier keyword-only version of the test included 7 of the 17 applications. The real
+   error rate is estimated after selection by the audit sample (see "Auditability").
+3. **Not already pinned and not a duplicate.** Excluded, mechanically, if any of these holds:
+   - the GitHub repository id matches a pinned project, which catches renames;
+   - the chosen commit's SHA matches a pinned project's commit, which catches mirrors and
+     imports with shared history;
+   - the description or lead contains the phrase "fork of", "mirror of" or "copy of".
+
+   "Based on", "derived from" and "ported from" don't exclude: those projects have their own
+   code.
+4. **An OSI-approved licence** file (SPDX-identifiable) at the chosen commit.
 5. **At least 10 exact pins** in its production dependency file (defined below). Exact means
    `==` in a requirements file, or any locked version in a lockfile. Ten is a pragmatic minimum,
    chosen so a project has enough dependency surface to produce several alerts. It's arbitrary
@@ -184,16 +218,17 @@ changing a tool in response. Both are closed off.
 
 `selection/log.yaml` records one entry for every candidate handled, included or not:
 
-- repository URL and full name
+- `search_snapshot`: the search folder's date, joining the entry to the saved responses
+- repository URL, full name and GitHub repository id
 - framework list and rank in it, and position in the interleaved order
 - rule version
 - `decision`: `included` or `excluded`
 - `failed_at_criterion`: the number (1 to 6) of the first criterion that failed, or null when
-  included, and for criterion 1 the step (1.1 to 1.4) and the words matched
-- `reason`: one of a fixed list of short reasons, matching the criterion: "ambiguous application
-  status", "not an application", "already pinned or duplicate", "no OSI licence", "no commit before
-  cutoff", "inactive at cutoff", "no production dependency file", "fewer than 10 exact pins",
-  "dependencies do not install"
+  included, and for criterion 2 the script's step (2.1 to 2.4) and output
+- `reason`: one of a fixed list of short reasons, matching the criterion: "no commit before
+  cutoff", "inactive at cutoff", "not an application", "ambiguous application status",
+  "already pinned or duplicate", "no OSI licence", "no production dependency file", "fewer than
+  10 exact pins", "dependencies do not install"
 - default branch as observed at selection time, chosen commit and its committer date, and the
   cutoff
 - production dependency file and pin count
@@ -202,6 +237,21 @@ changing a tool in response. Both are closed off.
 
 The log, the saved search responses and `projects.yaml` are kept permanently and are never
 rewritten. Corrections are appended as new entries that reference the old one.
+
+### Audit sample for the application test
+
+After selection stops, 40 logged criterion-2 decisions are drawn at random, 20 included and 20
+excluded, with the seed set to the search snapshot's date as an integer (`YYYYMMDD`). Someone
+who didn't run the selection judges each one by hand as application or not, from the README and
+the tree. The disagreement rate is published as the test's estimated error, with an exact 95%
+interval. Under version 1 the audit **never changes a decision**. A high error rate can only
+lead to a version 2 for a later snapshot.
+
+### The funnel
+
+Results publish, per framework list and in total, how many candidates were handled and how many
+failed at each criterion. Readers can then see how much each clause of the population
+definition removed, for example how many applications the 10-pin rule or installing excluded.
 
 ## The projects pinned before this rule
 

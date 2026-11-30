@@ -8,3 +8,6 @@
   13 held-out, plus 5 candidates left out, with reasons.
 - `scripts/check_projects.py`: schema and pin checks, optionally against local clones.
 - `SELECTION.md`: draft rule for choosing new held-out projects.
+- `scripts/classify_application.py`: the mechanical application test (criterion 2 of
+  `SELECTION.md`). On known cases it includes 17 of 17 applications and excludes 5 of 5
+  non-applications and 19 of 20 web libraries.
