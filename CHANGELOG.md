@@ -13,6 +13,8 @@
   `SELECTION.md`). On known cases it includes 17 of 17 applications and excludes 5 of 5
   non-applications and 19 of 20 web libraries.
 - `HELD-OUT.md`: roles, sealing and hash commitments for held-out material.
+- `scripts/select_projects.py`: runs `SELECTION.md` version 1 end to end, resumable, with
+  dependency installs in the official `python:<minor>` Docker images.
 
 ### Changed
 
