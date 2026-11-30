@@ -1,8 +1,8 @@
 # How new projects are chosen
 
-**Version 1, status: draft, not yet approved.** Nothing below has been run. Once approved it is
-frozen before the search is run. Any later change becomes version 2 with a dated entry under
-"Changes", and projects chosen under version 1 keep that version.
+**Version 1, approved and frozen on 30 November 2026.** Nothing below has been run yet. The
+approved text is tagged `selection-v1` in this repository. Any later change becomes version 2
+with a dated entry under "Changes", and projects chosen under version 1 keep that version.
 
 ## Why there is a rule
 
@@ -269,4 +269,4 @@ held-out bound can be quoted without them.
 
 ## Changes
 
-(none yet)
+- 2026-11-30: version 1 approved and frozen, after three rounds of external review.
