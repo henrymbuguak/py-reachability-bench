@@ -1,0 +1,2283 @@
+entries:
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/vinta/awesome-python
+  full_name: vinta/awesome-python
+  github_id: 21289110
+  framework_list: django
+  rank: 1
+  position: 1
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 6831740c32b66105122d536be0e463e14a0c6e2a
+  commit_date: '2021-05-14T22:14:46+08:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: A curated list of awesome Python frameworks, libraries, software and resources.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:04:33+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/practical-tutorials/project-based-learning
+  full_name: practical-tutorials/project-based-learning
+  github_id: 88011908
+  framework_list: django
+  rank: 2
+  position: 2
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 97afefeb79ffb67a865adef90b20c0e61d1d581a
+  commit_date: '2020-08-22T15:14:21-07:00'
+  classifier:
+    decision: excluded
+    step: '2.1'
+    reason: not an application
+    matched:
+    - tutorial
+    - tutorial
+    - tutorial
+    lead: A list of programming tutorials in which learners build an application from scratch. These tutorials
+      are divided into different primary programming languages. Some have intermixed technologies and
+      languages.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:04:39+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/Graphify-Labs/graphify
+  full_name: Graphify-Labs/graphify
+  github_id: 1200597263
+  framework_list: fastapi
+  rank: 2
+  position: 3
+  default_branch: v8
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:04:44+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/nvbn/thefuck
+  full_name: nvbn/thefuck
+  github_id: 33614304
+  framework_list: django
+  rank: 3
+  position: 4
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 70a42b54ab2153db4f6f5143122bc9ef9db4f818
+  commit_date: '2021-04-06T14:50:43+01:00'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - pip install <own name>
+    lead: The Fuck is a magnificent app, inspired by a @liamosaur tweet, that corrects errors in previous
+      console commands.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:04:52+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/Asabeneh/30-Days-Of-Python
+  full_name: Asabeneh/30-Days-Of-Python
+  github_id: 222751131
+  framework_list: flask
+  rank: 3
+  position: 5
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: ee04d2323de26fccaf2f1a8a04a25ca1c221e075
+  commit_date: '2021-01-26T02:08:00+02:00'
+  classifier:
+    decision: included
+    step: '2.3'
+    reason: null
+    matched:
+    - python_for_web/app.py
+    lead: 'Author: Asabeneh Yetayeh First Edition: Nov 22 - Dec 22, 2019'
+  decision: excluded
+  failed_at_criterion: 4
+  reason: no OSI licence
+  decided_at: '2026-11-30T12:05:03+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/fastapi/fastapi
+  full_name: fastapi/fastapi
+  github_id: 160919119
+  framework_list: fastapi
+  rank: 3
+  position: 6
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 40bb0c5f362665cee32a14ee1ff9c8b2f110684c
+  commit_date: '2021-05-26T09:26:47Z'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - pip install <own name>
+    lead: '"[...] I''m using FastAPI a ton these days. [...] I''m actually planning to use it for all
+      of my team''s ML services at Microsoft. Some of them are getting integrated into the core Windows
+      product and some Office products."'
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:05:14+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/django/django
+  full_name: django/django
+  github_id: 4164482
+  framework_list: django
+  rank: 4
+  position: 7
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: 55775891fbfd8679b75336aa2f15ff9190e9f7a8
+  commit_date: '2021-05-31T21:12:21+02:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: Django is a high-level Python Web framework that encourages rapid development and clean, pragmatic
+      design. Thanks for checking it out.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:05:33+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/apache/superset
+  full_name: apache/superset
+  github_id: 39464018
+  framework_list: flask
+  rank: 4
+  position: 8
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 66282c331363887c0da486bc68976a6c350e8645
+  commit_date: '2021-05-31T09:45:12+03:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: A modern, enterprise-ready business intelligence web application.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:06:06+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/abi/screenshot-to-code
+  full_name: abi/screenshot-to-code
+  github_id: 718741813
+  framework_list: fastapi
+  rank: 4
+  position: 9
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:06:10+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/bregman-arie/devops-exercises
+  full_name: bregman-arie/devops-exercises
+  github_id: 212639071
+  framework_list: django
+  rank: 5
+  position: 10
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 4b551d1d09f546e2eeaedac7b3e58ff13719a198
+  commit_date: '2021-05-18T10:47:35+03:00'
+  classifier:
+    decision: included
+    step: '2.3'
+    reason: null
+    matched:
+    - exercises/flask_container_ci/app/main.py
+    - exercises/flask_container_ci2/app/main.py
+    lead: '"DevOps is the combination of cultural philosophies, practices, and tools that increases an
+      organization’s ability to deliver applications and services at high velocity: evolving and improving
+      products at a faster pace than organizations using traditional software development and infrastructure
+      management processes. This speed enables organizations to better serve their customers and compete
+      more effectively in the market."'
+  decision: excluded
+  failed_at_criterion: 4
+  reason: no OSI licence
+  decided_at: '2026-11-30T12:06:19+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/pallets/flask
+  full_name: pallets/flask
+  github_id: 596892
+  framework_list: flask
+  rank: 5
+  position: 11
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: 6f5870a791a91b726272413c5e2c563a6b2a9c2f
+  commit_date: '2021-05-29T20:55:23+02:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: Flask is a lightweight WSGI web application framework. It is designed to make getting started
+      quick and easy, with the ability to scale up to complex applications. It began as a simple wrapper
+      around Werkzeug and Jinja and has become one of the most popular Python web application frameworks.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:06:28+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/headroomlabs-ai/headroom
+  full_name: headroomlabs-ai/headroom
+  github_id: 1129940957
+  framework_list: fastapi
+  rank: 5
+  position: 12
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:06:34+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/paperless-ngx/paperless-ngx
+  full_name: paperless-ngx/paperless-ngx
+  github_id: 458648791
+  framework_list: django
+  rank: 6
+  position: 13
+  default_branch: dev
+  cutoff: '2021-06-01'
+  commit: fcc4ecd007e9fbcc6d05f7d83de6d198c39ab149
+  commit_date: '2021-05-29T19:13:10+02:00'
+  classifier:
+    decision: included
+    step: '2.3'
+    reason: null
+    matched:
+    - src/paperless/asgi.py
+    - src/paperless/wsgi.py
+    lead: Paperless (click me) is an application by Daniel Quinn and contributors that indexes your scanned
+      documents and allows you to easily search for documents and store metadata alongside your documents.
+  licence: GPL-3.0
+  licence_file: LICENSE
+  dependency_files:
+  - Pipfile.lock
+  dependency_rule: lockfile
+  exact_pins: 91
+  python_stated: '3.7'
+  python_source: Dockerfile
+  python_start: '3.7'
+  python_tried:
+  - python: '3.7'
+    result: failed
+    last_error: 'hint: See above for details.'
+  - python: '3.8'
+    result: failed
+    last_error: 'hint: See above for details.'
+  - python: '3.9'
+    result: failed
+    last_error: 'hint: See above for details.'
+  decision: excluded
+  failed_at_criterion: 6
+  reason: dependencies do not install
+  decided_at: '2026-11-30T12:11:00+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/josephmisiti/awesome-machine-learning
+  full_name: josephmisiti/awesome-machine-learning
+  github_id: 21872392
+  framework_list: flask
+  rank: 6
+  position: 14
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 9227e82033eb76aeac7e47290e14dbee48fd9f55
+  commit_date: '2021-05-24T12:40:20-04:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: A curated list of awesome machine learning frameworks, libraries and software (by language).
+      Inspired by awesome-php.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:11:07+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/openbq-org/OpenBB
+  full_name: openbq-org/OpenBB
+  github_id: 323048702
+  framework_list: fastapi
+  rank: 6
+  position: 15
+  default_branch: develop
+  cutoff: '2021-06-01'
+  commit: 0fc7b81208dabf6621096653ab90146ccc2a7fea
+  commit_date: '2021-05-31T10:35:50+01:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: Gamestonk Terminal is an awesome stock and crypto market terminal that has been developed for
+      fun, while I saw my GME shares tanking. But hey, I like the stock 💎🙌.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:11:21+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/getsentry/sentry
+  full_name: getsentry/sentry
+  github_id: 873328
+  framework_list: django
+  rank: 7
+  position: 16
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 5c57cbbe48daae2be70239d56312db7edfbec776
+  commit_date: '2021-05-31T17:51:19-04:00'
+  classifier:
+    decision: included
+    step: '2.3'
+    reason: null
+    matched:
+    - src/sentry/celery.py
+    - src/sentry/wsgi.py
+    lead: Sentry is a service that helps you monitor and fix crashes in realtime. The server is in Python,
+      but it contains a full API for sending events from any language, in any application.
+  licence: Apache-2.0
+  licence_file: LICENSE
+  decision: excluded
+  failed_at_criterion: 5
+  reason: no production dependency file
+  decided_at: '2026-11-30T12:12:17+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/ageitgey/face_recognition
+  full_name: ageitgey/face_recognition
+  github_id: 83844720
+  framework_list: flask
+  rank: 7
+  position: 17
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 55b5c136292dcd4a1f5953f3eb3181235086efab
+  commit_date: '2020-09-26T16:32:59+01:00'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - pip install <own name>
+    lead: You can also read a translated version of this file in Chinese 简体中文版 or in Korean 한국어 or in
+      Japanese 日本語.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:12:25+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/ZhuLinsen/daily_stock_analysis
+  full_name: ZhuLinsen/daily_stock_analysis
+  github_id: 1131513930
+  framework_list: fastapi
+  rank: 7
+  position: 18
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:12:30+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/wshobson/agents
+  full_name: wshobson/agents
+  github_id: 1025856648
+  framework_list: django
+  rank: 8
+  position: 19
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:12:34+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/run-llama/llama_index
+  full_name: run-llama/llama_index
+  github_id: 560704231
+  framework_list: flask
+  rank: 8
+  position: 20
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:12:40+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/binary-husky/gpt_academic
+  full_name: binary-husky/gpt_academic
+  github_id: 616372661
+  framework_list: fastapi
+  rank: 8
+  position: 21
+  default_branch: master
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:12:44+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/psf/black
+  full_name: psf/black
+  github_id: 125266328
+  framework_list: django
+  rank: 9
+  position: 22
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: cf75673e1a2c993025a2113ce194d5c65f311c85
+  commit_date: '2021-05-31T07:25:54-07:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: Black can be installed by running pip install black. It requires Python 3.6.2+ to run. If you
+      want to format Python 2 code as well, install with pip install black[python2].
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:12:53+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/apache/airflow
+  full_name: apache/airflow
+  github_id: 33884891
+  framework_list: flask
+  rank: 9
+  position: 23
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: 352fefaef1712bf5e60e3e79a86214279be69e16
+  commit_date: '2021-05-31T19:46:59+02:00'
+  classifier:
+    decision: included
+    step: '2.3'
+    reason: null
+    matched:
+    - airflow/executors/celery_executor.py
+    lead: Apache Airflow (or simply Airflow) is a platform to programmatically author, schedule, and monitor
+      workflows.
+  licence: Apache-2.0
+  licence_file: LICENSE
+  decision: excluded
+  failed_at_criterion: 5
+  reason: no production dependency file
+  decided_at: '2026-11-30T12:13:42+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/xtekky/gpt4free
+  full_name: xtekky/gpt4free
+  github_id: 620936652
+  framework_list: fastapi
+  rank: 9
+  position: 24
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:13:48+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/chubin/cheat.sh
+  full_name: chubin/cheat.sh
+  github_id: 90563585
+  framework_list: django
+  rank: 10
+  position: 25
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 6d83c4d76c82a87cf6df436a5ab73e3b7c819e66
+  commit_date: '2021-04-25T21:00:37+02:00'
+  classifier:
+    decision: included
+    step: '2.3'
+    reason: null
+    matched:
+    - bin/app.py
+    lead: 'To get a cheat sheet for a UNIX/Linux command from a command line, query the service using
+      curl or any other HTTP/HTTPS client specifying the name of the command in the query:'
+  licence: MIT
+  licence_file: LICENSE
+  dependency_files:
+  - requirements.txt
+  dependency_rule: Dockerfile
+  exact_pins: 0
+  decision: excluded
+  failed_at_criterion: 5
+  reason: fewer than 10 exact pins
+  decided_at: '2026-11-30T12:13:56+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/666ghj/BettaFish
+  full_name: 666ghj/BettaFish
+  github_id: 822604462
+  framework_list: flask
+  rank: 10
+  position: 26
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:14:00+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/HKUDS/DeepTutor
+  full_name: HKUDS/DeepTutor
+  github_id: 1124219907
+  framework_list: fastapi
+  rank: 10
+  position: 27
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:14:06+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/PostHog/posthog
+  full_name: PostHog/posthog
+  github_id: 235901813
+  framework_list: django
+  rank: 11
+  position: 28
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: cc04325a808f2c5b67abd8456fca8a66904e0a1d
+  commit_date: '2021-05-31T23:58:28+02:00'
+  classifier:
+    decision: included
+    step: '2.3'
+    reason: null
+    matched:
+    - Procfile
+    - app.json
+    - posthog/celery.py
+    - posthog/wsgi.py
+    lead: See PostHog Docs for in-depth walk-throughs on functionality.
+  licence: MIT
+  licence_file: LICENSE
+  dependency_files:
+  - requirements.txt
+  dependency_rule: root requirements.txt
+  exact_pins: 76
+  python_stated: '3.8'
+  python_source: runtime.txt
+  python_start: '3.8'
+  python_tried:
+  - python: '3.8'
+    result: failed
+    last_error: 'hint: See above for output from the failure.'
+  - python: '3.9'
+    result: failed
+    last_error: 'hint: See above for output from the failure.'
+  - python: '3.10'
+    result: failed
+    last_error: 'hint: See above for output from the failure.'
+  decision: excluded
+  failed_at_criterion: 6
+  reason: dependencies do not install
+  decided_at: '2026-11-30T12:21:27+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/jamiepine/voicebox
+  full_name: jamiepine/voicebox
+  github_id: 1141782198
+  framework_list: fastapi
+  rank: 11
+  position: 29
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:21:31+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/tirth8205/code-review-graph
+  full_name: tirth8205/code-review-graph
+  github_id: 1167788341
+  framework_list: django
+  rank: 12
+  position: 30
+  default_branch: staging
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:21:36+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/gto76/python-cheatsheet
+  full_name: gto76/python-cheatsheet
+  github_id: 118861276
+  framework_list: flask
+  rank: 12
+  position: 31
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: f4d5399d2d58b2afb176c53bfb500d8fdf873133
+  commit_date: '2021-05-20T14:50:43+02:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: Download text file, Buy PDF, Fork me on GitHub or Check out FAQ.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:21:44+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/hesreallyhim/awesome-claude-code
+  full_name: hesreallyhim/awesome-claude-code
+  github_id: 969302809
+  framework_list: fastapi
+  rank: 12
+  position: 32
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:21:49+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/jumpserver/jumpserver
+  full_name: jumpserver/jumpserver
+  github_id: 21484781
+  framework_list: django
+  rank: 13
+  position: 33
+  default_branch: dev
+  cutoff: '2021-06-01'
+  commit: 4ef3b2630a1c866c4a634040b412ea6a3cc3ada2
+  commit_date: '2021-05-31T17:20:38+08:00'
+  classifier:
+    decision: included
+    step: '2.3'
+    reason: null
+    matched:
+    - apps/jumpserver/asgi.py
+    - apps/jumpserver/routing.py
+    - apps/jumpserver/wsgi.py
+    - apps/ops/celery/__init__.py
+    lead: JumpServer 是全球首款开源的堡垒机，使用 GNU GPL v2.0 开源协议，是符合 4A 规范的运维安全审计系统。
+  licence: GPL-2.0
+  licence_file: LICENSE
+  dependency_files:
+  - requirements/requirements.txt
+  dependency_rule: Dockerfile
+  exact_pins: 112
+  python_stated: '3.8'
+  python_source: Dockerfile
+  python_start: '3.8'
+  python_tried:
+  - python: '3.8'
+    result: failed
+    last_error: 'ERROR: No matching distribution found for tencentcloud-sdk-python==3.0.40'
+  - python: '3.9'
+    result: failed
+    last_error: 'ERROR: No matching distribution found for tencentcloud-sdk-python==3.0.40'
+  - python: '3.10'
+    result: failed
+    last_error: 'ERROR: No matching distribution found for tencentcloud-sdk-python==3.0.40'
+  decision: excluded
+  failed_at_criterion: 6
+  reason: dependencies do not install
+  decided_at: '2026-11-30T12:25:05+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/Zie619/n8n-workflows
+  full_name: Zie619/n8n-workflows
+  github_id: 983345476
+  framework_list: fastapi
+  rank: 13
+  position: 34
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:25:10+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/encode/django-rest-framework
+  full_name: encode/django-rest-framework
+  github_id: 1431547
+  framework_list: django
+  rank: 14
+  position: 35
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: bc075212cb05a52a2b2b2b4c909cfbd03c7ebd8e
+  commit_date: '2021-05-24T09:47:44+02:00'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - INSTALLED_APPS
+    lead: Awesome web-browsable Web APIs.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:25:20+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/openai/openai-python
+  full_name: openai/openai-python
+  github_id: 307213173
+  framework_list: flask
+  rank: 14
+  position: 36
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: d53d9efbb93ff18443a85bea8dbae8f846bef837
+  commit_date: '2021-05-25T17:35:24-07:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: The OpenAI Python library provides convenient access to the OpenAI API from applications written
+      in the Python language. It includes a pre-defined set of classes for API resources that initialize
+      themselves dynamically from API responses which makes it compatible with a wide range of versions
+      of the OpenAI API.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:25:29+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/OpenBMB/VoxCPM
+  full_name: OpenBMB/VoxCPM
+  github_id: 1057664813
+  framework_list: fastapi
+  rank: 14
+  position: 37
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:25:32+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/donnemartin/data-science-ipython-notebooks
+  full_name: donnemartin/data-science-ipython-notebooks
+  github_id: 29749635
+  framework_list: django
+  rank: 15
+  position: 38
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 5b3c00d462c6e9200315afe46d0093948621eb95
+  commit_date: '2019-02-11T05:51:45-05:00'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: inactive at cutoff
+  decided_at: '2026-11-30T12:25:36+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/celery/celery
+  full_name: celery/celery
+  github_id: 184460
+  framework_list: django
+  rank: 16
+  position: 39
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: b0ebc3b6adca26017523421255edfa67c775d70a
+  commit_date: '2021-05-31T17:26:45+06:00'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - pip install <own name>
+    lead: This project relies on your generous donations.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:25:47+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/datalab-to/marker
+  full_name: datalab-to/marker
+  github_id: 712111618
+  framework_list: fastapi
+  rank: 16
+  position: 40
+  default_branch: master
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:25:51+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/ArchiveBox/ArchiveBox
+  full_name: ArchiveBox/ArchiveBox
+  github_id: 90356372
+  framework_list: django
+  rank: 17
+  position: 41
+  default_branch: dev
+  cutoff: '2021-06-01'
+  commit: 8230f88d803b7f2bc4a5d108d8d6b3fc22d52972
+  commit_date: '2021-05-31T19:31:51-04:00'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - pip install <own name>
+    lead: '🖥 Supported OSs: Linux/BSD, macOS, Windows (Docker/WSL) 👾 CPUs: amd64, x86, arm8, arm7 (raspi>=3)'
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:26:06+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/Fosowl/agenticSeek
+  full_name: Fosowl/agenticSeek
+  github_id: 935604638
+  framework_list: flask
+  rank: 17
+  position: 42
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:26:10+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/zai-org/ChatGLM-6B
+  full_name: zai-org/ChatGLM-6B
+  github_id: 613349035
+  framework_list: fastapi
+  rank: 17
+  position: 43
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:26:13+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/Ebazhanov/linkedin-skill-assessments-quizzes
+  full_name: Ebazhanov/linkedin-skill-assessments-quizzes
+  github_id: 196760810
+  framework_list: django
+  rank: 18
+  position: 44
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: addbefad6a4a65145ee17ee38209812d058a5282
+  commit_date: '2021-06-01T00:12:19+02:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: if you want to meet each other or discuss quiz related problems join the Discord chat
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:26:23+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/Guovin/iptv-api
+  full_name: Guovin/iptv-api
+  github_id: 752615721
+  framework_list: flask
+  rank: 18
+  position: 45
+  default_branch: master
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:26:28+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/chatchat-space/Langchain-Chatchat
+  full_name: chatchat-space/Langchain-Chatchat
+  github_id: 621799276
+  framework_list: fastapi
+  rank: 18
+  position: 46
+  default_branch: master
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:26:33+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/emmabostian/developer-portfolios
+  full_name: emmabostian/developer-portfolios
+  github_id: 208279416
+  framework_list: django
+  rank: 19
+  position: 47
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: d153b39c5311ff6c50a3755a4cf529c4a09e3520
+  commit_date: '2021-05-14T05:23:56-04:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: A list of developer portfolios for your inspiration
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:26:40+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/plotly/dash
+  full_name: plotly/dash
+  github_id: 33702544
+  framework_list: flask
+  rank: 19
+  position: 48
+  default_branch: dev
+  cutoff: '2021-06-01'
+  commit: e727dd7e37d20147f6eefbdd35bd12319a026b27
+  commit_date: '2021-05-18T11:51:16-04:00'
+  classifier:
+    decision: excluded
+    step: '2.1'
+    reason: not an application
+    matched:
+    - tutorial
+    lead: Built on top of Plotly.js, React and Flask, Dash ties modern UI elements like dropdowns, sliders,
+      and graphs directly to your analytical Python code. Read our tutorial proudly crafted ❤️ by Dash
+      itself.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:26:49+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/mouredev/Hello-Python
+  full_name: mouredev/Hello-Python
+  github_id: 520969009
+  framework_list: fastapi
+  rank: 19
+  position: 49
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:26:52+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/cookiecutter/cookiecutter
+  full_name: cookiecutter/cookiecutter
+  github_id: 11407242
+  framework_list: django
+  rank: 20
+  position: 50
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: 77debc519592192759a1895d83844fb6706418ec
+  commit_date: '2021-05-21T16:41:08+02:00'
+  classifier:
+    decision: excluded
+    step: '2.1'
+    reason: not an application
+    matched:
+    - cookiecutter
+    - template
+    - cookiecutter
+    - template
+    - template
+    lead: A command-line utility that creates projects from cookiecutters (project templates), e.g. creating
+      a Python package project from a Python package project template.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:26:59+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/kaixindelele/ChatPaper
+  full_name: kaixindelele/ChatPaper
+  github_id: 611305072
+  framework_list: flask
+  rank: 20
+  position: 51
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:27:03+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/agentscope-ai/agentscope
+  full_name: agentscope-ai/agentscope
+  github_id: 742244656
+  framework_list: fastapi
+  rank: 20
+  position: 52
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:27:07+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/1Panel-dev/MaxKB
+  full_name: 1Panel-dev/MaxKB
+  github_id: 691347156
+  framework_list: django
+  rank: 21
+  position: 53
+  default_branch: v2
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:27:13+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/arc53/DocsGPT
+  full_name: arc53/DocsGPT
+  github_id: 596516907
+  framework_list: flask
+  rank: 21
+  position: 54
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:27:19+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/NandhaKishorM/laya
+  full_name: NandhaKishorM/laya
+  github_id: 1375382253
+  framework_list: fastapi
+  rank: 21
+  position: 55
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:27:24+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/netbox-community/netbox
+  full_name: netbox-community/netbox
+  github_id: 52796596
+  framework_list: django
+  rank: 22
+  position: 56
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: 6c1f9dba52c2c0e9a19a53436c2394c1808ccd3a
+  commit_date: '2021-05-25T12:08:16-04:00'
+  classifier:
+    decision: included
+    step: '2.3'
+    reason: null
+    matched:
+    - netbox/netbox/wsgi.py
+    lead: Please see the documentation for instructions on installing NetBox. To upgrade NetBox, please
+      download the latest release and run upgrade.sh.
+  decision: excluded
+  failed_at_criterion: 3
+  reason: already pinned or duplicate
+  duplicate_of: repository of netbox
+  decided_at: '2026-11-30T12:27:37+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/paperswithbacktest/awesome-systematic-trading
+  full_name: paperswithbacktest/awesome-systematic-trading
+  github_id: 455982203
+  framework_list: flask
+  rank: 22
+  position: 57
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:27:41+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/OpenBMB/ChatDev
+  full_name: OpenBMB/ChatDev
+  github_id: 683892956
+  framework_list: fastapi
+  rank: 22
+  position: 58
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:27:45+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/wagtail/wagtail
+  full_name: wagtail/wagtail
+  github_id: 16479108
+  framework_list: django
+  rank: 23
+  position: 59
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: fd4ed6aaeb2a5697b2f75637ff85e6b0acea5dc6
+  commit_date: '2021-05-30T14:47:33+02:00'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - pip install <own name>
+    lead: Find out more at wagtail.io.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:28:00+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/pyecharts/pyecharts
+  full_name: pyecharts/pyecharts
+  github_id: 95067884
+  framework_list: flask
+  rank: 23
+  position: 60
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: ee659c991bcff9c7279402b0c42e48c3c91d8715
+  commit_date: '2021-05-07T18:24:17+08:00'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - pip install <own name>
+    lead: Apache ECharts 是一个由百度开源的数据可视化，凭借着良好的交互性，精巧的图表设计，得到了众多开发者的认可。而 Python 是一门富有表达力的语言，很适合用于数据处理。当数据分析遇上数据可视化时，pyecharts
+      诞生了。
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:28:08+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/nicolargo/glances
+  full_name: nicolargo/glances
+  github_id: 2909429
+  framework_list: fastapi
+  rank: 23
+  position: 61
+  default_branch: develop
+  cutoff: '2021-06-01'
+  commit: d6cdf7485e2bf9570588a15a88c38c1e8545a7c3
+  commit_date: '2021-05-31T14:17:36+02:00'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - pip install <own name>
+    lead: Glances is a cross-platform monitoring tool which aims to present a large amount of monitoring
+      information through a curses or Web based interface. The information dynamically adapts depending
+      on the size of the user interface.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:28:18+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/QwenLM/Qwen3-Coder
+  full_name: QwenLM/Qwen3-Coder
+  github_id: 787368344
+  framework_list: django
+  rank: 24
+  position: 62
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:28:22+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/microsoft/RD-Agent
+  full_name: microsoft/RD-Agent
+  github_id: 781261349
+  framework_list: flask
+  rank: 24
+  position: 63
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:28:27+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/getzep/graphiti
+  full_name: getzep/graphiti
+  github_id: 840056306
+  framework_list: fastapi
+  rank: 24
+  position: 64
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:28:31+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/flairNLP/flair
+  full_name: flairNLP/flair
+  github_id: 136914524
+  framework_list: flask
+  rank: 25
+  position: 65
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 428b6f2f0e7f32d5ab3258adac96b2fdaa48a168
+  commit_date: '2021-05-29T21:27:18+02:00'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - pip install <own name>
+    lead: 'Flair ships with state-of-the-art models for a range of NLP tasks. For instance, check out
+      our latest NER models:'
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:28:40+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/hsliuping/TradingAgents-CN
+  full_name: hsliuping/TradingAgents-CN
+  github_id: 1008857871
+  framework_list: fastapi
+  rank: 25
+  position: 66
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:28:45+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/ansible/awx
+  full_name: ansible/awx
+  github_id: 91594105
+  framework_list: django
+  rank: 26
+  position: 67
+  default_branch: devel
+  cutoff: '2021-06-01'
+  commit: 57b093aa2a6049a41c0eca966255d748624c9a1a
+  commit_date: '2021-05-27T19:26:48Z'
+  classifier:
+    decision: included
+    step: '2.3'
+    reason: null
+    matched:
+    - awx/main/routing.py
+    - awx/wsgi.py
+    lead: If you're experiencing a problem that you feel is a bug in AWX or have ideas for improving AWX,
+      we encourage you to open an issue and share your feedback. But before opening a new issue, we ask
+      that you please take a look at our Issues guide.
+  licence: Apache-2.0
+  licence_file: LICENSE.md
+  decision: excluded
+  failed_at_criterion: 5
+  reason: no production dependency file
+  decided_at: '2026-11-30T12:29:01+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/idank/explainshell
+  full_name: idank/explainshell
+  github_id: 12484808
+  framework_list: flask
+  rank: 26
+  position: 68
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 371c10c3d9b201a6444ec0ff7ce7d9ca009e2a96
+  commit_date: '2020-10-10T18:48:02+03:00'
+  classifier:
+    decision: included
+    step: '2.3'
+    reason: null
+    matched:
+    - explainshell/web/__init__.py
+    lead: explainshell is a tool (with a web interface) capable of parsing man pages, extracting options
+      and explain a given command-line by matching each argument to the relevant help text in the man
+      page.
+  licence: GPL-3.0
+  licence_file: LICENSE
+  dependency_files:
+  - requirements.txt
+  dependency_rule: Dockerfile
+  exact_pins: 6
+  decision: excluded
+  failed_at_criterion: 5
+  reason: fewer than 10 exact pins
+  decided_at: '2026-11-30T12:29:09+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/edent/SuperTinyIcons
+  full_name: edent/SuperTinyIcons
+  github_id: 88214511
+  framework_list: django
+  rank: 27
+  position: 69
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: bed6907f8e4f5cb5bb21299b9070f4d7c51098c0
+  commit_date: '2021-05-31T15:51:54+01:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: Under 1KB each! Super Tiny Web Icons are minuscule SVG versions of your favourite logos. The
+      average size is under 465 bytes!
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:29:17+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/donnemartin/awesome-aws
+  full_name: donnemartin/awesome-aws
+  github_id: 44104712
+  framework_list: flask
+  rank: 27
+  position: 70
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: c1cd512fa3e7e33298d14b76dfddd6aaa8ef84e3
+  commit_date: '2021-05-04T22:24:08-04:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: A curated list of awesome AWS libraries, open source repos, guides, blogs, and other resources.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:29:24+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/assafelovic/gpt-researcher
+  full_name: assafelovic/gpt-researcher
+  github_id: 639835356
+  framework_list: fastapi
+  rank: 27
+  position: 71
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:29:28+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/yusufkaraaslan/Skill_Seekers
+  full_name: yusufkaraaslan/Skill_Seekers
+  github_id: 1078319457
+  framework_list: django
+  rank: 28
+  position: 72
+  default_branch: development
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:29:32+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/OpenByteInc/QuantDinger
+  full_name: OpenByteInc/QuantDinger
+  github_id: 1124295269
+  framework_list: flask
+  rank: 28
+  position: 73
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:29:37+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/wilsonfreitas/awesome-quant
+  full_name: wilsonfreitas/awesome-quant
+  github_id: 43425480
+  framework_list: fastapi
+  rank: 28
+  position: 74
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: 7f31493b96952070b110e3f43e40c6b8f1683022
+  commit_date: '2021-05-30T11:37:00-03:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: A curated list of insanely awesome libraries, packages and resources for Quants (Quantitative
+      Finance)
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:29:43+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/prowler-cloud/prowler
+  full_name: prowler-cloud/prowler
+  github_id: 66474729
+  framework_list: django
+  rank: 29
+  position: 75
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 583cffaefb067e8fbd81a5300db11a0a841102b2
+  commit_date: '2021-04-15T10:22:00+02:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: Prowler is a command line tool that helps you with AWS security assessment, auditing, hardening
+      and incident response.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:29:53+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/psf/requests-html
+  full_name: psf/requests-html
+  github_id: 122775780
+  framework_list: flask
+  rank: 29
+  position: 76
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 026c4e5217cfc8347614148aab331d81402f596b
+  commit_date: '2020-05-10T15:40:04-04:00'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: inactive at cutoff
+  decided_at: '2026-11-30T12:29:57+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/srbhr/Resume-Matcher
+  full_name: srbhr/Resume-Matcher
+  github_id: 253975496
+  framework_list: fastapi
+  rank: 29
+  position: 77
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: 957aa50634e475dbc240a1841b1ec9ab0561b6e3
+  commit_date: '2020-10-02T04:57:23+05:30'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: A Machine Learning Based Resume Matcher, to compare Resumes with Job Descriptions. Create a
+      score based on how good/similar a resume is to the particular Job Description.\n Documents are sorted
+      based on Their TF-IDF Scores (Term Frequency-Inverse Document Frequency)
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:30:05+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/cookiecutter/cookiecutter-django
+  full_name: cookiecutter/cookiecutter-django
+  github_id: 12115269
+  framework_list: django
+  rank: 30
+  position: 78
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: 381793e3962197711df335846a1944e81bcc8c23
+  commit_date: '2021-05-19T02:27:25Z'
+  classifier:
+    decision: excluded
+    step: '2.1'
+    reason: not an application
+    matched:
+    - cookiecutter
+    - cookiecutter
+    - cookiecutter
+    lead: Powered by Cookiecutter , Cookiecutter Django is a framework for jumpstarting production-ready
+      Django projects quickly.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:30:16+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/postmanlabs/httpbin
+  full_name: postmanlabs/httpbin
+  github_id: 1778471
+  framework_list: flask
+  rank: 30
+  position: 79
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: f8ec666b4d1b654e4ff6aedd356f510dcac09f83
+  commit_date: '2018-11-07T15:31:50-05:00'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: inactive at cutoff
+  decided_at: '2026-11-30T12:30:20+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/plasma-umass/scalene
+  full_name: plasma-umass/scalene
+  github_id: 228700143
+  framework_list: django
+  rank: 31
+  position: 80
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: f6432433aecf6d89ad1466487c5d4e2e569879dd
+  commit_date: '2021-05-14T10:06:58-04:00'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - pip install <own name>
+    lead: by Emery Berger and Sam Stern
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:30:28+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/The-Pocket/PocketFlow-Tutorial-Codebase-Knowledge
+  full_name: The-Pocket/PocketFlow-Tutorial-Codebase-Knowledge
+  github_id: 959473422
+  framework_list: flask
+  rank: 31
+  position: 81
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:30:32+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/coleifer/peewee
+  full_name: coleifer/peewee
+  github_id: 979480
+  framework_list: django
+  rank: 32
+  position: 82
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: b950cabf31636b3cdbc556274020ff3ff620ca58
+  commit_date: '2021-05-31T17:36:07-05:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: Peewee is a simple and small ORM. It has few (but expressive) concepts, making it easy to learn
+      and intuitive to use.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:30:41+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/squidfunk/mkdocs-material
+  full_name: squidfunk/mkdocs-material
+  github_id: 50617428
+  framework_list: fastapi
+  rank: 32
+  position: 83
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 86f49eb21c6e7343875ba0d535b8fb38711b73a1
+  commit_date: '2021-05-31T21:50:41+02:00'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - pip install <own name>
+    lead: Material for MkDocs uses the sponsorware release strategy, which means that new features are
+      first exclusively released to sponsors as part of Material for MkDocs Insiders. Read on to learn
+      how sponsorship works, and how you can become a sponsor.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:30:56+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/Miserlou/Zappa
+  full_name: Miserlou/Zappa
+  github_id: 50063252
+  framework_list: django
+  rank: 33
+  position: 84
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 5a11c17f5ecf0568bdb73b4baf6fb08ff0184f39
+  commit_date: '2021-02-20T16:10:31Z'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: Project moved to https://github.com/zappa/Zappa. Versions after 0.52.0 are published from there.
+      Thank you Rich Jones for all your work on creating Zappa and maintaining it for years!
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:31:04+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/karpathy/llm-council
+  full_name: karpathy/llm-council
+  github_id: 1102157650
+  framework_list: fastapi
+  rank: 33
+  position: 85
+  default_branch: master
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:31:07+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/sissbruecker/linkding
+  full_name: sissbruecker/linkding
+  github_id: 194212327
+  framework_list: django
+  rank: 34
+  position: 86
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 2fb0bb122443eb1b6cfe07e80d166df40a43b151
+  commit_date: '2021-05-14T23:45:32+02:00'
+  classifier:
+    decision: included
+    step: '2.3'
+    reason: null
+    matched:
+    - siteroot/wsgi.py
+    lead: linkding is a simple bookmark service that you can host yourself. It's designed be to be minimal,
+      fast and easy to set up using Docker.
+  licence: MIT
+  licence_file: LICENSE.txt
+  dependency_files:
+  - requirements.txt
+  dependency_rule: root requirements.txt
+  exact_pins: 27
+  python_stated: '3.9'
+  python_source: Dockerfile
+  python_start: '3.9'
+  python_tried:
+  - python: '3.9'
+    result: failed
+    last_error: 'hint: See above for output from the failure.'
+  - python: '3.10'
+    result: failed
+    last_error: 'hint: See above for output from the failure.'
+  - python: '3.11'
+    result: failed
+    last_error: 'ERROR: Could not build wheels for libsass, which is required to install pyproject.toml-based
+      projects'
+  decision: excluded
+  failed_at_criterion: 6
+  reason: dependencies do not install
+  decided_at: '2026-11-30T12:32:38+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/yutiansut/QUANTAXIS
+  full_name: yutiansut/QUANTAXIS
+  github_id: 54972769
+  framework_list: flask
+  rank: 34
+  position: 87
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: dce4277d34bfdfe18044ed1215975a5fad354bdb
+  commit_date: '2021-05-12T08:22:14+08:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: '[点击右上角Star和Watch来跟踪项目进展! 点击Fork来创建属于你的QUANTAXIS!]'
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:32:48+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/SYSTRAN/faster-whisper
+  full_name: SYSTRAN/faster-whisper
+  github_id: 600368121
+  framework_list: fastapi
+  rank: 34
+  position: 88
+  default_branch: master
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:32:52+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/wsvincent/awesome-django
+  full_name: wsvincent/awesome-django
+  github_id: 129094260
+  framework_list: django
+  rank: 35
+  position: 89
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: 17e4e84587bd2a31901128247588fe5bedb40f53
+  commit_date: '2021-05-15T06:12:26-05:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: Please consider supporting Django by making a donation to the Django Software Foundation, sponsoring
+      via GitHub Sponsors, or buying official merchandise.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:32:58+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/QwenAudio/CosyVoice
+  full_name: QwenAudio/CosyVoice
+  github_id: 823430322
+  framework_list: fastapi
+  rank: 35
+  position: 90
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:33:02+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/Kludex/uvicorn
+  full_name: Kludex/uvicorn
+  github_id: 92946971
+  framework_list: django
+  rank: 36
+  position: 91
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: 08b71a094cfe6838e50d0f49a1d372517289ecbe
+  commit_date: '2021-05-31T16:40:25+02:00'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - pip install <own name>
+    lead: This will install uvicorn with minimal (pure Python) dependencies.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:33:11+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/benoitc/gunicorn
+  full_name: benoitc/gunicorn
+  github_id: 390510
+  framework_list: flask
+  rank: 36
+  position: 92
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: cf55d2cec277f220ebd605989ce78ad1bb553c46
+  commit_date: '2021-03-27T03:07:48+01:00'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - pip install <own name>
+    lead: Gunicorn 'Green Unicorn' is a Python WSGI HTTP Server for UNIX. It's a pre-fork worker model
+      ported from Ruby's Unicorn project. The Gunicorn server is broadly compatible with various web frameworks,
+      simply implemented, light on server resource usage, and fairly speedy.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:33:19+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/jundot/omlx
+  full_name: jundot/omlx
+  github_id: 1157171418
+  framework_list: fastapi
+  rank: 36
+  position: 93
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:33:24+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/paralax/awesome-honeypots
+  full_name: paralax/awesome-honeypots
+  github_id: 37659549
+  framework_list: flask
+  rank: 37
+  position: 94
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: dd545234868244f5f6d93940ae919bf659015772
+  commit_date: '2021-04-24T15:37:43-04:00'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: A curated list of awesome honeypots, plus related components and much more, divided into categories
+      such as Web, services, and others, with a focus on free and open source projects.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:33:30+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/HKUDS/AI-Trader
+  full_name: HKUDS/AI-Trader
+  github_id: 1081891045
+  framework_list: fastapi
+  rank: 37
+  position: 95
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:33:35+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/rq/rq
+  full_name: rq/rq
+  github_id: 2771544
+  framework_list: django
+  rank: 38
+  position: 96
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 73d0210d65fc3fa70463e3f6b6ecd8f3bb679d63
+  commit_date: '2021-05-30T18:49:28+07:00'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - pip install <own name>
+    lead: If you find RQ useful, please consider supporting this project via Tidelift.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:33:42+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/geerlingguy/ansible-for-devops
+  full_name: geerlingguy/ansible-for-devops
+  github_id: 19130362
+  framework_list: flask
+  rank: 38
+  position: 97
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 6d4850459664f0395fabfa9d456c8067dcb67d98
+  commit_date: '2021-05-11T10:15:28-05:00'
+  classifier:
+    decision: excluded
+    step: '2.1'
+    reason: not an application
+    matched:
+    - example
+    - example
+    lead: This repository contains Ansible examples developed to support different sections of Ansible
+      for DevOps, a book on Ansible by Jeff Geerling.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:33:50+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/QwenLM/Qwen
+  full_name: QwenLM/Qwen
+  github_id: 674075444
+  framework_list: fastapi
+  rank: 38
+  position: 98
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:33:54+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/falconry/falcon
+  full_name: falconry/falcon
+  github_id: 7040500
+  framework_list: flask
+  rank: 39
+  position: 99
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: c550eb39575ce46d43fa7af3d838aebd08332c6b
+  commit_date: '2021-05-26T19:56:45+02:00'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - pip install <own name>
+    lead: Falcon is a reliable, high-performance Python web framework for building large-scale app backends
+      and microservices. It encourages the REST architectural style, and tries to do as little as possible
+      while remaining highly effective.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:34:02+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/jina-ai/serve
+  full_name: jina-ai/serve
+  github_id: 240315046
+  framework_list: fastapi
+  rank: 39
+  position: 100
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: 86d15bf670ff01e114ece8f4eed6638d62d60392
+  commit_date: '2021-05-31T23:19:20Z'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: 2.0 is still in pre-release, add --pre to install it. Why 2.0?
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:34:20+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/django-cms/django-cms
+  full_name: django-cms/django-cms
+  github_id: 143580
+  framework_list: django
+  rank: 40
+  position: 101
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: c77b5e08a1cd2074789cbe461392bc7ac01e11d6
+  commit_date: '2021-05-26T21:29:14+05:30'
+  classifier:
+    decision: excluded
+    step: '2.4'
+    reason: ambiguous application status
+    matched: []
+    lead: Open source enterprise content management system based on the Django framework.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: ambiguous application status
+  decided_at: '2026-11-30T12:34:33+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/krishnaik06/The-Grand-Complete-Data-Science-Materials
+  full_name: krishnaik06/The-Grand-Complete-Data-Science-Materials
+  github_id: 693492151
+  framework_list: flask
+  rank: 40
+  position: 102
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:34:38+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/Zeyi-Lin/HivisionIDPhotos
+  full_name: Zeyi-Lin/HivisionIDPhotos
+  github_id: 655413331
+  framework_list: fastapi
+  rank: 40
+  position: 103
+  default_branch: master
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:34:42+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/healthchecks/healthchecks
+  full_name: healthchecks/healthchecks
+  github_id: 38067078
+  framework_list: django
+  rank: 41
+  position: 104
+  default_branch: master
+  cutoff: '2021-06-01'
+  commit: a0cd2c63e97d97064a856983a8f1fa579ead140d
+  commit_date: '2021-05-26T09:48:23+03:00'
+  classifier:
+    decision: included
+    step: '2.3'
+    reason: null
+    matched:
+    - hc/wsgi.py
+    lead: Healthchecks is a cron job monitoring service. It listens for HTTP requests and email messages
+      ("pings") from your cron jobs and scheduled tasks ("checks"). When a ping does not arrive on time,
+      Healthchecks sends out alerts.
+  decision: excluded
+  failed_at_criterion: 3
+  reason: already pinned or duplicate
+  duplicate_of: repository of healthchecks
+  decided_at: '2026-11-30T12:34:52+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/Fractal-Compute-Orchestrations/FractalWorkspace
+  full_name: Fractal-Compute-Orchestrations/FractalWorkspace
+  github_id: 1236311506
+  framework_list: flask
+  rank: 41
+  position: 105
+  default_branch: master
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:34:55+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/Evil0ctal/Douyin_TikTok_Download_API
+  full_name: Evil0ctal/Douyin_TikTok_Download_API
+  github_id: 425387994
+  framework_list: fastapi
+  rank: 41
+  position: 106
+  default_branch: main
+  cutoff: '2021-06-01'
+  decision: excluded
+  failed_at_criterion: 1
+  reason: no commit before cutoff
+  decided_at: '2026-11-30T12:35:00+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
+- search_snapshot: '2026-11-30'
+  rule_version: 2
+  repo: https://github.com/pennersr/django-allauth
+  full_name: pennersr/django-allauth
+  github_id: 976994
+  framework_list: django
+  rank: 42
+  position: 107
+  default_branch: main
+  cutoff: '2021-06-01'
+  commit: 9f52b43b90cc0f6d992d93f4cc1951742a924b86
+  commit_date: '2021-05-19T16:47:18+02:00'
+  classifier:
+    decision: excluded
+    step: '2.2'
+    reason: not an application
+    matched:
+    - INSTALLED_APPS
+    lead: Integrated set of Django applications addressing authentication, registration, account management
+      as well as 3rd party (social) account authentication.
+  decision: excluded
+  failed_at_criterion: 2
+  reason: not an application
+  decided_at: '2026-11-30T12:35:09+00:00'
+  decided_by: scripts/select_projects.py (rule v2)
