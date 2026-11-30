@@ -1,0 +1,38 @@
+# py-reachability-bench
+
+A benchmark for tools that decide whether a vulnerable dependency's code is actually reached by
+a Python web application. It holds pinned open-source projects and, as it grows, hand-checked
+advisory labels and the workloads used to observe each project running.
+
+It contains no project code. Each project is a repository URL and a full commit, and tools clone
+it themselves.
+
+## Contents
+
+| Path | What it is |
+| --- | --- |
+| `projects.yaml` | The pinned projects, their roles (tuning or held-out), and the candidates left out, with reasons |
+| `SELECTION.md` | The rule for choosing new projects, fixed before any of them is looked at |
+| `scripts/check_projects.py` | Checks `projects.yaml`, and with `--clones` checks each pin against local clones |
+
+Still to come: per-project workloads and import sweeps, advisory labels confirmed by a second
+method, and baseline results.
+
+## Tuning and held-out
+
+A tool's rules and prompts may be tuned on `tuning` projects only. Results on `held-out` projects
+are run once per release and published unchanged, failures included. A project moves to tuning
+for good as soon as anyone reads its code to write a rule.
+
+## Checking
+
+```sh
+uv run scripts/check_projects.py
+uv run scripts/check_projects.py --clones path/to/clones   # folders named <owner>__<repo>
+```
+
+## Licence
+
+- Data (`projects.yaml`, labels, results, documentation): [CC BY 4.0](LICENSE-DATA).
+- Scripts and workloads: [MIT](LICENSE).
+- The pinned projects keep their own licences, recorded per project in `projects.yaml`.

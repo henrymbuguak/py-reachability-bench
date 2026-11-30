@@ -1,0 +1,133 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["pyyaml==6.0.3"]
+# ///
+"""Check projects.yaml: schema, unique names, full commits, and roles.
+
+    uv run scripts/check_projects.py                 # the file alone, offline
+    uv run scripts/check_projects.py --clones DIR    # also: each pin exists in DIR/<owner>__<repo>,
+                                                     # with the stated commit date and files
+
+Exits non-zero and lists every problem it finds.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+SHA = re.compile(r"^[0-9a-f]{40}$")
+REPO = re.compile(r"^https://github\.com/([\w.-]+)/([\w.-]+)$")
+FRAMEWORKS = {"django", "flask", "fastapi"}
+ROLES = {"tuning", "held-out"}
+REQUIRED = {"name", "repo", "commit", "commit_date", "framework", "licence", "role", "python",
+            "requirements", "settings"}
+MIN_PROJECTS = 10
+
+
+def check(data: dict[str, Any], clones: Path | None) -> list[str]:
+    problems: list[str] = []
+    if data.get("schema") != 1:
+        problems.append("schema must be 1")
+    projects = data.get("projects") or []
+    names: set[str] = set()
+    repos: set[str] = set()
+    for p in projects:
+        label = p.get("name", "?")
+        missing = REQUIRED - p.keys()
+        if missing:
+            problems.append(f"{label}: missing {sorted(missing)}")
+            continue
+        if label in names:
+            problems.append(f"{label}: duplicate name")
+        names.add(label)
+        if p["repo"] in repos:
+            problems.append(f"{label}: repository pinned twice")
+        repos.add(p["repo"])
+        if not REPO.match(p["repo"]):
+            problems.append(f"{label}: repo is not a GitHub URL")
+        if not SHA.match(str(p["commit"])):
+            problems.append(f"{label}: commit is not a full 40-character SHA")
+        if p["framework"] not in FRAMEWORKS:
+            problems.append(f"{label}: framework {p['framework']!r} not in {sorted(FRAMEWORKS)}")
+        if p["role"] not in ROLES:
+            problems.append(f"{label}: role {p['role']!r} not in {sorted(ROLES)}")
+        if p["role"] == "tuning" and not p.get("why_tuning"):
+            problems.append(f"{label}: a tuning project needs why_tuning")
+        if p["role"] == "held-out" and p["licence"] is None:
+            problems.append(f"{label}: a held-out project needs a licence")
+        if p["framework"] != "django" and p["settings"] is not None:
+            problems.append(f"{label}: settings is only for Django projects")
+        py = p["python"]
+        if py is not None and not (isinstance(py, dict) and {"version", "source"} <= py.keys()):
+            problems.append(f"{label}: python is null or {{version, source}}")
+        if not p["requirements"]:
+            problems.append(f"{label}: no requirements files")
+        if clones is not None and REPO.match(p["repo"]) and SHA.match(str(p["commit"])):
+            problems += check_clone(p, clones)
+    held_out = sum(p.get("role") == "held-out" for p in projects)
+    if len(projects) < MIN_PROJECTS:
+        problems.append(f"{len(projects)} projects; the benchmark needs at least {MIN_PROJECTS}")
+    if held_out == 0:
+        problems.append("no held-out project")
+    for e in data.get("excluded") or []:
+        if not e.get("repo") or not e.get("reason"):
+            problems.append(f"excluded entry needs repo and reason: {e}")
+        if e.get("repo") in repos:
+            problems.append(f"{e['repo']}: both pinned and excluded")
+    return problems
+
+
+def check_clone(p: dict[str, Any], clones: Path) -> list[str]:
+    owner, name = REPO.match(p["repo"]).groups()  # type: ignore[union-attr]
+    clone = clones / f"{owner}__{name}"
+    label = p["name"]
+    if not clone.is_dir():
+        return [f"{label}: no clone at {clone}"]
+
+    def git(*args: str) -> str:
+        out = subprocess.run(["git", "-C", str(clone), *args], capture_output=True, text=True)
+        return out.stdout.strip() if out.returncode == 0 else ""
+
+    if git("cat-file", "-t", p["commit"]) != "commit":
+        return [f"{label}: commit not in the clone"]
+    problems = []
+    date = git("log", "-1", "--format=%cs", p["commit"])
+    if date != str(p["commit_date"]):
+        problems.append(f"{label}: commit date is {date}, not {p['commit_date']}")
+    for f in p["requirements"]:
+        if git("cat-file", "-t", f"{p['commit']}:{f}") != "blob":
+            problems.append(f"{label}: {f} not in the commit")
+    py = p["python"]
+    if isinstance(py, dict):
+        source = str(py["source"]).split(" ")[0]
+        if git("cat-file", "-t", f"{p['commit']}:{source}") not in {"blob", "tree"}:
+            problems.append(f"{label}: python source {source} not in the commit")
+    return problems
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--file", type=Path, default=ROOT / "projects.yaml")
+    parser.add_argument("--clones", type=Path, help="folder of clones named <owner>__<repo>")
+    args = parser.parse_args()
+    data = yaml.safe_load(args.file.read_text())
+    problems = check(data, args.clones)
+    for line in problems:
+        print(line, file=sys.stderr)
+    roles = [p.get("role") for p in data.get("projects") or []]
+    print(f"{len(roles)} projects ({roles.count('held-out')} held-out, "
+          f"{roles.count('tuning')} tuning), {len(data.get('excluded') or [])} excluded: "
+          f"{'OK' if not problems else f'{len(problems)} problem(s)'}")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
