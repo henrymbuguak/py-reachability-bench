@@ -9,12 +9,13 @@
 - `scripts/check_projects.py`: schema and pin checks, optionally against local clones.
 - `SELECTION.md`: the rule for choosing new held-out projects. Version 1 was approved and frozen
   on 30 November 2026 (tag `selection-v1`). Version 2, the same day and before any search, writes
-  in the selection runner's mechanical readings (tag `selection-v2`).
+  in the selection runner's mechanical readings (tag `selection-v2`). Version 3 installs
+  dependencies on `linux/amd64` in the Debian image stable at the cutoff (tag `selection-v3`).
 - `scripts/classify_application.py`: the mechanical application test (criterion 2 of
   `SELECTION.md`). On known cases it includes 17 of 17 applications and excludes 5 of 5
   non-applications and 19 of 20 web libraries.
 - `HELD-OUT.md`: roles, sealing and hash commitments for held-out material.
-- `scripts/select_projects.py`: runs `SELECTION.md` version 2 end to end, resumable, with
+- `scripts/select_projects.py`: runs `SELECTION.md` version 3 end to end, resumable, with
   dependency installs in the official `python:<minor>` Docker images.
 
 ### Changed

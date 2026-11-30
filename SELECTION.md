@@ -1,8 +1,8 @@
 # How new projects are chosen
 
-**Version 2, approved and frozen on 30 November 2026.** Nothing below has been run yet, and
-no project was chosen under version 1. Each approved text is tagged in this repository
-(`selection-v1`, `selection-v2`). Any later change becomes a new version with a dated entry
+**Version 3, approved and frozen on 30 November 2026.** No project was chosen under version 1 or
+2. Each approved text is tagged in this repository (`selection-v1`, `selection-v2`,
+`selection-v3`). Any later change becomes a new version with a dated entry
 under "Changes", and projects keep the version they were chosen under.
 
 `scripts/select_projects.py` runs this rule, and `scripts/classify_application.py` is criterion
@@ -195,8 +195,14 @@ matches, the reason is "no production dependency file".
    `python_requires` or `[tool.poetry.dependencies] python`, the lowest version in the CI matrix.
    Only the minor version is used. If none is stated, use the oldest CPython minor that was still
    in upstream support on the cutoff date (3.6 for 2021-06-01).
-2. **Attempts.** In the official `python:<minor>` Docker image, run `pip install` on the
-   production dependency file, network on. If it fails, try the next minor up, then the one
+2. **Attempts.** Run `pip install` on the production dependency file, network on, in the
+   official `python:<minor>-<debian>` Docker image **for `linux/amd64`**, the platform these
+   projects were built and deployed for. `<debian>` is the Debian release that was stable on
+   the cutoff date (`buster` for 2021-06-01). For a Python minor never published on that
+   release, use the oldest Debian release it was published on. Today's default image would
+   bring a compiler and libraries years newer than the project's, and an arm64 host lacks
+   wheels that existed for x86-64, so either would exclude projects for reasons that aren't
+   theirs. If it fails, try the next minor up, then the one
    after: three versions at most, with no other changes (no edits to pins, no extra system
    packages beyond the image). A failure that is only a network error (timeout, connection
    reset, HTTP 5xx) is retried up to twice and doesn't use up a version.
@@ -298,3 +304,12 @@ held-out bound can be quoted without them.
 
   It also states how a `poetry.lock` without categories gives its main group, and that the
   scripts are the reference.
+- 2026-11-30: version 3, after the version 2 run was paused at 105 candidates (none included).
+  All four candidates that reached criterion 6 had failed to install. A test of three of them
+  (linkding, PostHog, paperless-ngx) showed the failures came from the install environment, not
+  the projects: today's `python:<minor>` image compiles with GCC 14, which rejects 2019-era
+  C++, and the arm64 host lacks wheels that were published for x86-64. All three install on
+  `linux/amd64` with the `buster` image, and each fails if either part is missing. Version 3
+  changes only the install image and platform (criterion 6). The version 2 log stays; every
+  candidate is decided again under version 3, and the new entries are appended. No decision
+  was influenced by any tool's output.

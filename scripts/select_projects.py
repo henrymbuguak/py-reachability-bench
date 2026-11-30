@@ -2,13 +2,13 @@
 # requires-python = ">=3.12"
 # dependencies = ["pyyaml==6.0.3", "packaging==24.2", "markdown-it-py==3.0.0", "docutils==0.21.2"]
 # ///
-"""Run SELECTION.md (version 2): save the searches, then apply criteria 1 to 6 in search order.
+"""Run SELECTION.md (version 3): save the searches, then apply criteria 1 to 6 in search order.
 
     uv run scripts/select_projects.py search                 # saves selection/search-<today>/
     uv run scripts/select_projects.py run --snapshot DATE --work DIR [--no-install]
 
 `run` appends one entry per candidate to selection/log.yaml and resumes where the log stops, so
-it can be interrupted. Included projects are logged with selection: rule-v2. It stops at 30
+it can be interrupted. Included projects are logged with selection: rule-v3. It stops at 30
 included projects or when the lists run out. Candidates are cloned into DIR. Their code never
 runs on this machine: the classifier only reads files, and dependencies are installed inside the
 official python:<minor> Docker image.
@@ -42,7 +42,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import classify_application  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-RULE_VERSION = 2
+RULE_VERSION = 3
 FRAMEWORKS = ["django", "flask", "fastapi"]
 QUERY = ("{fw} in:name,description,topics,readme language:Python stars:>=100 archived:false"
          " fork:false")
@@ -56,6 +56,11 @@ EOL = {"3.5": "2020-09-13", "3.6": "2021-12-23", "3.7": "2023-06-27", "3.8": "20
        "3.9": "2025-10-31", "3.10": "2026-10-31", "3.11": "2027-10-31", "3.12": "2028-10-31",
        "3.13": "2029-10-31"}
 MINORS = list(EOL)
+PLATFORM = "linux/amd64"
+# Debian releases in order; the one stable on the cutoff date comes first, then later releases
+# for Python minors never published on it.
+DEBIAN_AT_CUTOFF = "buster"
+DEBIAN_LATER = ["bullseye", "bookworm", "trixie"]
 REASONS = {
     1: ("no commit before cutoff", "inactive at cutoff"),
     2: ("not an application", "ambiguous application status"),
@@ -382,6 +387,22 @@ def stated_python(root: Path) -> tuple[str | None, str | None]:
     return None, None
 
 
+_images: dict[str, str | None] = {}
+
+
+def image_for(minor: str) -> str | None:
+    """python:<minor>-<debian> for the cutoff's Debian release, else the oldest one published."""
+    if minor not in _images:
+        _images[minor] = None
+        for codename in [DEBIAN_AT_CUTOFF, *DEBIAN_LATER]:
+            tag = f"python:{minor}-{codename}"
+            found = subprocess.run(["docker", "manifest", "inspect", tag], capture_output=True)
+            if found.returncode == 0:
+                _images[minor] = tag
+                break
+    return _images[minor]
+
+
 def install(root: Path, dep_files: list[str], kind: str, pins: dict[str, str],
             start: str) -> tuple[str | None, list[dict[str, str]]]:
     tried: list[dict[str, str]] = []
@@ -395,20 +416,27 @@ def install(root: Path, dep_files: list[str], kind: str, pins: dict[str, str],
             targets = [f"/src/{f}" for f in dep_files]
         req_args = [a for t in targets for a in ("-r", t)]
         for minor in MINORS[first:first + 3]:
+            image = image_for(minor)
+            if image is None:
+                tried.append({"python": minor, "result": "failed", "last_error": "no image"})
+                continue
             for attempt in range(3):
                 out = subprocess.run(
-                    ["docker", "run", "--rm", "-v", f"{root.resolve()}:/src:ro", "-v",
-                     f"{tmp}:/req:ro", "-w", "/src", f"python:{minor}", "pip", "install",
+                    ["docker", "run", "--rm", "--platform", PLATFORM, "-v",
+                     f"{root.resolve()}:/src:ro", "-v", f"{tmp}:/req:ro", "-w", "/src", image,
+                     "pip", "install",
                      "--no-input", "--disable-pip-version-check", "--no-cache-dir",
                      *req_args], capture_output=True, text=True, timeout=3600)
                 log = (out.stdout + out.stderr).strip()
                 if out.returncode == 0:
-                    tried.append({"python": minor, "result": "installed"})
+                    tried.append({"python": minor, "image": image, "platform": PLATFORM,
+                                  "result": "installed"})
                     return minor, tried
                 if NETWORK_ERRORS.search(log) and attempt < 2:
                     continue
                 last = log.splitlines()[-1] if log else f"exit {out.returncode}"
-                tried.append({"python": minor, "result": "failed", "last_error": last[:300]})
+                tried.append({"python": minor, "image": image, "platform": PLATFORM,
+                              "result": "failed", "last_error": last[:300]})
                 break
     return None, tried
 
@@ -481,10 +509,11 @@ def cmd_run(args: argparse.Namespace) -> int:
     log_path = ROOT / "selection" / "log.yaml"
     log = yaml.safe_load(log_path.read_text()) if log_path.exists() else None
     entries: list[dict[str, Any]] = (log or {}).get("entries", [])
-    done_ids = {e["github_id"] for e in entries if e["search_snapshot"] == args.snapshot
-                and e["decision"] != "pending install"}
-    included = sum(e["decision"] == "included" for e in entries
-                   if e["search_snapshot"] == args.snapshot)
+    # Entries from earlier rule versions stay in the log; only this version's count here.
+    current = [e for e in entries if e["search_snapshot"] == args.snapshot
+               and e["rule_version"] == RULE_VERSION]
+    done_ids = {e["github_id"] for e in current if e["decision"] != "pending install"}
+    included = sum(e["decision"] == "included" for e in current)
     args.work.mkdir(parents=True, exist_ok=True)
     for position, (fw, rank, item) in enumerate(interleaved(snapshot), start=1):
         if included >= STOP_AT:
@@ -497,8 +526,16 @@ def cmd_run(args: argparse.Namespace) -> int:
             print(f"{position} {item['full_name']}: stopped on an error, not logged: {e}",
                   file=sys.stderr)
             return 1
-        entries = [e for e in entries if not (e["github_id"] == item["id"]
-                                              and e["search_snapshot"] == args.snapshot)]
+        earlier = [e for e in entries if e["github_id"] == item["id"]
+                   and e["search_snapshot"] == args.snapshot]
+        # A dry run's pending entry for this version is replaced; anything else is kept.
+        entries = [e for e in entries if not (e in earlier and e["rule_version"] == RULE_VERSION
+                                              and e["decision"] == "pending install")]
+        superseded = [e for e in earlier if e["rule_version"] < RULE_VERSION]
+        if superseded:
+            entry["supersedes_rule_version"] = superseded[-1]["rule_version"]
+            entry["outcome_changed"] = (superseded[-1]["decision"], superseded[-1]["reason"]) != (
+                entry["decision"], entry["reason"])
         entries.append(entry)
         included += entry["decision"] == "included"
         log_path.write_text(yaml.safe_dump({"entries": entries}, sort_keys=False,
