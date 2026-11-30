@@ -430,12 +430,15 @@ def install(root: Path, dep_files: list[str], kind: str, pins: dict[str, str],
                 tried.append({"python": minor, "result": "failed", "last_error": "no image"})
                 continue
             for attempt in range(3):
+                # The checkout is mounted read-only and copied inside the container, so pip
+                # can write where it normally would (editable VCS installs in ./src, build
+                # files in the project) without touching the host.
                 out = subprocess.run(
                     ["docker", "run", "--rm", "--platform", PLATFORM, "-v",
-                     f"{root.resolve()}:/src:ro", "-v", f"{tmp}:/req:ro", "-w", "/src", image,
-                     "pip", "install",
-                     "--no-input", "--disable-pip-version-check", "--no-cache-dir",
-                     *req_args], capture_output=True, text=True, timeout=3600)
+                     f"{root.resolve()}:/ro:ro", "-v", f"{tmp}:/req:ro", image, "sh", "-c",
+                     'cp -a /ro/. /src && cd /src && exec pip install --no-input'
+                     ' --disable-pip-version-check --no-cache-dir "$@"', "pip", *req_args],
+                    capture_output=True, text=True, timeout=3600)
                 log = (out.stdout + out.stderr).strip()
                 if out.returncode == 0:
                     tried.append({"python": minor, "image": image, "platform": PLATFORM,
@@ -518,9 +521,20 @@ def cmd_run(args: argparse.Namespace) -> int:
     log_path = ROOT / "selection" / "log.yaml"
     log = yaml.safe_load(log_path.read_text()) if log_path.exists() else None
     entries: list[dict[str, Any]] = (log or {}).get("entries", [])
-    # Entries from earlier rule versions stay in the log; only this version's count here.
-    current = [e for e in entries if e["search_snapshot"] == args.snapshot
-               and e["rule_version"] == RULE_VERSION]
+    # Entries from earlier rule versions stay in the log; only this version's count here. A
+    # correction is appended after the entry it corrects, so the last entry per id counts.
+    latest: dict[int, dict[str, Any]] = {}
+    for e in entries:
+        if e["search_snapshot"] == args.snapshot and e["rule_version"] == RULE_VERSION:
+            latest[e["github_id"]] = e
+    if args.redo and not args.reason:
+        print("--redo needs --reason", file=sys.stderr)
+        return 2
+    redo = {name.lower() for name in args.redo}
+    for e in list(latest.values()):
+        if e["full_name"].lower() in redo:
+            del latest[e["github_id"]]
+    current = list(latest.values())
     done_ids = {e["github_id"] for e in current if e["decision"] != "pending install"}
     included = sum(e["decision"] == "included" for e in current)
     args.work.mkdir(parents=True, exist_ok=True)
@@ -540,8 +554,15 @@ def cmd_run(args: argparse.Namespace) -> int:
         # A dry run's pending entry for this version is replaced; anything else is kept.
         entries = [e for e in entries if not (e in earlier and e["rule_version"] == RULE_VERSION
                                               and e["decision"] == "pending install")]
+        corrected = [e for e in earlier if e["rule_version"] == RULE_VERSION
+                     and e["decision"] != "pending install"]
+        if corrected:
+            entry["corrects_entry_decided_at"] = corrected[-1]["decided_at"]
+            entry["correction_reason"] = args.reason
+            entry["outcome_changed"] = (corrected[-1]["decision"], corrected[-1]["reason"]) != (
+                entry["decision"], entry["reason"])
         superseded = [e for e in earlier if e["rule_version"] < RULE_VERSION]
-        if superseded:
+        if superseded and not corrected:
             entry["supersedes_rule_version"] = superseded[-1]["rule_version"]
             entry["outcome_changed"] = (superseded[-1]["decision"], superseded[-1]["reason"]) != (
                 entry["decision"], entry["reason"])
@@ -563,6 +584,9 @@ def main() -> int:
     run.add_argument("--snapshot", required=True, help="YYYY-MM-DD of the saved search")
     run.add_argument("--work", type=Path, required=True, help="folder for candidate clones")
     run.add_argument("--no-install", action="store_true", help="dry run: skip criterion 6")
+    run.add_argument("--redo", action="append", default=[], metavar="OWNER/REPO",
+                     help="decide this candidate again and append a correction entry")
+    run.add_argument("--reason", default="", help="why the --redo candidates are corrected")
     args = parser.parse_args()
     return cmd_search(args) if args.cmd == "search" else cmd_run(args)
 
