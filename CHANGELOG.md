@@ -12,3 +12,4 @@
 - `scripts/classify_application.py`: the mechanical application test (criterion 2 of
   `SELECTION.md`). On known cases it includes 17 of 17 applications and excludes 5 of 5
   non-applications and 19 of 20 web libraries.
+- `HELD-OUT.md`: roles, sealing and hash commitments for held-out material.

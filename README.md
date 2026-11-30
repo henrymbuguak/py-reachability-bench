@@ -13,6 +13,8 @@ it themselves.
 | --- | --- |
 | `projects.yaml` | The pinned projects, their roles (tuning or held-out), and the candidates left out, with reasons |
 | `SELECTION.md` | The rule for choosing new projects, fixed before any of them is looked at |
+| `HELD-OUT.md` | Who may see held-out material, and how it is sealed before each release |
+| `scripts/classify_application.py` | The mechanical application test, criterion 2 of the selection rule |
 | `scripts/check_projects.py` | Checks `projects.yaml`, and with `--clones` checks each pin against local clones |
 
 Still to come: per-project workloads and import sweeps, advisory labels confirmed by a second
@@ -20,9 +22,9 @@ method, and baseline results.
 
 ## Tuning and held-out
 
-A tool's rules and prompts may be tuned on `tuning` projects only. Results on `held-out` projects
-are run once per release and published unchanged, failures included. A project moves to tuning
-for good as soon as anyone reads its code to write a rule.
+A tool's rules and prompts may be tuned on `tuning` projects only. Held-out workloads and labels
+are written by people who never see the tools, kept sealed until a release, and published with
+its results, which are published unchanged, failures included. See `HELD-OUT.md`.
 
 ## Checking
 
