@@ -280,7 +280,7 @@ projects:
     role: held-out
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [Pipfile.lock]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: paperless.settings # manage.py lives in src/
   - name: posthog
     repo: https://github.com/PostHog/posthog
     github_id: 235901813
@@ -292,7 +292,7 @@ projects:
     role: held-out
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: posthog.settings
   - name: linkding
     repo: https://github.com/sissbruecker/linkding
     github_id: 194212327
@@ -304,7 +304,7 @@ projects:
     role: held-out
     python: {version: "3.9", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: siteroot.settings
   - name: inventree
     repo: https://github.com/inventree/InvenTree
     github_id: 85894461
@@ -316,7 +316,7 @@ projects:
     role: held-out
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: InvenTree.settings # manage.py lives in InvenTree/
   - name: simple-login-app
     repo: https://github.com/simple-login/app
     github_id: 228877522
@@ -328,7 +328,7 @@ projects:
     role: held-out
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [poetry.lock]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: null
   - name: djangoblog
     repo: https://github.com/liangliangyy/DjangoBlog
     github_id: 72640835
@@ -340,7 +340,7 @@ projects:
     role: held-out
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: DjangoBlog.settings
   - name: proxypool
     repo: https://github.com/Python3WebSpider/ProxyPool
     github_id: 96698133
@@ -352,7 +352,7 @@ projects:
     role: held-out
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: null
   - name: django-defectdojo
     repo: https://github.com/DefectDojo/django-DefectDojo
     github_id: 31028375
@@ -364,7 +364,7 @@ projects:
     role: held-out
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: dojo.settings.settings
   - name: mediacms
     repo: https://github.com/mediacms-io/mediacms
     github_id: 321785127
@@ -376,7 +376,7 @@ projects:
     role: held-out
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: cms.settings
   - name: greaterwms
     repo: https://github.com/GreaterWMS/GreaterWMS
     github_id: 266941405
@@ -388,7 +388,7 @@ projects:
     role: held-out
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: greaterwms.settings
   - name: nyaa
     repo: https://github.com/nyaadevs/nyaa
     github_id: 91119673
@@ -400,7 +400,7 @@ projects:
     role: held-out
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: null
   - name: pinry
     repo: https://github.com/pinry/pinry
     github_id: 8568252
@@ -412,7 +412,7 @@ projects:
     role: held-out
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [Pipfile.lock]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: pinry.settings.development # set by manage.py; wsgi.py sets none, and the Docker image uses pinry.settings.docker
   - name: aswan
     repo: https://github.com/momosecurity/aswan
     github_id: 191920852
@@ -424,7 +424,7 @@ projects:
     role: held-out
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: settings.settings # manage.py lives in www/
   - name: opencve
     repo: https://github.com/opencve/opencve
     github_id: 298383750
@@ -436,7 +436,7 @@ projects:
     role: held-out
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: null
   - name: alerta
     repo: https://github.com/alerta/alerta
     github_id: 3877327
@@ -448,7 +448,7 @@ projects:
     role: held-out
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: null
   - name: bookwyrm
     repo: https://github.com/bookwyrm-social/bookwyrm
     github_id: 236415735
@@ -460,7 +460,7 @@ projects:
     role: held-out
     python: {version: "3.9", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: bookwyrm.settings
   - name: tubesync
     repo: https://github.com/meeb/tubesync
     github_id: 314975143
@@ -472,7 +472,7 @@ projects:
     role: held-out
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [Pipfile.lock]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: tubesync.settings # manage.py lives in tubesync/
   - name: indico
     repo: https://github.com/indico/indico
     github_id: 2113067
@@ -484,7 +484,7 @@ projects:
     role: held-out
     python: {version: "3.9", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: null
   - name: django-crm
     repo: https://github.com/Django-CRM/Django-CRM
     github_id: 92284018
@@ -496,7 +496,7 @@ projects:
     role: held-out
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: crm.settings
   - name: ipproxytool
     repo: https://github.com/awolfly9/IPProxyTool
     github_id: 75624435
@@ -508,7 +508,7 @@ projects:
     role: held-out
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: null
   - name: photonix
     repo: https://github.com/photonixapp/photonix
     github_id: 84252717
@@ -520,7 +520,7 @@ projects:
     role: held-out
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: photonix.web.settings # manage.py lives in photonix/; the Docker image sets PYTHONPATH to the root
   - name: fx-private-relay
     repo: https://github.com/mozilla/fx-private-relay
     github_id: 190652903
@@ -532,7 +532,7 @@ projects:
     role: held-out
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: privaterelay.settings
   - name: etesync-server
     repo: https://github.com/etesync/server
     github_id: 111317770
@@ -544,7 +544,7 @@ projects:
     role: held-out
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [requirements.txt]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: etebase_server.settings
   - name: openapi-python-client
     repo: https://github.com/openapi-generators/openapi-python-client
     github_id: 240776275
@@ -556,7 +556,7 @@ projects:
     role: held-out
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [poetry.lock]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: null
 
   - name: shynet
     repo: https://github.com/milesmcc/shynet
@@ -569,7 +569,7 @@ projects:
     role: held-out
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [Pipfile.lock]
-    settings: null # left for Curation (HELD-OUT.md)
+    settings: shynet.settings # manage.py lives in shynet/
     note: included by a correction entry (first excluded because the runner read the Alpine tag as the Python version)
 
 
