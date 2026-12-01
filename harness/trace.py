@@ -1,0 +1,265 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["pyyaml==6.0.3", "packaging==24.2", "markdown-it-py==3.0.0", "docutils==0.21.2"]
+# ///
+"""Observe a pinned project running: what loads, what executes, and how much of it ran.
+
+    uv run harness/trace.py sweep NAME              # import every production module
+    uv run harness/trace.py workload NAME           # run workloads/NAME.py
+    uv run harness/trace.py all                     # both, for every tuning project
+      [--clones DIR] [--workloads DIR] [--out DIR] [--rebuild]
+
+The project's code runs only in Docker, never on this machine:
+
+1. Install. The project's tree at its pinned commit (git archive, so nothing but the commit) is
+   copied into python:<minor>-<debian> on linux/amd64, chosen as selection version 3 chooses
+   it, and its requirements are installed with the network on. The result is kept as an image,
+   prb/<name>:<commit12>-py<minor>, so later runs skip this step.
+2. Observe. harness/observe.py runs the sweep or the workload in that image with the network
+   off, all capabilities dropped and memory capped. It writes OUT/<name>/<kind>.json.
+
+The Python minor is `run.python` in projects.yaml if set, else `python.version`. `run.env` sets
+environment variables, `run.files` writes files into the tree before installing (a settings
+file the app needs to start, for example), and `run.root` names the folder holding manage.py.
+Values in env and files are placeholders for a test run, never secrets.
+
+Held-out projects: Curation passes --workloads and --out folders in the sealed repository.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import re
+import json
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+HARNESS = ROOT / "harness"
+sys.path.insert(0, str(ROOT / "scripts"))
+from select_projects import NETWORK_ERRORS, PLATFORM, image_for, lockfile_pins  # noqa: E402
+
+HARNESS_VERSION = 1
+LOCKFILES = {"Pipfile.lock", "poetry.lock", "pdm.lock"}
+
+
+def projects() -> dict[str, dict[str, Any]]:
+    data = yaml.safe_load((ROOT / "projects.yaml").read_text())
+    return {p["name"]: p for p in data["projects"]}
+
+
+def owner_repo(p: dict[str, Any]) -> tuple[str, str]:
+    owner, name = p["repo"].removeprefix("https://github.com/").split("/")
+    return owner, name
+
+
+def ensure_clone(p: dict[str, Any], clones: Path) -> Path:
+    owner, name = owner_repo(p)
+    clone = clones / f"{owner}__{name}"
+    if not clone.is_dir():
+        clones.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["git", "clone", "-q", "--no-checkout", p["repo"], str(clone)], check=True)
+    have = subprocess.run(["git", "-C", str(clone), "cat-file", "-t", p["commit"]],
+                          capture_output=True, text=True)
+    if have.stdout.strip() != "commit":
+        subprocess.run(["git", "-C", str(clone), "fetch", "-q", "origin", p["commit"]],
+                       check=True)
+    return clone
+
+
+def python_minor(p: dict[str, Any]) -> str:
+    stated = (p.get("run") or {}).get("python") or (p["python"] or {}).get("version")
+    if not stated:
+        raise SystemExit(f"{p['name']}: no Python version; set run.python in projects.yaml")
+    return ".".join(str(stated).split(".")[:2])
+
+
+def tag_for(p: dict[str, Any]) -> str:
+    return f"prb/{p['name']}:{p['commit'][:12]}-py{python_minor(p)}"
+
+
+def export_tree(p: dict[str, Any], clone: Path, dest: Path) -> None:
+    """The commit's files, plus run.files, with no .git and nothing from the working copy."""
+    archive = dest.parent / "tree.tar"
+    subprocess.run(["git", "-C", str(clone), "archive", "--format=tar", "-o", str(archive),
+                    p["commit"]], check=True)
+    dest.mkdir()
+    with tarfile.open(archive) as tar:
+        tar.extractall(dest, filter="data")
+    archive.unlink()
+    for rel, content in ((p.get("run") or {}).get("files") or {}).items():
+        target = dest / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content)
+
+
+# The index as of the commit date (pypi_asof.py) runs beside pip in the install container, so
+# unpinned sub-dependencies and build tools resolve as they did then, the same on every run.
+INSTALL = r"""
+set -e
+cutoff=$1; shift
+python /harness/pypi_asof.py "$cutoff" 8765 &
+python -c "
+import time, urllib.request
+for _ in range(100):
+    try:
+        urllib.request.urlopen('http://127.0.0.1:8765/simple/pip/', timeout=30); break
+    except Exception: time.sleep(0.2)
+"
+cp -a /ro/. /src && cd /src
+pip install --no-input --disable-pip-version-check --no-cache-dir \
+    --index-url http://127.0.0.1:8765/simple/ "$@"
+"""
+
+
+def cutoff(p: dict[str, Any]) -> str:
+    """The end of the pinned commit's day, UTC: what PyPI held when the commit was made."""
+    return f"{p['commit_date']}T23:59:59Z"
+
+
+_built: set[str] = set()  # rebuilt in this run already
+
+
+def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
+    tag = tag_for(p)
+    exists = subprocess.run(["docker", "image", "inspect", tag], capture_output=True)
+    if exists.returncode == 0 and (not rebuild or tag in _built):
+        return tag
+    minor = python_minor(p)
+    base = image_for(minor)
+    if base is None:
+        raise SystemExit(f"{p['name']}: no python:{minor} image")
+    clone = ensure_clone(p, clones)
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = Path(tmp) / "src"
+        export_tree(p, clone, tree)
+        req = Path(tmp) / "req"
+        req.mkdir()
+        lock = [f for f in p["requirements"] if Path(f).name in LOCKFILES]
+        if lock:
+            pins = lockfile_pins(tree, lock[0]) or {}
+            (req / "requirements.txt").write_text(
+                "".join(f"{n}=={v}\n" for n, v in sorted(pins.items())))
+            targets = ["/req/requirements.txt"]
+        else:
+            targets = [f"/src/{f}" for f in p["requirements"]]
+        args = [a for t in targets for a in ("-r", t)]
+        container = f"prb-install-{p['name']}"
+        for attempt in range(3):
+            subprocess.run(["docker", "rm", "-f", container], capture_output=True)
+            print(f"{p['name']}: installing {len(targets)} file(s) into {base} ({PLATFORM})")
+            out = subprocess.run(
+                ["docker", "run", "--name", container, "--platform", PLATFORM,
+                 "-v", f"{tree}:/ro:ro", "-v", f"{req}:/req:ro", "-v", f"{HARNESS}:/harness:ro",
+                 base, "sh", "-c", INSTALL, "install", cutoff(p), *args],
+                capture_output=True, text=True, timeout=3600)
+            log = (out.stdout + out.stderr).strip()
+            if out.returncode == 0:
+                fallbacks = sorted(set(re.findall(r"^pypi_asof: fallback (\S+):", log, re.M)))
+                break
+            if not (NETWORK_ERRORS.search(log) and attempt < 2):
+                subprocess.run(["docker", "rm", "-f", container], capture_output=True)
+                raise SystemExit(f"{p['name']}: install failed:\n{log[-3000:]}")
+        # The fallbacks travel with the image, so every observation made from it reports them.
+        label = f"prb.index_fallbacks={','.join(fallbacks)}"
+        subprocess.run(["docker", "commit", "-c", "WORKDIR /src", "-c", f"LABEL {label}",
+                        container, tag], check=True, capture_output=True)
+        subprocess.run(["docker", "rm", container], capture_output=True)
+    _built.add(tag)
+    return tag
+
+
+def project_root(p: dict[str, Any]) -> str:
+    root = (p.get("run") or {}).get("root")
+    return f"/src/{root}" if root else "/src"
+
+
+def settings_arg(p: dict[str, Any]) -> str:
+    if p["framework"] != "django":
+        return "-"
+    if not p["settings"]:
+        raise SystemExit(f"{p['name']}: a Django project needs settings in projects.yaml")
+    return str(p["settings"])
+
+
+def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
+    if kind == "sweep":
+        workload_dir, workload = HARNESS, "import_sweep.py"
+    else:
+        workload_dir, workload = args.workloads.resolve(), f"{p['name']}.py"
+        if not (workload_dir / workload).is_file():
+            raise SystemExit(f"{p['name']}: no workload at {workload_dir / workload}")
+    tag = build(p, args.clones, args.rebuild)
+    out_dir = (args.out / p["name"]).resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    envs = [a for k, v in ((p.get("run") or {}).get("env") or {}).items()
+            for a in ("-e", f"{k}={v}")]
+    print(f"{p['name']}: {kind} in {tag}, network off")
+    subprocess.run(
+        ["docker", "run", "--rm", "--platform", PLATFORM, "--network", "none",
+         "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+         "--memory", "4g", "--pids-limit", "512",
+         "-v", f"{HARNESS}:/harness:ro", "-v", f"{workload_dir}:/workloads:ro",
+         "-v", f"{out_dir}:/out", "-e", "PYTHONDONTWRITEBYTECODE=1", *envs, tag,
+         "python", "/harness/observe.py", "--project", project_root(p),
+         "--settings", settings_arg(p),
+         "--workload", f"/workloads/{workload}", "--out", f"/out/{kind}.json"],
+        check=True, timeout=3600)
+    path = out_dir / f"{kind}.json"
+    result = json.loads(path.read_text())
+    image_id, fallbacks = subprocess.run(
+        ["docker", "image", "inspect", "-f",
+         '{{.Id}} {{index .Config.Labels "prb.index_fallbacks"}}', tag],
+        capture_output=True, text=True, check=True).stdout.strip().partition(" ")[::2]
+    result["bench"] = {
+        "name": p["name"], "repo": p["repo"], "commit": p["commit"], "kind": kind,
+        "harness_version": HARNESS_VERSION, "platform": PLATFORM, "image": tag,
+        "base_image": image_for(python_minor(p)), "image_id": image_id,
+        "index_as_of": cutoff(p),
+        "index_fallbacks": [f for f in fallbacks.split(",") if f],
+        "workload_sha256": hashlib.sha256((workload_dir / workload).read_bytes()).hexdigest(),
+    }
+    path.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
+    return path
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("kind", choices=["sweep", "workload", "all"])
+    parser.add_argument("name", nargs="?", help="project name; required unless kind is all")
+    parser.add_argument("--clones", type=Path, default=ROOT / ".cache" / "clones")
+    parser.add_argument("--workloads", type=Path, default=ROOT / "workloads")
+    parser.add_argument("--out", type=Path, default=ROOT / "observations")
+    parser.add_argument("--rebuild", action="store_true", help="reinstall even if the image exists")
+    args = parser.parse_args()
+    known = projects()
+    if args.kind == "all":
+        if args.name:
+            parser.error("all runs every tuning project; give no name")
+        jobs = [(p, k) for p in known.values() if p["role"] == "tuning"
+                for k in ("sweep", "workload")]
+    else:
+        if args.name not in known:
+            parser.error(f"unknown project {args.name!r}")
+        jobs = [(known[args.name], args.kind)]
+    failed = []
+    for p, kind in jobs:
+        try:
+            print(observe(p, kind, args))
+        except (SystemExit, subprocess.CalledProcessError) as exc:
+            print(f"{p['name']} {kind}: FAILED: {exc}", file=sys.stderr)
+            failed.append(f"{p['name']} {kind}")
+    if failed:
+        print(f"failed: {', '.join(failed)}", file=sys.stderr)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
