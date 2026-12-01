@@ -68,6 +68,7 @@ identical functions, modules and line counts.
 | --- | --- |
 | `loaded_modules` | Every module in `sys.modules` at the end, setup included, minus the harness's own |
 | `executed_functions` | Every function called during `run()`, as `module.Class.function` |
+| `module_distributions` | For each installed distribution, the loaded modules whose files it installed (RECORD or `installed-files.txt`) |
 | `steps` | Each workload step and its result (status code, or the import error) |
 | `coverage` | Production modules loaded, and production lines executed during `run()`, out of all of them; per loaded file, `[executed, executable]` |
 | `packages`, `python` | What was actually installed and run |

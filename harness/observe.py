@@ -13,6 +13,8 @@ users do; every call is recorded). The output holds:
 - loaded_modules: every module in sys.modules at the end, setup included, since a module that
   setup loads is loaded in production too.
 - executed_functions: every function called during run(), named `module.Class.function`.
+- module_distributions: for each installed distribution, the loaded modules whose files it
+  installed (from its RECORD), so "this package never loads" can be checked directly.
 - coverage: production modules loaded and production lines executed during run(), out of all
   of them (bench_production.py says which files count), so a reader can see how much a run left out.
 """
@@ -23,6 +25,7 @@ import importlib.util
 import json
 import os
 import platform
+import re
 import shutil
 import sys
 import sysconfig
@@ -146,6 +149,55 @@ def coverage(project, loaded):
     }
 
 
+def _canonical(name):
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def _installed_files():
+    """{(distribution name, absolute path)} for every installed file, from RECORD or, for old
+    installs, installed-files.txt."""
+    try:
+        from importlib import metadata
+    except ImportError:  # Python < 3.8
+        metadata = None
+    found = []
+    if metadata is not None:
+        for d in metadata.distributions():
+            name = d.metadata["Name"]
+            for f in d.files or ():
+                found.append((name, str(d.locate_file(f))))
+        return found
+    try:
+        import pkg_resources
+    except ImportError:
+        return found
+    for d in pkg_resources.working_set:
+        if d.has_metadata("RECORD"):
+            for line in d.get_metadata_lines("RECORD"):
+                found.append((d.project_name, os.path.join(d.location, line.split(",")[0])))
+        elif d.has_metadata("installed-files.txt"):
+            base = getattr(d, "egg_info", None) or d.location
+            for line in d.get_metadata_lines("installed-files.txt"):
+                found.append((d.project_name, os.path.join(base, line)))
+    return found
+
+
+def module_distributions(loaded):
+    """{distribution: [loaded modules whose file it installed]}, so a tool's claim that a
+    package never loads can be checked without knowing the package's import names."""
+    owner = {}
+    for name, path in _installed_files():
+        if path.endswith((".py", ".so", ".pyd")):
+            owner[os.path.realpath(path)] = _canonical(name)
+    by_dist = {}
+    for module in loaded:
+        path = getattr(sys.modules.get(module), "__file__", None)
+        dist = owner.get(os.path.realpath(path)) if path else None
+        if dist:
+            by_dist.setdefault(dist, []).append(module)
+    return {d: sorted(ms) for d, ms in sorted(by_dist.items())}
+
+
 def _load_workload(path):
     spec = importlib.util.spec_from_file_location("bench_workload", str(path))
     module = importlib.util.module_from_spec(spec)
@@ -215,6 +267,7 @@ def main():
         "loaded_modules": loaded,
         "executed_functions": executed_functions(project),
         "coverage": coverage(project, loaded),
+        "module_distributions": module_distributions(loaded),
     }
     out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     c = result["coverage"]
