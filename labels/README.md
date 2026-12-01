@@ -1,0 +1,97 @@
+# Advisory labels
+
+**Format only.** A label says whether a pinned project reaches the vulnerable code of one
+advisory against a package it installs, how that was shown, and the second, independent
+method that confirmed it. This file defines the format. It contains no labels.
+
+Labels for tuning projects are kept here, in `labels/<project>.yaml`. Labels for held-out
+projects are written by Curation and kept in the sealed repository, at the same path and in the
+same format, until the release that uses them (`HELD-OUT.md`). No label is ever made from, or
+checked against, a tool's output.
+
+## Which advisories are labelled
+
+For each project, every advisory in the OSV snapshot whose affected versions include a version
+in the `packages` field of that project's observations (what was actually installed, not what a
+requirements file says). Withdrawn advisories are left out. One label per (advisory, package).
+
+The snapshot is one fixed download of OSV's PyPI export, recorded in `labels/osv-snapshot.yaml`
+(`date`, `url`, `sha256` of the zip, `advisories`: the count of records). A new snapshot is a
+new file, never an edit.
+
+## One file per project
+
+`labels/<project>.yaml`, where `<project>` is its `name` in `projects.yaml`. Every value below
+is a placeholder:
+
+```yaml
+project: example-app               # name in projects.yaml
+commit: 0000000000000000000000000000000000000000   # the pinned commit
+osv_snapshot: 2026-12-01           # labels/osv-snapshot.yaml
+observations:                      # the observation files the evidence was read from
+  sweep: {image_id: "sha256:...", workload_sha256: "..."}
+  workload: {image_id: "sha256:...", workload_sha256: "..."}
+labels:
+  - advisory: GHSA-xxxx-xxxx-xxxx  # the OSV id
+    aliases: [CVE-0000-00000, PYSEC-0000-000]
+    package: examplepkg            # PEP 503 name
+    version: 1.2.3                 # as installed (observations' packages)
+    vulnerable:                    # where the bug lives in the package, project-independent
+      scope: function              # function | module | none
+      code: [examplepkg.parser.Parser.parse]   # module.Class.function, as observations name them
+      source: fix-diff https://example.invalid/commit/<sha>
+    label: reachable               # reachable | not-reachable | unknown
+    evidence:
+      method: observed             # see "Evidence"
+      detail: one or two sentences a reader can check
+      refs: [workload.json executed_functions]
+    second_method:
+      method: poc-request          # see "Second method"; never the same as evidence.method
+      by: Curation (a session that did not write evidence)
+      result: what was seen, and that it agrees
+    note: optional free text
+```
+
+## Label values
+
+| Label | Means | Requires |
+| --- | --- | --- |
+| `reachable` | The project's production paths run the vulnerable code | Evidence that it ran, confirmed by a second method |
+| `not-reachable` | No production path of the project can run it | A positive argument for absence, confirmed by a second method. Not having been observed is never enough: a function that did not run is unknown (`harness/README.md`) |
+| `unknown` | Neither has been shown, or the two methods disagree | The reason in `evidence.detail` |
+
+`vulnerable.scope` is `module` when the bug runs at import time (then `code` lists modules,
+read against `loaded_modules`), and `none` when the advisory is not about code a running
+application executes (packaging, a build script); `none` labels are reported separately and
+count neither way.
+
+## Evidence
+
+`evidence.method` is one of:
+
+- `observed`: a `vulnerable.code` entry is in a production-shaped observation's
+  `executed_functions` (or `loaded_modules` for scope `module`). Only for `reachable`.
+- `not-installed`: the vulnerable module is not in the installed distribution (an optional
+  extra, another platform's file). Only for `not-reachable`.
+- `not-importable`: nothing in the project's production modules, nor any package they import,
+  can import the vulnerable module; `detail` gives the search. Only for `not-reachable`.
+- `code-path`: reading the project's code at the commit shows a path from an entry point to the
+  vulnerable code (for `reachable`), or shows that its only callers need a condition the
+  project's documented production configuration never meets (for `not-reachable`).
+- `none`: for `unknown`.
+
+## Second method
+
+`second_method.method` must differ from `evidence.method`, and `by` must not be the author of
+the evidence. One of:
+
+- `poc-request`: an input reaching the vulnerable code, sent to the project in the harness
+  (test client or `run.server`), runs `vulnerable.code` under the trace.
+- `fix-test-trace`: the package's own regression test for the fix, run on the installed
+  version, runs `vulnerable.code`, which confirms `vulnerable` itself.
+- `code-path`: as in Evidence, when the evidence was `observed`.
+- `second-reader`: a second Curation reader, not shown the first label, reaches the same label
+  from the project's code and observations.
+
+`result` says what was seen. If the second method disagrees, the label is `unknown` and the
+note says why. A label without a second method is not used.
