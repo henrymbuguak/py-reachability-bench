@@ -1,0 +1,525 @@
+# Criterion-2 audit sample (SELECTION.md, "Audit sample for the application test").
+# Drawn by scripts/audit_sample.py; verdicts by hand. Under rule version 3 the audit never
+# changes a decision in log.yaml.
+search_snapshot: '2026-11-30'
+rule_version: 3
+seed: 20261130
+drawn_by: uv run scripts/audit_sample.py 2026-11-30
+population:
+  included: 86
+  excluded: 291
+judged_by: Curation (an AI agent session that did not run the selection; HELD-OUT.md)
+judged_at: '2026-12-01'
+question: Is this repository, at the chosen commit, a web application or service meant to be deployed
+  and run, rather than a library, framework, reusable app, CLI tool, course, template or collection? Judged
+  from the README and the tree.
+result:
+  judged: 40
+  agree: 35
+  disagree: 5
+  disagreement_rate: 0.125
+  exact_95_interval:
+  - 0.042
+  - 0.268
+  included_stratum:
+    disagree: 5
+    of: 20
+    exact_95_interval:
+    - 0.087
+    - 0.491
+  excluded_stratum:
+    disagree: 0
+    of: 20
+    exact_95_interval:
+    - 0.0
+    - 0.168
+sample:
+- full_name: simple-login/app
+  github_id: 228877522
+  position: 156
+  commit: 22096cae66402b6a6dccb7fb54ccf33ce5306253
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - oauth_tester.py
+  - shell.py
+  - wsgi.py
+  judged_application: true
+  agrees: true
+  note: email alias service; Flask server, Dockerfile
+- full_name: mwmbl/mwmbl
+  github_id: 441849572
+  position: 718
+  commit: fb5b6ffd4511b7cf758202ec4c2dbe59dcb31888
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - app.py
+  judged_application: true
+  agrees: true
+  note: search engine; app.py serves search with FastAPI
+- full_name: jumpserver/jumpserver
+  github_id: 21484781
+  position: 33
+  commit: 4ef3b2630a1c866c4a634040b412ea6a3cc3ada2
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - apps/jumpserver/asgi.py
+  - apps/jumpserver/routing.py
+  - apps/jumpserver/wsgi.py
+  - apps/ops/celery/__init__.py
+  judged_application: true
+  agrees: true
+  note: bastion host web platform; Django, Dockerfile
+- full_name: nyaadevs/nyaa
+  github_id: 91119673
+  position: 366
+  commit: 4fe0ff5b1aa7ec7c9bb2667d97e10ce2a318c676
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - WSGI.py
+  - db_create.py
+  - db_migrate.py
+  - import_to_es.py
+  - run.py
+  - sync_es.py
+  judged_application: true
+  agrees: true
+  note: torrent tracker site; Flask, uwsgi.ini
+- full_name: kizniche/Mycodo
+  github_id: 30382555
+  position: 372
+  commit: ad0aae3fcabd829df198e1eecf8eb129378d30b5
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - mycodo/start_flask_ui.py
+  judged_application: true
+  agrees: true
+  note: environmental regulation system with a Flask web interface, installed on a Raspberry Pi
+- full_name: pgadmin-org/pgadmin4
+  github_id: 82552640
+  position: 308
+  commit: 9ac08c263b109be22129c66e8253e3bce3f2b2a8
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - web/pgAdmin4.py
+  - web/regression/runtests.py
+  judged_application: true
+  agrees: true
+  note: PostgreSQL admin tool, a Flask web application served or run standalone
+- full_name: sissbruecker/linkding
+  github_id: 194212327
+  position: 86
+  commit: 2fb0bb122443eb1b6cfe07e80d166df40a43b151
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - siteroot/wsgi.py
+  judged_application: true
+  agrees: true
+  note: self-hosted bookmark service; Django, Dockerfile
+- full_name: fossasia/eventyay
+  github_id: 62668744
+  position: 793
+  commit: ce834d7028d12711b5ddde729908ee7ce83024a9
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - src/pretix/celery_app.py
+  judged_application: true
+  agrees: true
+  note: ticketing platform (pretix-based); Django, Dockerfile
+- full_name: codingforentrepreneurs/eCommerce
+  github_id: 105310456
+  position: 788
+  commit: 80e38cb5319c8f470db00c469bebd7a5e9cdad38
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - src/ecommerce/wsgi.py
+  judged_application: false
+  agrees: false
+  note: 'course lecture code: the README says the course teaches building the site step by step'
+- full_name: hhyo/Archery
+  github_id: 150677832
+  position: 175
+  commit: e10b061bee6c1abc12bcf5d77212e44ca7306f93
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - archery/asgi.py
+  - archery/wsgi.py
+  judged_application: true
+  agrees: true
+  note: SQL audit and query platform; Django
+- full_name: WebODM/WebODM
+  github_id: 65209477
+  position: 322
+  commit: ecdb3eb22c4428123377cca57a22208157629098
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - webodm/wsgi.py
+  - worker/celery.py
+  judged_application: true
+  agrees: true
+  note: drone imagery processing web application; Django, Dockerfile
+- full_name: Asabeneh/30-Days-Of-Python
+  github_id: 222751131
+  position: 5
+  commit: ee04d2323de26fccaf2f1a8a04a25ca1c221e075
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - python_for_web/app.py
+  judged_application: false
+  agrees: false
+  note: a 30-day Python course; the matched app.py is a lesson's exercise
+- full_name: DropsDevopsOrg/ECommerceCrawlers
+  github_id: 178336701
+  position: 201
+  commit: cd9b72693a7668b82890748eb3500f71d6c5c1ab
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - ShicimingjuCrawleAndDisplay/app.py
+  - ShicimingjuCrawleAndDisplay/manages.py
+  judged_application: false
+  agrees: false
+  note: a collection of crawler exercises; the matched app.py belongs to one sub-project
+- full_name: healthchecks/healthchecks
+  github_id: 38067078
+  position: 104
+  commit: a0cd2c63e97d97064a856983a8f1fa579ead140d
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - hc/wsgi.py
+  judged_application: true
+  agrees: true
+  note: cron job monitoring service; Django
+- full_name: openapi-generators/openapi-python-client
+  github_id: 240776275
+  position: 792
+  commit: 47a0e93bdb23985cedf069e0ba0d4900240aa4ca
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - openapi_python_client/cli.py
+  judged_application: false
+  agrees: false
+  note: a CLI code generator; the matched app object is typer.Typer() (known error, selection/README.md)
+- full_name: mediacms-io/mediacms
+  github_id: 321785127
+  position: 252
+  commit: 171b9f84d7b9d6ed32d9002d46ad159c7ea0dc08
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - cms/celery.py
+  - cms/wsgi.py
+  judged_application: true
+  agrees: true
+  note: video and media CMS; Django, Dockerfile
+- full_name: welliamcao/OpsManage
+  github_id: 89847724
+  position: 371
+  commit: ee4807e3542247ca946b00815f3c3078cf57f197
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - OpsManage/asgi.py
+  - OpsManage/celery.py
+  - OpsManage/routing.py
+  - OpsManage/wsgi.py
+  judged_application: true
+  agrees: true
+  note: deployment and asset management platform; Django
+- full_name: etesync/server
+  github_id: 111317770
+  position: 782
+  commit: 43d5af32d72d5f59de7f31698076becf2430ccaa
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - etebase_server/asgi.py
+  judged_application: true
+  agrees: true
+  note: Etebase sync server; Django and FastAPI
+- full_name: quay/quay
+  github_id: 220517730
+  position: 419
+  commit: a1b7e4b51974edfe86f66788621011eef2667e6a
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - Procfile
+  - app.py
+  judged_application: true
+  agrees: true
+  note: container image registry; Flask, Procfile, Dockerfile
+- full_name: stephenmcd/mezzanine
+  github_id: 692528
+  position: 275
+  commit: 91785984e061d328bc3d4d8fdd2e933741746d16
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - mezzanine/project_template/project_name/wsgi.py
+  judged_application: false
+  agrees: false
+  note: a CMS framework installed from PyPI; the matched wsgi.py is inside its project_template
+- full_name: benoitc/gunicorn
+  github_id: 390510
+  position: 92
+  commit: cf55d2cec277f220ebd605989ce78ad1bb553c46
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - pip install <own name>
+  judged_application: false
+  agrees: true
+  note: WSGI server library
+- full_name: jazzband/django-two-factor-auth
+  github_id: 5765336
+  position: 731
+  commit: 597edc0925e602ebc3e0ca39437a0f2be6bf4ebd
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+  judged_application: false
+  agrees: true
+  note: reusable Django app (library)
+- full_name: openai/openai-python
+  github_id: 307213173
+  position: 36
+  commit: d53d9efbb93ff18443a85bea8dbae8f846bef837
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+  judged_application: false
+  agrees: true
+  note: API client library
+- full_name: lorenzodifuccia/safaribooks
+  github_id: 113890321
+  position: 256
+  commit: c872f22f29e2432af5a9372272a5535e64790d2c
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+  judged_application: false
+  agrees: true
+  note: command-line downloader script
+- full_name: deedy5/ddgs
+  github_id: 361511031
+  position: 555
+  commit: 2132c4bb637dd4fac36fc82abc1baaca877565b4
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+  judged_application: false
+  agrees: true
+  note: search client library
+- full_name: explorerhq/sql-explorer
+  github_id: 15381974
+  position: 474
+  commit: e9084aa9e2385df1b8740bb8d849d987eda89a18
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+  judged_application: false
+  agrees: true
+  note: reusable Django app added to a host project; manage.py is for its test project
+- full_name: dataabc/weibo-crawler
+  github_id: 193729073
+  position: 257
+  commit: c9594a51e2a91b789e73b3f3896c2d225e6af12b
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+  judged_application: false
+  agrees: true
+  note: command-line crawler script
+- full_name: KingOfBugbounty/KingOfBugBountyTips
+  github_id: 290483689
+  position: 235
+  commit: eeef374cd53e34e9cde2524d919d64c9ca4c9a0c
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+  judged_application: false
+  agrees: true
+  note: a list of tips; no code
+- full_name: Miserlou/Zappa
+  github_id: 50063252
+  position: 84
+  commit: 5a11c17f5ecf0568bdb73b4baf6fb08ff0184f39
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+  judged_application: false
+  agrees: true
+  note: serverless deployment tool and library
+- full_name: pex-tool/pex
+  github_id: 22072746
+  position: 281
+  commit: 1aff7cdc3ccba92436bc99bc9b97ad18b0e1d271
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - pip install <own name>
+  judged_application: false
+  agrees: true
+  note: packaging tool and library
+- full_name: elapouya/python-docx-template
+  github_id: 32076778
+  position: 500
+  commit: ba9a4629e9f1e2fef1058111f726886e7f1fc397
+  classifier_decision: excluded
+  classifier_step: '2.1'
+  classifier_reason: not an application
+  classifier_matched:
+  - template
+  - template
+  judged_application: false
+  agrees: true
+  note: document templating library
+- full_name: pdm-project/pdm
+  github_id: 230369286
+  position: 113
+  commit: 3df381284323234c3505146182401a1872c3c051
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+  judged_application: false
+  agrees: true
+  note: package manager (CLI)
+- full_name: maxcountryman/flask-login
+  github_id: 3687291
+  position: 341
+  commit: c77ba6b12ef5e3045df054cf8bf2d61c4d83f54f
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - pip install <own name>
+  judged_application: false
+  agrees: true
+  note: Flask extension (library)
+- full_name: HBNetwork/python-decouple
+  github_id: 17161217
+  position: 444
+  commit: 6d0a1f4d57aa2f62d1593430bf67eea4ef6d2dae
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - pip install <own name>
+  judged_application: false
+  agrees: true
+  note: configuration library
+- full_name: axnsan12/drf-yasg
+  github_id: 112461400
+  position: 373
+  commit: b99306f71c6a5779b62189df7d9c1f5ea1c794ef
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - INSTALLED_APPS
+  judged_application: false
+  agrees: true
+  note: DRF extension (library); Procfile and app.json deploy its demo test project
+- full_name: timonweb/django-tailwind
+  github_id: 180866820
+  position: 790
+  commit: 770f537fc5f5ed56186d3e1dd40a8003adc1b543
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - pip install <own name>
+  judged_application: false
+  agrees: true
+  note: reusable Django app (library)
+- full_name: flask-restful/flask-restful
+  github_id: 6182775
+  position: 164
+  commit: dbda1c628769e2371939dd42710f179f2d183642
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+  judged_application: false
+  agrees: true
+  note: Flask extension (library)
+- full_name: yutiansut/QUANTAXIS
+  github_id: 54972769
+  position: 87
+  commit: dce4277d34bfdfe18044ed1215975a5fad354bdb
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+  judged_application: false
+  agrees: true
+  note: quantitative finance framework, used as a library
+- full_name: BeanieODM/beanie
+  github_id: 341677148
+  position: 620
+  commit: 3b658d009b468938f433ebc513d06f77ff928b2e
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - pip install <own name>
+  judged_application: false
+  agrees: true
+  note: MongoDB ODM library
+- full_name: django-commons/django-polymorphic
+  github_id: 1360247
+  position: 754
+  commit: b4efb59cd5d6b1ce3e10fdb5c495fbe239d91ad7
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - pip install <own name>
+  judged_application: false
+  agrees: true
+  note: reusable Django app (library)

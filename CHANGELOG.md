@@ -33,6 +33,9 @@
   `PYTHONHASHSEED=0` for deterministic runs, image tags that change with `run.files`.
 - `projects.yaml`: an optional `run` field (`python`, `env`, `files`) for what the harness
   needs to start a project; babybuddy's settings module is filled in.
+- `scripts/audit_sample.py` and `selection/audit-2026-11-30.yaml`: the criterion-2 audit sample,
+  judged by Curation. The application test disagreed on 5 of 40 (exact 95% interval 4.2% to
+  26.8%), all of them inclusions; no decision changed.
 
 ### Changed
 
