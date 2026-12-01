@@ -21,6 +21,7 @@ result:
   exact_95_interval:
   - 0.042
   - 0.268
+  weighted_disagreement_rate: 0.057 # (86/377)*(5/20) + (291/377)*(0/20)
   included_stratum:
     disagree: 5
     of: 20

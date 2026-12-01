@@ -82,8 +82,8 @@ selection. Verdicts and notes are in `audit-2026-11-30.yaml`. No decision in `lo
 | Included by the test | 86 | 5 of 20 | 8.7% to 49.1% |
 | Excluded by the test | 291 | 0 of 20 | 0% to 16.8% |
 
-The sample takes 20 from each stratum, so 12.5% isn't the rate over all 377 decisions; the
-per-stratum rates are the ones to weight. Every disagreement is an inclusion of something that
+The sample takes 20 from each stratum, so 12.5% isn't the rate over all 377 decisions.
+**Weighted by stratum size, the estimated error is (86/377)×(5/20) + (291/377)×(0/20) ≈ 5.7%.** Every disagreement is an inclusion of something that
 isn't a web application, matched by an entry point that isn't the repository's own service:
 
 - codingforentrepreneurs/eCommerce: a course's lecture code;
