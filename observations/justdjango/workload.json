@@ -11,6 +11,7 @@
   "name": "justdjango",
   "platform": "linux/amd64",
   "repo": "https://github.com/justdjango/django-ecommerce",
+  "services": [],
   "workload_sha256": "8014c862d1e0e07d79039f61027665e4c8b8b5dfa63a5a0e2ec1acde2dbe597c"
  },
  "coverage": {
@@ -3722,7 +3723,7 @@
  },
  "project": "src",
  "python": "3.8.17",
- "seconds": 13.2,
+ "seconds": 13.5,
  "steps": [
   {
    "status": 200,

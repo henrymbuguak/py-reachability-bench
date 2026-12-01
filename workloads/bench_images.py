@@ -3,8 +3,6 @@ an image upload. They are made by the project's own Pillow in a child process, s
 does not count as the app running code.
 """
 
-from __future__ import annotations
-
 import struct
 import subprocess
 import sys

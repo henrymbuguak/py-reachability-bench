@@ -13,6 +13,7 @@
   "name": "djangogirls",
   "platform": "linux/amd64",
   "repo": "https://github.com/DjangoGirls/djangogirls",
+  "services": [],
   "workload_sha256": "c456684ecf3c105c06fdd816bbbe6b234457d18d81c69fba08068e5b8f46b71f"
  },
  "coverage": {
@@ -298,7 +299,7 @@
     154
    ],
    "djangogirls/urls.py": [
-    33,
+    29,
     33
    ],
    "djangogirls/wsgi.py": [
@@ -551,7 +552,7 @@
    ]
   },
   "production_lines": 4374,
-  "production_lines_executed": 1150,
+  "production_lines_executed": 1146,
   "production_modules": 133,
   "production_modules_loaded": 133
  },
@@ -640,7 +641,6 @@
   "django.apps.registry.Apps.get_model",
   "django.apps.registry.Apps.populate",
   "django.conf.LazySettings.__getattr__",
-  "django.conf.urls.static.static",
   "django.conf.urls.url",
   "django.contrib.admin.filters.FieldListFilter.register",
   "django.contrib.admin.options.ModelAdmin.get_urls",

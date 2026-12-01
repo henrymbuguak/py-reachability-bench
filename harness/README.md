@@ -53,6 +53,15 @@ uploads). Requirements files often pin only direct dependencies; without the cut
 sub-dependencies and pip's build tools would resolve to today's releases, which is neither what
 the project ran nor the same from one month to the next.
 
+**Services.** A workload that needs a real database or cache (netbox: PostgreSQL and Redis)
+lists them under `run.services`. They start on an internal Docker network with no route out,
+are reached by name, and are removed after the run. Sweeps never use them. Versions are those
+current at the commit.
+
+**Determinism.** Observations run with `PYTHONHASHSEED=0`, so set and dict order, and with it
+which code paths run, is the same on every run. Three runs of the healthchecks workload gave
+identical functions, modules and line counts.
+
 ## Observation files
 
 | Field | Meaning |
@@ -85,6 +94,23 @@ test client, a SQLite database in `scratch`, and local fakes for mail and paymen
 every feature a user or an admin can reach, especially uploads, parsers, templates and auth,
 since that is where vulnerable library code lives. `workloads/bench_images.py` makes test images in every
 format Pillow reads.
+
+Conventions the tuning workloads follow, so a run looks like production:
+
+- **Deploy as documented.** Use the settings, start-up commands and daemons the project's own
+  Dockerfile, Procfile, compose file or install docs use (`migrate`, `createcachetable`,
+  `collectstatic`/`compress`, background workers), with DEBUG off where production has it off.
+  Import the WSGI module the server would load.
+- **Setup imports only what production would.** observe.py counts modules setup loads, so make
+  fixtures through the ORM or the project's own fixtures, not with test-only libraries.
+- **Fakes only at the edge.** Mail goes to the project's real backend or Django's outbox; calls
+  to third parties fail offline, as in an outage, and the step records the error. Use a
+  library's own documented test switch only when nothing else lets a core flow complete (the
+  djangogirls application form's reCAPTCHA), and say so in the workload's docstring.
+- **Record, don't stop.** Each step records its status, or the exception with its innermost
+  frames; an app's own bugs are data.
+- **Broad and systematic** where an app is large: netbox's workload also visits every
+  argument-free route of the project's apps, every object's pages and every API endpoint.
 
 Held-out workloads are written by Curation and kept in the sealed repository; pass its folders
 with `--workloads` and `--out`.

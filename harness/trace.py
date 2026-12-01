@@ -20,7 +20,9 @@ The project's code runs only in Docker, never on this machine:
 
 The Python minor is `run.python` in projects.yaml if set, else `python.version`. `run.env` sets
 environment variables, `run.files` writes files into the tree before installing (a settings
-file the app needs to start, for example), and `run.root` names the folder holding manage.py.
+file the app needs to start, for example), `run.root` names the folder holding manage.py, and `run.services` lists
+containers a workload needs (a database, a cache), started on an internal network with no
+route out.
 Values in env and files are placeholders for a test run, never secrets.
 
 Held-out projects: Curation passes --workloads and --out folders in the sealed repository.
@@ -36,6 +38,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -82,7 +85,12 @@ def python_minor(p: dict[str, Any]) -> str:
 
 
 def tag_for(p: dict[str, Any]) -> str:
-    return f"prb/{p['name']}:{p['commit'][:12]}-py{python_minor(p)}"
+    """One image per commit, Python minor and run.files (which are baked in at install)."""
+    tag = f"prb/{p['name']}:{p['commit'][:12]}-py{python_minor(p)}"
+    files = (p.get("run") or {}).get("files")
+    if files:
+        tag += "-f" + hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()[:8]
+    return tag
 
 
 def export_tree(p: dict[str, Any], clone: Path, dest: Path) -> None:
@@ -189,6 +197,38 @@ def settings_arg(p: dict[str, Any]) -> str:
     return str(p["settings"])
 
 
+def start_services(p: dict[str, Any], services: list[dict[str, Any]]) -> str:
+    """Start run.services on an internal network (no route out) and wait until each is ready.
+
+    Only workloads use them; a sweep imports modules and never connects to anything.
+    """
+    network = f"prb-{p['name']}"
+    stop_services(p, services, network)
+    subprocess.run(["docker", "network", "create", "--internal", network], check=True,
+                   capture_output=True)
+    for s in services:
+        envs = [a for k, v in (s.get("env") or {}).items() for a in ("-e", f"{k}={v}")]
+        subprocess.run(["docker", "run", "-d", "--name", f"{network}-{s['name']}",
+                        "--network", network, "--network-alias", s["name"], *envs,
+                        s["image"]], check=True, capture_output=True)
+    for s in services:
+        for _ in range(120):
+            ready = subprocess.run(["docker", "exec", f"{network}-{s['name']}", *s["ready"]],
+                                   capture_output=True)
+            if ready.returncode == 0:
+                break
+            time.sleep(1)
+        else:
+            raise SystemExit(f"{p['name']}: service {s['name']} never became ready")
+    return network
+
+
+def stop_services(p: dict[str, Any], services: list[dict[str, Any]], network: str) -> None:
+    for s in services:
+        subprocess.run(["docker", "rm", "-f", f"{network}-{s['name']}"], capture_output=True)
+    subprocess.run(["docker", "network", "rm", network], capture_output=True)
+
+
 def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
     if kind == "sweep":
         workload_dir, workload = HARNESS, "import_sweep.py"
@@ -201,17 +241,26 @@ def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     envs = [a for k, v in ((p.get("run") or {}).get("env") or {}).items()
             for a in ("-e", f"{k}={v}")]
-    print(f"{p['name']}: {kind} in {tag}, network off")
-    subprocess.run(
-        ["docker", "run", "--rm", "--platform", PLATFORM, "--network", "none",
-         "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-         "--memory", "4g", "--pids-limit", "512",
-         "-v", f"{HARNESS}:/harness:ro", "-v", f"{workload_dir}:/workloads:ro",
-         "-v", f"{out_dir}:/out", "-e", "PYTHONDONTWRITEBYTECODE=1", *envs, tag,
-         "python", "/harness/observe.py", "--project", project_root(p),
-         "--settings", settings_arg(p),
-         "--workload", f"/workloads/{workload}", "--out", f"/out/{kind}.json"],
-        check=True, timeout=3600)
+    services = ((p.get("run") or {}).get("services") or []) if kind == "workload" else []
+    network = start_services(p, services) if services else "none"
+    print(f"{p['name']}: {kind} in {tag}, "
+          + (f"internal network {network} with {', '.join(s['name'] for s in services)}"
+             if services else "network off"))
+    try:
+        subprocess.run(
+            ["docker", "run", "--rm", "--platform", PLATFORM, "--network", network,
+             "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+             "--memory", "4g", "--pids-limit", "512",
+             "-v", f"{HARNESS}:/harness:ro", "-v", f"{workload_dir}:/workloads:ro",
+             "-v", f"{out_dir}:/out", "-e", "PYTHONDONTWRITEBYTECODE=1",
+             "-e", "PYTHONHASHSEED=0", *envs, tag,
+             "python", "/harness/observe.py", "--project", project_root(p),
+             "--settings", settings_arg(p),
+             "--workload", f"/workloads/{workload}", "--out", f"/out/{kind}.json"],
+            check=True, timeout=3600)
+    finally:
+        if services:
+            stop_services(p, services, network)
     path = out_dir / f"{kind}.json"
     result = json.loads(path.read_text())
     image_id, fallbacks = subprocess.run(
@@ -225,6 +274,7 @@ def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
         "index_as_of": cutoff(p),
         "index_fallbacks": [f for f in fallbacks.split(",") if f],
         "workload_sha256": hashlib.sha256((workload_dir / workload).read_bytes()).hexdigest(),
+        "services": [s["image"] for s in services],
     }
     path.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
     return path
