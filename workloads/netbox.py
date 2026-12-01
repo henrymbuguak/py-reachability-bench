@@ -310,4 +310,10 @@ def run(project, settings, scratch, state):
     step("background tasks", lambda: ui.get("/admin/background-tasks/"))
     step("admin", lambda: ui.get("/admin/"))
     step("logout", lambda: ui.get("/logout/"))
+
+    # --- the production server (contrib/netbox.service: gunicorn) takes real requests -----
+    from bench_server import serve
+
+    steps += serve(project, scratch, ["/", "/login/", "/api/", "/api/status/", "/dcim/sites/",
+                                      "/no/such/page/"])
     return steps

@@ -2887,9 +2887,10 @@
   "urllib3": "1.26.5",
   "wheel": "0.40.0"
  },
+ "processes": [],
  "project": "src",
  "python": "3.9.17",
- "seconds": 0.6,
+ "seconds": 0.5,
  "steps": [
   {
    "status": "ok",

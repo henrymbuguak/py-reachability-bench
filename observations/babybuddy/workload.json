@@ -12,7 +12,7 @@
   "platform": "linux/amd64",
   "repo": "https://github.com/babybuddy/babybuddy",
   "services": [],
-  "workload_sha256": "78a10e0c8fc9268ddde08065167357bd5fa980420b09d752c88548019a0f0995"
+  "workload_sha256": "7e06a2e6d89b8c4a2c33e6c634e719bf79ce9d3656cc8edc73ffff1d904e4c62"
  },
  "coverage": {
   "files": {
@@ -309,7 +309,7 @@
     1
    ],
    "dashboard/templatetags/cards.py": [
-    307,
+    327,
     341
    ],
    "dashboard/urls.py": [
@@ -349,11 +349,11 @@
     47
    ],
    "reports/graphs/sleep_pattern.py": [
-    89,
+    112,
     119
    ],
    "reports/graphs/sleep_totals.py": [
-    37,
+    43,
     44
    ],
    "reports/graphs/weight_weight.py": [
@@ -378,7 +378,7 @@
    ]
   },
   "production_lines": 3892,
-  "production_lines_executed": 2189,
+  "production_lines_executed": 2238,
   "production_modules": 99,
   "production_modules_loaded": 90
  },
@@ -1300,6 +1300,7 @@
   "django.db.backends.base.operations.BaseDatabaseOperations.convert_durationfield_value",
   "django.db.backends.base.operations.BaseDatabaseOperations.distinct_sql",
   "django.db.backends.base.operations.BaseDatabaseOperations.field_cast_sql",
+  "django.db.backends.base.operations.BaseDatabaseOperations.force_no_ordering",
   "django.db.backends.base.operations.BaseDatabaseOperations.get_db_converters",
   "django.db.backends.base.operations.BaseDatabaseOperations.ignore_conflicts_suffix_sql",
   "django.db.backends.base.operations.BaseDatabaseOperations.insert_statement",
@@ -1351,6 +1352,7 @@
   "django.db.models.aggregates.Aggregate.get_source_expressions",
   "django.db.models.aggregates.Aggregate.get_source_fields",
   "django.db.models.aggregates.Aggregate.resolve_expression",
+  "django.db.models.aggregates.Aggregate.set_source_expressions",
   "django.db.models.aggregates.Count.__init__",
   "django.db.models.aggregates.Count.convert_value",
   "django.db.models.base.Model.__eq__",
@@ -1442,6 +1444,8 @@
   "django.db.models.expressions.RawSQL.as_sql",
   "django.db.models.expressions.Ref.__init__",
   "django.db.models.expressions.Ref.as_sql",
+  "django.db.models.expressions.Ref.get_source_expressions",
+  "django.db.models.expressions.Ref.relabeled_clone",
   "django.db.models.expressions.Ref.resolve_expression",
   "django.db.models.expressions.SQLiteNumericMixin.as_sqlite",
   "django.db.models.expressions.Star.as_sql",
@@ -1626,6 +1630,7 @@
   "django.db.models.functions.datetime.TruncBase.convert_value",
   "django.db.models.functions.datetime.TruncBase.resolve_expression",
   "django.db.models.functions.datetime.TruncDate.as_sql",
+  "django.db.models.functions.mixins.NumericOutputFieldMixin._resolve_output_field",
   "django.db.models.lookups.BuiltinLookup.as_sql",
   "django.db.models.lookups.BuiltinLookup.get_rhs_op",
   "django.db.models.lookups.BuiltinLookup.process_lhs",
@@ -1771,6 +1776,7 @@
   "django.db.models.query_utils.check_rel_lookup_compatibility.check",
   "django.db.models.query_utils.refs_expression",
   "django.db.models.query_utils.select_related_descend",
+  "django.db.models.sql.compiler.SQLAggregateCompiler.as_sql",
   "django.db.models.sql.compiler.SQLCompiler.__init__",
   "django.db.models.sql.compiler.SQLCompiler._setup_joins",
   "django.db.models.sql.compiler.SQLCompiler.apply_converters",
@@ -1871,6 +1877,7 @@
   "django.db.models.sql.query.Query.reset_refcounts",
   "django.db.models.sql.query.Query.resolve_lookup_value",
   "django.db.models.sql.query.Query.resolve_ref",
+  "django.db.models.sql.query.Query.rewrite_cols",
   "django.db.models.sql.query.Query.set_annotation_mask",
   "django.db.models.sql.query.Query.set_empty",
   "django.db.models.sql.query.Query.set_extra_mask",
@@ -1886,6 +1893,7 @@
   "django.db.models.sql.query.Query.try_transform",
   "django.db.models.sql.query.Query.unref_alias",
   "django.db.models.sql.query.get_order_dir",
+  "django.db.models.sql.subqueries.AggregateQuery.__init__",
   "django.db.models.sql.subqueries.DeleteQuery.delete_batch",
   "django.db.models.sql.subqueries.DeleteQuery.do_query",
   "django.db.models.sql.subqueries.InsertQuery.__init__",
@@ -4862,6 +4870,7 @@
   "email.utils",
   "encodings",
   "encodings.aliases",
+  "encodings.idna",
   "encodings.latin_1",
   "encodings.utf_16_le",
   "encodings.utf_8",
@@ -4874,11 +4883,37 @@
   "fnmatch",
   "fractions",
   "functools",
+  "gc",
   "genericpath",
   "getpass",
   "gettext",
   "glob",
   "grp",
+  "gunicorn",
+  "gunicorn.app",
+  "gunicorn.app.base",
+  "gunicorn.app.wsgiapp",
+  "gunicorn.arbiter",
+  "gunicorn.config",
+  "gunicorn.debug",
+  "gunicorn.errors",
+  "gunicorn.glogging",
+  "gunicorn.http",
+  "gunicorn.http.body",
+  "gunicorn.http.errors",
+  "gunicorn.http.message",
+  "gunicorn.http.parser",
+  "gunicorn.http.unreader",
+  "gunicorn.http.wsgi",
+  "gunicorn.pidfile",
+  "gunicorn.reloader",
+  "gunicorn.sock",
+  "gunicorn.systemd",
+  "gunicorn.util",
+  "gunicorn.workers",
+  "gunicorn.workers.base",
+  "gunicorn.workers.sync",
+  "gunicorn.workers.workertmp",
   "gzip",
   "hashlib",
   "heapq",
@@ -5123,8 +5158,27 @@
   "os.path",
   "pathlib",
   "pickle",
+  "pkg_resources",
+  "pkg_resources._vendor",
+  "pkg_resources._vendor.appdirs",
+  "pkg_resources._vendor.packaging",
+  "pkg_resources._vendor.packaging.__about__",
+  "pkg_resources._vendor.pyparsing",
+  "pkg_resources.extern",
+  "pkg_resources.extern.appdirs",
+  "pkg_resources.extern.packaging",
+  "pkg_resources.extern.packaging._compat",
+  "pkg_resources.extern.packaging._structures",
+  "pkg_resources.extern.packaging._typing",
+  "pkg_resources.extern.packaging.markers",
+  "pkg_resources.extern.packaging.requirements",
+  "pkg_resources.extern.packaging.specifiers",
+  "pkg_resources.extern.packaging.utils",
+  "pkg_resources.extern.packaging.version",
+  "pkg_resources.extern.pyparsing",
   "pkgutil",
   "platform",
+  "plistlib",
   "plotly",
   "plotly.animation",
   "plotly.basedatatypes",
@@ -5892,6 +5946,7 @@
   "statistics",
   "storages",
   "string",
+  "stringprep",
   "struct",
   "subprocess",
   "sys",
@@ -6604,6 +6659,33 @@
   "et-xmlfile": [
    "et_xmlfile",
    "et_xmlfile.xmlfile"
+  ],
+  "gunicorn": [
+   "gunicorn",
+   "gunicorn.app",
+   "gunicorn.app.base",
+   "gunicorn.app.wsgiapp",
+   "gunicorn.arbiter",
+   "gunicorn.config",
+   "gunicorn.debug",
+   "gunicorn.errors",
+   "gunicorn.glogging",
+   "gunicorn.http",
+   "gunicorn.http.body",
+   "gunicorn.http.errors",
+   "gunicorn.http.message",
+   "gunicorn.http.parser",
+   "gunicorn.http.unreader",
+   "gunicorn.http.wsgi",
+   "gunicorn.pidfile",
+   "gunicorn.reloader",
+   "gunicorn.sock",
+   "gunicorn.systemd",
+   "gunicorn.util",
+   "gunicorn.workers",
+   "gunicorn.workers.base",
+   "gunicorn.workers.sync",
+   "gunicorn.workers.workertmp"
   ],
   "markuppy": [
    "MarkupPy",
@@ -7546,6 +7628,26 @@
    "yaml.serializer",
    "yaml.tokens"
   ],
+  "setuptools": [
+   "pkg_resources",
+   "pkg_resources._vendor",
+   "pkg_resources._vendor.appdirs",
+   "pkg_resources._vendor.packaging",
+   "pkg_resources._vendor.packaging.__about__",
+   "pkg_resources._vendor.pyparsing",
+   "pkg_resources.extern",
+   "pkg_resources.extern.appdirs",
+   "pkg_resources.extern.packaging",
+   "pkg_resources.extern.packaging._compat",
+   "pkg_resources.extern.packaging._structures",
+   "pkg_resources.extern.packaging._typing",
+   "pkg_resources.extern.packaging.markers",
+   "pkg_resources.extern.packaging.requirements",
+   "pkg_resources.extern.packaging.specifiers",
+   "pkg_resources.extern.packaging.utils",
+   "pkg_resources.extern.packaging.version",
+   "pkg_resources.extern.pyparsing"
+  ],
   "six": [
    "six"
   ],
@@ -7680,9 +7782,33 @@
   "xlrd": "2.0.1",
   "xlwt": "1.3.0"
  },
+ "processes": [
+  {
+   "argv": [
+    "/usr/local/bin/gunicorn",
+    "babybuddy.wsgi:application",
+    "--timeout",
+    "30",
+    "--log-file",
+    "-"
+   ],
+   "modules": 211
+  },
+  {
+   "argv": [
+    "/usr/local/bin/gunicorn",
+    "babybuddy.wsgi:application",
+    "--timeout",
+    "30",
+    "--log-file",
+    "-"
+   ],
+   "modules": 1214
+  }
+ ],
  "project": "src",
  "python": "3.8.17",
- "seconds": 11.1,
+ "seconds": 11.8,
  "steps": [
   {
    "status": 302,
@@ -8269,6 +8395,30 @@
   {
    "status": 302,
    "step": "logout"
+  },
+  {
+   "status": "started",
+   "step": "server gunicorn babybuddy.wsgi:application"
+  },
+  {
+   "status": 200,
+   "step": "via server GET /"
+  },
+  {
+   "status": 200,
+   "step": "via server GET /login/"
+  },
+  {
+   "status": 200,
+   "step": "via server GET /static/babybuddy/css/app.css"
+  },
+  {
+   "status": 403,
+   "step": "via server GET /api/children/"
+  },
+  {
+   "status": 404,
+   "step": "via server GET /no/such/page/"
   }
  ],
  "workload": "babybuddy.py"

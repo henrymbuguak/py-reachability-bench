@@ -24,6 +24,11 @@
 - `workloads/`: all six tuning projects. shop and justdjango moved from vexproof's
   `eval/dynamic`; healthchecks, babybuddy, djangogirls and netbox are new.
 - `observations/`: a sweep and a workload run for each tuning project.
+- harness: every Python process in the container records what it loaded
+  (`harness/site/sitecustomize.py`), and `run.server` runs a project's documented production
+  server for real requests (`workloads/bench_server.py`): gunicorn for babybuddy and netbox.
+  Observations add `processes` and `module_distributions` (which distribution installed each
+  loaded module).
 - `harness/trace.py`: `run.services` (database and cache containers on an internal network),
   `PYTHONHASHSEED=0` for deterministic runs, image tags that change with `run.files`.
 - `projects.yaml`: an optional `run` field (`python`, `env`, `files`) for what the harness
