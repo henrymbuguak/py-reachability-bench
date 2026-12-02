@@ -10,6 +10,12 @@ manages users.
 
 Setup makes a few weeks of history through the ORM only, so it imports nothing production
 would not (observe.py counts modules setup loads).
+
+The clock is fixed: `django.utils.timezone.now`, which every date in the app comes from, starts
+at noon UTC on the pinned commit's day and moves one second per call. With the real clock, the
+lines the timeline, dashboard cards and sleep reports ran changed with the time of day of the
+run (whether a seeded sleep crossed midnight), so line coverage could not be reproduced. Loaded
+modules and executed functions did not change.
 """
 
 from __future__ import annotations
@@ -23,6 +29,20 @@ from pathlib import Path
 from bench_images import FORMATS, make_images  # observe.py puts this folder on sys.path
 
 WHEN = "%Y-%m-%d %H:%M"
+START = dt.datetime(2021, 5, 31, 12, 0, tzinfo=dt.timezone.utc)  # the pinned commit's day
+
+
+def _fix_clock():
+    """Replace timezone.now with a clock that starts at START and ticks one second per call."""
+    from django.utils import timezone
+
+    ticks = [0]
+
+    def now():
+        ticks[0] += 1
+        return START + dt.timedelta(seconds=ticks[0])
+
+    timezone.now = now
 
 
 def setup(project, settings, scratch):
@@ -42,6 +62,7 @@ def setup(project, settings, scratch):
     import django
 
     django.setup()
+    _fix_clock()
     from django.core.management import call_command
 
     # docker-compose.example.sqlite.yml: migrate (creates admin/admin), createcachetable

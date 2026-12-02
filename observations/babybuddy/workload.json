@@ -4,15 +4,17 @@
   "commit": "d9485f0208b529c1e19ccfeb8a52e78c76615767",
   "harness_version": 1,
   "image": "prb/babybuddy:d9485f0208b5-py3.8",
-  "image_id": "sha256:256933494ad3d934d4d725fbb45d04765154f6f471f9138dc0a88d19f19f0f9f",
+  "image_id": "sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000",
   "index_as_of": "2021-05-31T23:59:59Z",
   "index_fallbacks": [],
   "kind": "workload",
   "name": "babybuddy",
+  "overrides_sha256": null,
   "platform": "linux/amd64",
   "repo": "https://github.com/babybuddy/babybuddy",
   "services": [],
-  "workload_sha256": "7e06a2e6d89b8c4a2c33e6c634e719bf79ce9d3656cc8edc73ffff1d904e4c62"
+  "settings": "babybuddy.settings.base",
+  "workload_sha256": "9f2c2fbd4b7b11612ecbd9e45eae16c8310b463c4d2552f02fd3d14d0a5bd96c"
  },
  "coverage": {
   "files": {
@@ -281,7 +283,7 @@
     17
    ],
    "core/timeline.py": [
-    50,
+    62,
     62
    ],
    "core/urls.py": [
@@ -309,7 +311,7 @@
     1
    ],
    "dashboard/templatetags/cards.py": [
-    327,
+    325,
     341
    ],
    "dashboard/urls.py": [
@@ -349,11 +351,11 @@
     47
    ],
    "reports/graphs/sleep_pattern.py": [
-    112,
+    89,
     119
    ],
    "reports/graphs/sleep_totals.py": [
-    43,
+    37,
     44
    ],
    "reports/graphs/weight_weight.py": [
@@ -378,7 +380,7 @@
    ]
   },
   "production_lines": 3892,
-  "production_lines_executed": 2238,
+  "production_lines_executed": 2219,
   "production_modules": 99,
   "production_modules_loaded": 90
  },
@@ -7808,7 +7810,7 @@
  ],
  "project": "src",
  "python": "3.8.17",
- "seconds": 11.8,
+ "seconds": 11.7,
  "steps": [
   {
    "status": 302,
