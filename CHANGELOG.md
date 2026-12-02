@@ -39,6 +39,10 @@
 - `labels/README.md`: the format for advisory labels, one file per project: each advisory and
   installed package version labelled reachable, not-reachable or unknown, with its evidence and
   the second method that confirmed it. Format only; no labels yet.
+- `harness/trace.py`: `all NAME` runs both the sweep and the workload for one project. A
+  `projects.yaml` in the `--workloads` folder replaces `settings` and `run` for its projects, so
+  held-out start-up config stays in the sealed repository; observations record the settings
+  used and that file's hash. `harness/test_trace.py` tests both.
 
 ### Changed
 
