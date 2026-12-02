@@ -77,6 +77,12 @@ def test_failing_stop_command_is_reported():
     assert ("server stop command", "error: exit 3") in statuses(steps)
 
 
+def test_hanging_stop_command_is_reported_and_the_server_killed():
+    steps = serve(18004, stop=[sys.executable, "-c", "import time; time.sleep(600)"])
+    assert ("server stop command", "error: stop command timed out after 60 s") in statuses(steps)
+    assert ("server stop", "error: killed after 60 s") in statuses(steps)
+
+
 if __name__ == "__main__":
     failed = 0
     for name, test in sorted(globals().items()):

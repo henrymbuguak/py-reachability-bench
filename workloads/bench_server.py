@@ -56,8 +56,10 @@ def serve(project, scratch, paths, host="testserver"):
                 status = "error: " + type(exc).__name__
             steps.append({"step": "via server GET " + path, "status": status})
     finally:
-        steps += _stop(spec, started, project, env)
-        log.close()
+        try:
+            steps += _stop(spec, started, project, env)
+        finally:
+            log.close()
     return steps
 
 
@@ -66,11 +68,16 @@ def _stop(spec, started, project, env):
     steps = []
     if spec.get("stop") and started.poll() is None:
         quiet = dict(env, PRB_NO_RECORD="1")  # the stop command is the harness's, not the app's
-        done = subprocess.run(spec["stop"], cwd=str(project), env=quiet, timeout=60,
-                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        if done.returncode != 0:
-            steps.append({"step": "server stop command", "status": "error: exit {}".format(
-                done.returncode), "detail": done.stdout.decode(errors="replace")[-200:]})
+        try:
+            done = subprocess.run(spec["stop"], cwd=str(project), env=quiet, timeout=60,
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        except subprocess.TimeoutExpired:  # record, don't stop: the kills below still run
+            steps.append({"step": "server stop command",
+                          "status": "error: stop command timed out after 60 s"})
+        else:
+            if done.returncode != 0:
+                steps.append({"step": "server stop command", "status": "error: exit {}".format(
+                    done.returncode), "detail": done.stdout.decode(errors="replace")[-200:]})
     elif started.poll() is None:
         started.send_signal(signal.SIGTERM)
     try:
