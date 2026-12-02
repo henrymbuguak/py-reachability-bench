@@ -11,7 +11,9 @@ tool under test, so the people who write held-out workloads never need to see on
 ```sh
 uv run harness/trace.py sweep healthchecks     # import every production module
 uv run harness/trace.py workload shop          # run workloads/shop.py
+uv run harness/trace.py all shop               # both, for one project
 uv run harness/trace.py all                    # both, for every tuning project
+uv run harness/test_trace.py                   # tests of the config and command line (no Docker)
 ```
 
 Results go to `observations/<name>/<sweep|workload>.json`.
@@ -37,7 +39,8 @@ Never on the host. For each project:
 1. **Install, network on.** `git archive` of the pinned commit (nothing from a working copy) is
    copied into `python:<minor>-<debian>` on `linux/amd64`, the image selection version 3 uses,
    and the requirements in `projects.yaml` are installed. The result is kept as the image
-   `prb/<name>:<commit12>-py<minor>`; `--rebuild` replaces it.
+   `prb/<name>:<commit12>-py<minor>`, labelled with the requirements files it was installed from,
+   and is reinstalled when they change; `--rebuild` replaces it.
 2. **Observe, network off.** `observe.py` runs in that image with `--network none`, all
    capabilities dropped, no privilege escalation, 4 GB of memory and 512 processes. The harness
    folder and the workloads are mounted read-only, and only the output folder is writable.
@@ -132,4 +135,17 @@ Conventions the tuning workloads follow, so a run looks like production:
   argument-free route of the project's apps, every object's pages and every API endpoint.
 
 Held-out workloads are written by Curation and kept in the sealed repository; pass its folders
-with `--workloads` and `--out`.
+with `--workloads` and `--out`. What a held-out workload needs to start stays sealed with it: a
+`projects.yaml` in the `--workloads` folder gives `settings` and `run` for its projects, and each
+field it gives replaces the public one whole:
+
+```yaml
+projects:
+  - name: <project>
+    settings: <module>        # optional
+    run: {server: ..., env: ...}   # optional; the same fields as in the public projects.yaml
+```
+
+Nothing else may be set there, and the result is checked as the public file is. Observations
+record the settings module used and the SHA-256 of that file (`bench.settings`,
+`bench.overrides_sha256`).

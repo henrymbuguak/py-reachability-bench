@@ -6,7 +6,7 @@
 
     uv run harness/trace.py sweep NAME              # import every production module
     uv run harness/trace.py workload NAME           # run workloads/NAME.py
-    uv run harness/trace.py all                     # both, for every tuning project
+    uv run harness/trace.py all [NAME]              # both, for NAME or every tuning project
       [--clones DIR] [--workloads DIR] [--out DIR] [--rebuild]
 
 The project's code runs only in Docker, never on this machine:
@@ -26,7 +26,10 @@ route out, and `run.server` is the documented production server command, which a
 starts (workloads/bench_server.py) so the server's own code is observed too.
 Values in env and files are placeholders for a test run, never secrets.
 
-Held-out projects: Curation passes --workloads and --out folders in the sealed repository.
+Held-out projects: Curation passes --workloads and --out folders in the sealed repository. A
+projects.yaml in the --workloads folder gives `settings` and `run` for the projects whose
+workloads are there, in place of those fields in the public projects.yaml, so what a held-out
+workload needs to start stays sealed with it.
 """
 
 from __future__ import annotations
@@ -49,14 +52,45 @@ ROOT = Path(__file__).resolve().parents[1]
 HARNESS = ROOT / "harness"
 sys.path.insert(0, str(ROOT / "scripts"))
 from select_projects import NETWORK_ERRORS, PLATFORM, image_for, lockfile_pins  # noqa: E402
+from check_projects import check  # noqa: E402
 
 HARNESS_VERSION = 1
 LOCKFILES = {"Pipfile.lock", "poetry.lock", "pdm.lock"}
 
 
-def projects() -> dict[str, dict[str, Any]]:
+OVERRIDABLE = {"settings", "run"}
+
+
+def projects(overrides: Path | None = None) -> dict[str, dict[str, Any]]:
+    """projects.yaml, with `settings` and `run` replaced from `overrides` if that file exists.
+
+    The overrides file is {projects: [{name, settings?, run?}, ...]}. A field it gives replaces
+    the public one whole; nothing else may be given there. The result is checked as
+    projects.yaml is (scripts/check_projects.py).
+    """
     data = yaml.safe_load((ROOT / "projects.yaml").read_text())
-    return {p["name"]: p for p in data["projects"]}
+    known = {p["name"]: p for p in data["projects"]}
+    if overrides is None or not overrides.is_file():
+        return known
+    extra = yaml.safe_load(overrides.read_text()) or {}
+    problems = []
+    if set(extra) - {"projects"}:
+        problems.append(f"only a projects list is allowed, not {sorted(set(extra) - {'projects'})}")
+    for entry in extra.get("projects") or []:
+        name = entry.get("name") if isinstance(entry, dict) else None
+        if name not in known:
+            problems.append(f"{name!r} is not in projects.yaml")
+            continue
+        if set(entry) - {"name"} - OVERRIDABLE:
+            problems.append(f"{name}: only settings and run may be given here, "
+                            f"not {sorted(set(entry) - {'name'} - OVERRIDABLE)}")
+            continue
+        known[name] = {**known[name], **{k: v for k, v in entry.items() if k != "name"},
+                       "overrides": hashlib.sha256(overrides.read_bytes()).hexdigest()}
+    problems += check({**data, "projects": list(known.values())}, None)
+    if problems:
+        raise SystemExit(f"{overrides}:\n  " + "\n  ".join(problems))
+    return known
 
 
 def owner_repo(p: dict[str, Any]) -> tuple[str, str]:
@@ -136,10 +170,32 @@ def cutoff(p: dict[str, Any]) -> str:
 _built: set[str] = set()  # rebuilt in this run already
 
 
+def installed_from(tag: str) -> str | None:
+    """The requirements an image was installed from (its label), "" if unrecorded, None if absent."""
+    out = subprocess.run(["docker", "image", "inspect", "-f",
+                          '{{index .Config.Labels "prb.requirements"}}', tag],
+                         capture_output=True, text=True)
+    if out.returncode != 0:
+        return None
+    value = out.stdout.strip()
+    return "" if value == "<no value>" else value
+
+
+def needs_install(p: dict[str, Any], tag: str, rebuild: bool) -> bool:
+    """The tag names commit, Python and run.files; the label must match the requirements too."""
+    have = installed_from(tag)
+    if have is None:
+        return True
+    if have != ",".join(p["requirements"]):
+        print(f"{p['name']}: {tag} was installed from {have or 'unrecorded requirements'}, "
+              f"not {', '.join(p['requirements'])}; reinstalling")
+        return True
+    return rebuild and tag not in _built
+
+
 def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
     tag = tag_for(p)
-    exists = subprocess.run(["docker", "image", "inspect", tag], capture_output=True)
-    if exists.returncode == 0 and (not rebuild or tag in _built):
+    if not needs_install(p, tag, rebuild):
         return tag
     minor = python_minor(p)
     base = image_for(minor)
@@ -177,7 +233,8 @@ def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
                 subprocess.run(["docker", "rm", "-f", container], capture_output=True)
                 raise SystemExit(f"{p['name']}: install failed:\n{log[-3000:]}")
         # The fallbacks travel with the image, so every observation made from it reports them.
-        label = f"prb.index_fallbacks={','.join(fallbacks)}"
+        label = (f"prb.index_fallbacks={','.join(fallbacks)} "
+                 f"prb.requirements={','.join(p['requirements'])}")
         subprocess.run(["docker", "commit", "-c", "WORKDIR /src", "-c", f"LABEL {label}",
                         container, tag], check=True, capture_output=True)
         subprocess.run(["docker", "rm", container], capture_output=True)
@@ -279,6 +336,8 @@ def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
         "index_fallbacks": [f for f in fallbacks.split(",") if f],
         "workload_sha256": hashlib.sha256((workload_dir / workload).read_bytes()).hexdigest(),
         "services": [s["image"] for s in services],
+        "settings": settings_arg(p),
+        "overrides_sha256": p.get("overrides"),
     }
     path.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
     return path
@@ -287,21 +346,24 @@ def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("kind", choices=["sweep", "workload", "all"])
-    parser.add_argument("name", nargs="?", help="project name; required unless kind is all")
+    parser.add_argument("name", nargs="?",
+                        help="project name; required unless kind is all, which without one runs "
+                             "every tuning project")
     parser.add_argument("--clones", type=Path, default=ROOT / ".cache" / "clones")
     parser.add_argument("--workloads", type=Path, default=ROOT / "workloads")
     parser.add_argument("--out", type=Path, default=ROOT / "observations")
     parser.add_argument("--rebuild", action="store_true", help="reinstall even if the image exists")
     args = parser.parse_args()
-    known = projects()
+    known = projects(args.workloads / "projects.yaml")
+    if args.name is not None and args.name not in known:
+        parser.error(f"unknown project {args.name!r}")
     if args.kind == "all":
-        if args.name:
-            parser.error("all runs every tuning project; give no name")
-        jobs = [(p, k) for p in known.values() if p["role"] == "tuning"
-                for k in ("sweep", "workload")]
+        chosen = [known[args.name]] if args.name else [
+            p for p in known.values() if p["role"] == "tuning"]
+        jobs = [(p, k) for p in chosen for k in ("sweep", "workload")]
+    elif args.name is None:
+        parser.error(f"{args.kind} needs a project name")
     else:
-        if args.name not in known:
-            parser.error(f"unknown project {args.name!r}")
         jobs = [(known[args.name], args.kind)]
     failed = []
     for p, kind in jobs:
