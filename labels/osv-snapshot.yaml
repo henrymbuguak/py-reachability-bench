@@ -1,0 +1,7 @@
+# The OSV snapshot labels and tool runs read advisories from (labels/README.md).
+# One download of OSV's PyPI export; a tool checks the zip against sha256 before using it.
+date: 2026-12-02
+url: https://osv-vulnerabilities.storage.googleapis.com/PyPI/all.zip # where it came from; changes daily
+archive: null # a permanent copy of this exact zip, once one is published
+sha256: 688ab5ad6f2237be993128d2fb984c692b45caf6b4edb1ba84323cb3d7638649
+advisories: 27143 # records in the zip
