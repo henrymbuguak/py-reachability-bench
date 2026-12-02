@@ -48,6 +48,9 @@
 - harness: the shared workload helpers (`bench_server.py`, `bench_images.py`) can be imported
   by a workload kept outside `workloads/`; they are mounted read-only in every run and left out
   of observations.
+- `run.server.stop`: the command that stops a server gracefully, for servers whose graceful
+  stop isn't SIGTERM. `bench_server.py` reports and kills any server process left running after
+  the server exits, since those processes never record what they loaded.
 
 ### Changed
 
