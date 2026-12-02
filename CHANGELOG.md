@@ -54,6 +54,11 @@
 
 ### Changed
 
+- `workloads/babybuddy.py` runs on a fixed clock (`timezone.now` from noon UTC on the pinned
+  commit's day, one second per call). Its line coverage had changed with the time of day of the
+  run; two runs now give the same observation. Published `observations/babybuddy/workload.json`
+  regenerated: loaded modules, executed functions and step statuses are unchanged, production
+  lines executed go from 2238 to 2219.
 - linkding's `requirements` adds `requirements.prod.txt`, which its Dockerfile installs for
   production (`prod-deps` stage, copied into the final image) and which pins uWSGI, the server
   `uwsgi.ini` and `bootstrap.sh` start. Selection's rule reads only the final stage, which runs
