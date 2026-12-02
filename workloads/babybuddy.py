@@ -261,4 +261,10 @@ def run(project, settings, scratch, state):
     step("admin import form", lambda: admin.get("/admin/core/feeding/import/"))
     step("admin export", lambda: admin.post("/admin/core/feeding/export/", {"file_format": "0"}))
     step("logout", lambda: admin.get("/logout/"))
+
+    # --- the production server (Procfile: gunicorn) takes a few real requests -------------
+    from bench_server import serve
+
+    steps += serve(project, scratch, ["/", "/login/", "/static/babybuddy/css/app.css",
+                                      "/api/children/", "/no/such/page/"])
     return steps

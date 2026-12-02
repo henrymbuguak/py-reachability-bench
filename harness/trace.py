@@ -20,9 +20,10 @@ The project's code runs only in Docker, never on this machine:
 
 The Python minor is `run.python` in projects.yaml if set, else `python.version`. `run.env` sets
 environment variables, `run.files` writes files into the tree before installing (a settings
-file the app needs to start, for example), `run.root` names the folder holding manage.py, and `run.services` lists
+file the app needs to start, for example), `run.root` names the folder holding manage.py, `run.services` lists
 containers a workload needs (a database, a cache), started on an internal network with no
-route out.
+route out, and `run.server` is the documented production server command, which a workload
+starts (workloads/bench_server.py) so the server's own code is observed too.
 Values in env and files are placeholders for a test run, never secrets.
 
 Held-out projects: Curation passes --workloads and --out folders in the sealed repository.
@@ -242,6 +243,8 @@ def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
     envs = [a for k, v in ((p.get("run") or {}).get("env") or {}).items()
             for a in ("-e", f"{k}={v}")]
     services = ((p.get("run") or {}).get("services") or []) if kind == "workload" else []
+    command = (p.get("run") or {}).get("server")
+    server = ["-e", "PRB_SERVER=" + json.dumps(command)] if command and kind == "workload" else []
     network = start_services(p, services) if services else "none"
     print(f"{p['name']}: {kind} in {tag}, "
           + (f"internal network {network} with {', '.join(s['name'] for s in services)}"
@@ -253,7 +256,8 @@ def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
              "--memory", "4g", "--pids-limit", "512",
              "-v", f"{HARNESS}:/harness:ro", "-v", f"{workload_dir}:/workloads:ro",
              "-v", f"{out_dir}:/out", "-e", "PYTHONDONTWRITEBYTECODE=1",
-             "-e", "PYTHONHASHSEED=0", *envs, tag,
+             "-e", "PYTHONHASHSEED=0", "-e", "PYTHONPATH=/harness/site",
+             "-e", "PRB_PROC_DIR=/tmp/prb-procs", *server, *envs, tag,
              "python", "/harness/observe.py", "--project", project_root(p),
              "--settings", settings_arg(p),
              "--workload", f"/workloads/{workload}", "--out", f"/out/{kind}.json"],

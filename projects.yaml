@@ -23,6 +23,8 @@
 #   env     environment variables (placeholders for a test run, never real secrets)
 #   files   {path: content} written into the tree before installing (a config the app requires)
 #   root    the folder, relative to the repository, that holds manage.py and the top-level packages
+#   server  the documented production server, {command, port, source}: a workload starts it from
+#           the root folder and sends it real requests (workloads/bench_server.py)
 #   services containers a workload needs, each {name, image, env, ready}: started on an internal
 #           network (no route out) and reached by name; ready is a command that succeeds once up
 #
@@ -90,6 +92,7 @@ projects:
     why_tuning: plotly, Faker, PyYAML and other rules written against its import sweep
     run:
       env: {SECRET_KEY: placeholder-not-secret}
+      server: {command: [gunicorn, "babybuddy.wsgi:application", --timeout, "30", --log-file, "-", --bind, "127.0.0.1:8000"], port: 8000, source: Procfile}
 
   - name: djangogirls
     repo: https://github.com/DjangoGirls/djangogirls
@@ -180,6 +183,7 @@ projects:
     why_tuning: a gunicorn rule was written because this project was blocked by it (dropped before publication); moved 2026-11-30
     run:
       root: netbox
+      server: {command: [gunicorn, --pythonpath, ., --config, ../contrib/gunicorn.py, netbox.wsgi], port: 8001, source: contrib/netbox.service}
       services: # releases current at the commit (June 2021)
         - {name: postgres, image: "postgres:13.3", env: {POSTGRES_DB: netbox, POSTGRES_USER: netbox, POSTGRES_PASSWORD: placeholder}, ready: [pg_isready, -U, netbox]}
         - {name: redis, image: "redis:6.2.3", ready: [redis-cli, ping]}

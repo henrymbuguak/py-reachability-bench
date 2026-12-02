@@ -15,7 +15,7 @@
    "postgres:13.3",
    "redis:6.2.3"
   ],
-  "workload_sha256": "9e9490c5a430a492fd32ead4fd1bd6002185620387ef5428ae3e5c6dfc8cb843"
+  "workload_sha256": "032f0b9664c722de164d5ad0f9335439d95fe789bdb6b56412ed3fd4a2b6525f"
  },
  "coverage": {
   "files": {
@@ -7558,6 +7558,7 @@
   "PIL._version",
   "PIL._webp",
   "PIL.features",
+  "__config__",
   "__future__",
   "_ast",
   "_asyncio",
@@ -8696,6 +8697,31 @@
   "gettext",
   "glob",
   "grp",
+  "gunicorn",
+  "gunicorn.app",
+  "gunicorn.app.base",
+  "gunicorn.app.wsgiapp",
+  "gunicorn.arbiter",
+  "gunicorn.config",
+  "gunicorn.debug",
+  "gunicorn.errors",
+  "gunicorn.glogging",
+  "gunicorn.http",
+  "gunicorn.http.body",
+  "gunicorn.http.errors",
+  "gunicorn.http.message",
+  "gunicorn.http.parser",
+  "gunicorn.http.unreader",
+  "gunicorn.http.wsgi",
+  "gunicorn.pidfile",
+  "gunicorn.reloader",
+  "gunicorn.sock",
+  "gunicorn.systemd",
+  "gunicorn.util",
+  "gunicorn.workers",
+  "gunicorn.workers.base",
+  "gunicorn.workers.gthread",
+  "gunicorn.workers.workertmp",
   "gzip",
   "hashlib",
   "heapq",
@@ -9280,6 +9306,7 @@
   "secrets.views",
   "select",
   "selectors",
+  "shlex",
   "shutil",
   "signal",
   "site",
@@ -10465,6 +10492,33 @@
    "funcy.tree",
    "funcy.types"
   ],
+  "gunicorn": [
+   "gunicorn",
+   "gunicorn.app",
+   "gunicorn.app.base",
+   "gunicorn.app.wsgiapp",
+   "gunicorn.arbiter",
+   "gunicorn.config",
+   "gunicorn.debug",
+   "gunicorn.errors",
+   "gunicorn.glogging",
+   "gunicorn.http",
+   "gunicorn.http.body",
+   "gunicorn.http.errors",
+   "gunicorn.http.message",
+   "gunicorn.http.parser",
+   "gunicorn.http.unreader",
+   "gunicorn.http.wsgi",
+   "gunicorn.pidfile",
+   "gunicorn.reloader",
+   "gunicorn.sock",
+   "gunicorn.systemd",
+   "gunicorn.util",
+   "gunicorn.workers",
+   "gunicorn.workers.base",
+   "gunicorn.workers.gthread",
+   "gunicorn.workers.workertmp"
+  ],
   "idna": [
    "idna",
    "idna.core",
@@ -11086,9 +11140,77 @@
   "wheel": "0.37.0",
   "zipp": "3.4.1"
  },
+ "processes": [
+  {
+   "argv": [
+    "/usr/local/bin/gunicorn",
+    "--pythonpath",
+    ".",
+    "--config",
+    "../contrib/gunicorn.py",
+    "netbox.wsgi"
+   ],
+   "modules": 230
+  },
+  {
+   "argv": [
+    "/usr/local/bin/gunicorn",
+    "--pythonpath",
+    ".",
+    "--config",
+    "../contrib/gunicorn.py",
+    "netbox.wsgi"
+   ],
+   "modules": 1484
+  },
+  {
+   "argv": [
+    "/usr/local/bin/gunicorn",
+    "--pythonpath",
+    ".",
+    "--config",
+    "../contrib/gunicorn.py",
+    "netbox.wsgi"
+   ],
+   "modules": 1484
+  },
+  {
+   "argv": [
+    "/usr/local/bin/gunicorn",
+    "--pythonpath",
+    ".",
+    "--config",
+    "../contrib/gunicorn.py",
+    "netbox.wsgi"
+   ],
+   "modules": 1484
+  },
+  {
+   "argv": [
+    "/usr/local/bin/gunicorn",
+    "--pythonpath",
+    ".",
+    "--config",
+    "../contrib/gunicorn.py",
+    "netbox.wsgi"
+   ],
+   "modules": 1676
+  },
+  {
+   "argv": [
+    "/usr/local/bin/gunicorn",
+    "--pythonpath",
+    ".",
+    "--config",
+    "../contrib/gunicorn.py",
+    "netbox.wsgi"
+   ],
+   "modules": 1677
+  }
+ ],
  "project": "netbox",
  "python": "3.6.15",
- "seconds": 130.7,
+ "seconds": 138.6,
  "steps": [
   {
    "status": 201,
@@ -14497,6 +14619,34 @@
   {
    "status": 302,
    "step": "logout"
+  },
+  {
+   "status": "started",
+   "step": "server gunicorn --pythonpath"
+  },
+  {
+   "status": 200,
+   "step": "via server GET /"
+  },
+  {
+   "status": 200,
+   "step": "via server GET /login/"
+  },
+  {
+   "status": 200,
+   "step": "via server GET /api/"
+  },
+  {
+   "status": 200,
+   "step": "via server GET /api/status/"
+  },
+  {
+   "status": 200,
+   "step": "via server GET /dcim/sites/"
+  },
+  {
+   "status": 404,
+   "step": "via server GET /no/such/page/"
   }
  ],
  "workload": "netbox.py"
