@@ -3,8 +3,7 @@ an image upload. They are made by the project's own Pillow in a child process, s
 does not count as the app running code.
 """
 
-from __future__ import annotations
-
+import os
 import struct
 import subprocess
 import sys
@@ -66,7 +65,9 @@ def _fpx():
 def make_images(scratch):
     folder = scratch / "images"
     folder.mkdir(exist_ok=True)
-    subprocess.run([sys.executable, "-c", _MAKE, str(folder)], check=True)  # noqa: S603
+    # PRB_NO_RECORD: this helper process is the harness's, not the app's (harness/site)
+    env = dict(os.environ, PRB_NO_RECORD="1")
+    subprocess.run([sys.executable, "-c", _MAKE, str(folder)], check=True, env=env)  # noqa: S603
     (folder / "upload.psd").write_bytes(_psd())
     (folder / "upload.fpx").write_bytes(_fpx())
     return folder

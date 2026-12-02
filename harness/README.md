@@ -53,12 +53,38 @@ uploads). Requirements files often pin only direct dependencies; without the cut
 sub-dependencies and pip's build tools would resolve to today's releases, which is neither what
 the project ran nor the same from one month to the next.
 
+**Every process counts.** `harness/site/sitecustomize.py` is on every interpreter's
+`PYTHONPATH` in the container, so each Python process (a server's master and workers, a job
+worker, a management command started as a subprocess) writes what it loaded when it exits, and
+the observation includes it (`processes` lists them). Helper processes of the harness itself
+set `PRB_NO_RECORD`.
+
+**The production server runs too.** The test client never loads the server a project deploys
+with, yet that server's code handles every production request: a server bug cleared as
+unreachable is a false clear the test client cannot see. So a project with a documented server
+in its pins gets `run.server` (command, port, and where it is documented), and its workload calls
+`workloads/bench_server.py` near the end: the server starts with the workload's settings and
+data, takes real HTTP requests on loopback, and stops gracefully. This found a real false clear
+on its first run: a gunicorn request-smuggling advisory cleared for babybuddy, which its
+Procfile serves with gunicorn.
+
+**Services.** A workload that needs a real database or cache (netbox: PostgreSQL and Redis)
+lists them under `run.services`. They start on an internal Docker network with no route out,
+are reached by name, and are removed after the run. Sweeps never use them. Versions are those
+current at the commit.
+
+**Determinism.** Observations run with `PYTHONHASHSEED=0`, so set and dict order, and with it
+which code paths run, is the same on every run. Three runs of the healthchecks workload gave
+identical functions, modules and line counts.
+
 ## Observation files
 
 | Field | Meaning |
 | --- | --- |
 | `loaded_modules` | Every module in `sys.modules` at the end, setup included, minus the harness's own |
 | `executed_functions` | Every function called during `run()`, as `module.Class.function` |
+| `processes` | The other Python processes the run started, with their arguments and module counts |
+| `module_distributions` | For each installed distribution, the loaded modules whose files it installed (RECORD or `installed-files.txt`) |
 | `steps` | Each workload step and its result (status code, or the import error) |
 | `coverage` | Production modules loaded, and production lines executed during `run()`, out of all of them; per loaded file, `[executed, executable]` |
 | `packages`, `python` | What was actually installed and run |
@@ -85,6 +111,25 @@ test client, a SQLite database in `scratch`, and local fakes for mail and paymen
 every feature a user or an admin can reach, especially uploads, parsers, templates and auth,
 since that is where vulnerable library code lives. `workloads/bench_images.py` makes test images in every
 format Pillow reads.
+
+Conventions the tuning workloads follow, so a run looks like production:
+
+- **Deploy as documented.** Use the settings, start-up commands and daemons the project's own
+  Dockerfile, Procfile, compose file or install docs use (`migrate`, `createcachetable`,
+  `collectstatic`/`compress`, background workers), with DEBUG off where production has it off.
+  Import the WSGI module the server would load.
+- **Setup imports only what production would.** observe.py counts modules setup loads, so make
+  fixtures through the ORM or the project's own fixtures, not with test-only libraries.
+- **Fakes only at the edge.** Mail goes to the project's real backend or Django's outbox; calls
+  to third parties fail offline, as in an outage, and the step records the error. Use a
+  library's own documented test switch only when nothing else lets a core flow complete (the
+  djangogirls application form's reCAPTCHA), and say so in the workload's docstring.
+- **Record, don't stop.** Each step records its status, or the exception with its innermost
+  frames; an app's own bugs are data.
+- **Run the real server** when the project documents one that its pins install
+  (`run.server`, then `bench_server.serve()` at the end of the workload).
+- **Broad and systematic** where an app is large: netbox's workload also visits every
+  argument-free route of the project's apps, every object's pages and every API endpoint.
 
 Held-out workloads are written by Curation and kept in the sealed repository; pass its folders
 with `--workloads` and `--out`.

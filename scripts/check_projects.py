@@ -72,8 +72,8 @@ def check(data: dict[str, Any], clones: Path | None) -> list[str]:
             problems.append(f"{label}: python is null or {{version, source}}")
         run = p.get("run")
         if run is not None:
-            if not isinstance(run, dict) or not set(run) <= {"python", "env", "files", "root"}:
-                problems.append(f"{label}: run takes only python, env, files and root")
+            if not isinstance(run, dict) or not set(run) <= {"python", "env", "files", "root", "services", "server"}:
+                problems.append(f"{label}: run takes only python, env, files, root, services and server")
             else:
                 if "python" in run and not re.fullmatch(r"3\.\d+", str(run["python"])):
                     problems.append(f"{label}: run.python must be a minor such as 3.8")
@@ -81,6 +81,17 @@ def check(data: dict[str, Any], clones: Path | None) -> list[str]:
                     if key in run and not (isinstance(run[key], dict) and all(
                             isinstance(v, str) for v in run[key].values())):
                         problems.append(f"{label}: run.{key} must map names to strings")
+        for s in ((run or {}).get("services") or []) if isinstance(run, dict) else []:
+            if not (isinstance(s, dict) and {"name", "image", "ready"} <= s.keys()
+                    and re.fullmatch(r"[\w.-]+/?[\w.-]*:[\w.-]+", str(s["image"]))):
+                problems.append(f"{label}: each service needs name, a tagged image, and ready")
+        server = (run or {}).get("server") if isinstance(run, dict) else None
+        if server is not None and not (
+                isinstance(server, dict) and isinstance(server.get("port"), int)
+                and server.get("source")
+                and isinstance(server.get("command"), list)
+                and all(isinstance(a, str) for a in server["command"])):
+            problems.append(f"{label}: run.server needs command (strings), port and source")
         if not p["requirements"]:
             problems.append(f"{label}: no requirements files")
         if clones is not None and REPO.match(p["repo"]) and SHA.match(str(p["commit"])):

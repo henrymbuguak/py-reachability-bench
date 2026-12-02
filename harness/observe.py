@@ -11,8 +11,12 @@ A workload file defines `setup()` (database, users, fixtures; not observed) and 
 users do; every call is recorded). The output holds:
 
 - loaded_modules: every module in sys.modules at the end, setup included, since a module that
-  setup loads is loaded in production too.
+  setup loads is loaded in production too, plus what every other Python process loaded.
 - executed_functions: every function called during run(), named `module.Class.function`.
+- processes: the other Python processes the run started (a server's master and workers),
+  whose loaded modules are included above (harness/site/sitecustomize.py).
+- module_distributions: for each installed distribution, the loaded modules whose files it
+  installed (from its RECORD), so "this package never loads" can be checked directly.
 - coverage: production modules loaded and production lines executed during run(), out of all
   of them (bench_production.py says which files count), so a reader can see how much a run left out.
 """
@@ -23,6 +27,7 @@ import importlib.util
 import json
 import os
 import platform
+import re
 import shutil
 import sys
 import sysconfig
@@ -146,6 +151,76 @@ def coverage(project, loaded):
     }
 
 
+def _canonical(name):
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def _installed_files():
+    """{(distribution name, absolute path)} for every installed file, from RECORD or, for old
+    installs, installed-files.txt."""
+    try:
+        from importlib import metadata
+    except ImportError:  # Python < 3.8
+        metadata = None
+    found = []
+    if metadata is not None:
+        for d in metadata.distributions():
+            name = d.metadata["Name"]
+            for f in d.files or ():
+                found.append((name, str(d.locate_file(f))))
+        return found
+    try:
+        import pkg_resources
+    except ImportError:
+        return found
+    for d in pkg_resources.working_set:
+        if d.has_metadata("RECORD"):
+            for line in d.get_metadata_lines("RECORD"):
+                found.append((d.project_name, os.path.join(d.location, line.split(",")[0])))
+        elif d.has_metadata("installed-files.txt"):
+            base = getattr(d, "egg_info", None) or d.location
+            for line in d.get_metadata_lines("installed-files.txt"):
+                found.append((d.project_name, os.path.join(base, line)))
+    return found
+
+
+def module_distributions(files):
+    """{distribution: [loaded modules whose file it installed]}, so a tool's claim that a
+    package never loads can be checked without knowing the package's import names.
+    `files` maps each loaded module to its file (or None)."""
+    owner = {}
+    for name, path in _installed_files():
+        if path.endswith((".py", ".so", ".pyd")):
+            owner[os.path.realpath(path)] = _canonical(name)
+    by_dist = {}
+    for module, path in files.items():
+        dist = owner.get(os.path.realpath(path)) if path else None
+        if dist:
+            by_dist.setdefault(dist, []).append(module)
+    return {d: sorted(ms) for d, ms in sorted(by_dist.items())}
+
+
+def other_processes():
+    """What every other Python process in the container loaded (harness/site/sitecustomize.py):
+    a server's master and workers, a job worker. Returns ({module: file}, [process summaries])."""
+    folder = os.environ.get("PRB_PROC_DIR")
+    files, processes = {}, []
+    if not folder or not os.path.isdir(folder):
+        return files, processes
+    for name in sorted(os.listdir(folder)):
+        if name == "{}.json".format(os.getpid()):
+            continue
+        try:
+            with open(os.path.join(folder, name)) as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            continue
+        files.update(data.get("modules", {}))
+        processes.append({"argv": data.get("argv", []), "modules": len(data.get("modules", {}))})
+    processes.sort(key=lambda p: (" ".join(p["argv"]), p["modules"]))
+    return files, processes
+
+
 def _load_workload(path):
     spec = importlib.util.spec_from_file_location("bench_workload", str(path))
     module = importlib.util.module_from_spec(spec)
@@ -173,6 +248,8 @@ def main():
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
 
+    if os.environ.get("PRB_PROC_DIR"):
+        os.makedirs(os.environ["PRB_PROC_DIR"], exist_ok=True)
     project = args.project.resolve()
     _PREFIX[0] = str(project) + os.sep
     out = args.out.parent.resolve() / args.out.name  # resolve() is strict on 3.5
@@ -199,12 +276,13 @@ def main():
         threading.setprofile(None)
         os.chdir(str(project))
         shutil.rmtree(str(scratch), ignore_errors=True)
+    files, processes = other_processes()
+    for name, module in list(sys.modules.items()):
+        files[name] = getattr(module, "__file__", None)
     # The harness and the workload are not the application: leave their own modules out.
     ours = (str(Path(__file__).resolve().parent) + os.sep, str(workload_path.parent) + os.sep)
-    loaded = sorted(
-        name for name, module in list(sys.modules.items())
-        if not str(getattr(module, "__file__", None) or "").startswith(ours)
-    )
+    files = {m: f for m, f in files.items() if not str(f or "").startswith(ours)}
+    loaded = sorted(files)
     result = {
         "project": project.name,
         "workload": args.workload.name,
@@ -215,6 +293,8 @@ def main():
         "loaded_modules": loaded,
         "executed_functions": executed_functions(project),
         "coverage": coverage(project, loaded),
+        "module_distributions": module_distributions(files),
+        "processes": processes,
     }
     out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     c = result["coverage"]
