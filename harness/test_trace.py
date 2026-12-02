@@ -89,6 +89,21 @@ def test_overrides_come_from_the_workloads_folder(monkeypatch, tmp_path) -> None
     assert ran == [("shop", "workload", "myshop.other")]
 
 
+@pytest.mark.parametrize("label, rebuild, expected", [
+    (None, False, True),                       # no image yet
+    ("", False, True),                         # built before requirements were recorded
+    ("requirements.txt,other.txt", False, True),   # requirements changed since
+    ("requirements.txt", False, False),        # up to date
+    ("requirements.txt", True, True),          # --rebuild
+])
+def test_an_image_is_reused_only_if_installed_from_the_same_requirements(
+        monkeypatch, label, rebuild, expected) -> None:
+    monkeypatch.setattr(trace, "installed_from", lambda tag: label)
+    shop = trace.projects()["shop"]
+    assert shop["requirements"] == ["requirements.txt"]
+    assert trace.needs_install(shop, trace.tag_for(shop), rebuild) is expected
+
+
 def test_a_single_kind_needs_a_name(monkeypatch) -> None:
     monkeypatch.setattr(sys, "argv", ["trace.py", "sweep"])
     with pytest.raises(SystemExit):

@@ -39,7 +39,8 @@ Never on the host. For each project:
 1. **Install, network on.** `git archive` of the pinned commit (nothing from a working copy) is
    copied into `python:<minor>-<debian>` on `linux/amd64`, the image selection version 3 uses,
    and the requirements in `projects.yaml` are installed. The result is kept as the image
-   `prb/<name>:<commit12>-py<minor>`; `--rebuild` replaces it.
+   `prb/<name>:<commit12>-py<minor>`, labelled with the requirements files it was installed from,
+   and is reinstalled when they change; `--rebuild` replaces it.
 2. **Observe, network off.** `observe.py` runs in that image with `--network none`, all
    capabilities dropped, no privilege escalation, 4 GB of memory and 512 processes. The harness
    folder and the workloads are mounted read-only, and only the output folder is writable.

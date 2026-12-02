@@ -170,10 +170,32 @@ def cutoff(p: dict[str, Any]) -> str:
 _built: set[str] = set()  # rebuilt in this run already
 
 
+def installed_from(tag: str) -> str | None:
+    """The requirements an image was installed from (its label), "" if unrecorded, None if absent."""
+    out = subprocess.run(["docker", "image", "inspect", "-f",
+                          '{{index .Config.Labels "prb.requirements"}}', tag],
+                         capture_output=True, text=True)
+    if out.returncode != 0:
+        return None
+    value = out.stdout.strip()
+    return "" if value == "<no value>" else value
+
+
+def needs_install(p: dict[str, Any], tag: str, rebuild: bool) -> bool:
+    """The tag names commit, Python and run.files; the label must match the requirements too."""
+    have = installed_from(tag)
+    if have is None:
+        return True
+    if have != ",".join(p["requirements"]):
+        print(f"{p['name']}: {tag} was installed from {have or 'unrecorded requirements'}, "
+              f"not {', '.join(p['requirements'])}; reinstalling")
+        return True
+    return rebuild and tag not in _built
+
+
 def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
     tag = tag_for(p)
-    exists = subprocess.run(["docker", "image", "inspect", tag], capture_output=True)
-    if exists.returncode == 0 and (not rebuild or tag in _built):
+    if not needs_install(p, tag, rebuild):
         return tag
     minor = python_minor(p)
     base = image_for(minor)
@@ -211,7 +233,8 @@ def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
                 subprocess.run(["docker", "rm", "-f", container], capture_output=True)
                 raise SystemExit(f"{p['name']}: install failed:\n{log[-3000:]}")
         # The fallbacks travel with the image, so every observation made from it reports them.
-        label = f"prb.index_fallbacks={','.join(fallbacks)}"
+        label = (f"prb.index_fallbacks={','.join(fallbacks)} "
+                 f"prb.requirements={','.join(p['requirements'])}")
         subprocess.run(["docker", "commit", "-c", "WORKDIR /src", "-c", f"LABEL {label}",
                         container, tag], check=True, capture_output=True)
         subprocess.run(["docker", "rm", container], capture_output=True)

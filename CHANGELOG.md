@@ -42,7 +42,9 @@
 - `harness/trace.py`: `all NAME` runs both the sweep and the workload for one project. A
   `projects.yaml` in the `--workloads` folder replaces `settings` and `run` for its projects, so
   held-out start-up config stays in the sealed repository; observations record the settings
-  used and that file's hash. `harness/test_trace.py` tests both.
+  used and that file's hash. An image is reused only if it was installed from the same
+  `requirements` (an image label); before, a changed `requirements` field kept the old install.
+  `harness/test_trace.py` tests all three.
 
 ### Changed
 
