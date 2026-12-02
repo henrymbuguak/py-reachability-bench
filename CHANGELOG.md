@@ -54,6 +54,9 @@
 
 ### Changed
 
+- `labels/osv-snapshot.yaml`: the OSV snapshot, OSV's PyPI export of 2 December 2026 (27,143
+  records, by SHA-256). Labels and tool runs read advisories from it, so results can be rerun to
+  the same alerts. `archive` is empty until a permanent copy of the zip is published.
 - `workloads/babybuddy.py` runs on a fixed clock (`timezone.now` from noon UTC on the pinned
   commit's day, one second per call). Its line coverage had changed with the time of day of the
   run; two runs now give the same observation. Published `observations/babybuddy/workload.json`

@@ -16,8 +16,9 @@ in the `packages` field of that project's observations (what was actually instal
 requirements file says). Withdrawn advisories are left out. One label per (advisory, package).
 
 The snapshot is one fixed download of OSV's PyPI export, recorded in `labels/osv-snapshot.yaml`
-(`date`, `url`, `sha256` of the zip, `advisories`: the count of records). A new snapshot is a
-new file, never an edit.
+(`date`, `url`, `sha256` of the zip, `advisories`: the count of records, and `archive`: a
+permanent copy of the same zip, since OSV replaces its export daily). A new snapshot is a new
+file, never an edit; only `archive` may be filled in later, as the hash fixes the content.
 
 ## One file per project
 
