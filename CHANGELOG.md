@@ -36,6 +36,9 @@
 - `scripts/audit_sample.py` and `selection/audit-2026-11-30.yaml`: the criterion-2 audit sample,
   judged by Curation. The application test disagreed on 5 of 40 (exact 95% interval 4.2% to
   26.8%), about 5.7% weighted by stratum size, all of them inclusions; no decision changed.
+- `labels/README.md`: the format for advisory labels, one file per project: each advisory and
+  installed package version labelled reachable, not-reachable or unknown, with its evidence and
+  the second method that confirmed it. Format only; no labels yet.
 
 ### Changed
 
