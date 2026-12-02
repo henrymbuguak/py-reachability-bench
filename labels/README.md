@@ -60,6 +60,13 @@ labels:
 | `not-reachable` | No production path of the project can run it | A positive argument for absence, confirmed by a second method. Not having been observed is never enough: a function that did not run is unknown (`harness/README.md`) |
 | `unknown` | Neither has been shown, or the two methods disagree | The reason in `evidence.detail` |
 
+**Production paths** are everything the project's documented deployment runs: its request
+handlers, commands and background workers, and the documented start command itself, i.e. the
+server in `run.server` (gunicorn, uWSGI and the like) and its own code. That server handles
+every production request, so a vulnerability in it is reachable even though the framework's
+test client never loads it. Code that only tests, docs or development settings use is not on a
+production path.
+
 `vulnerable.scope` is `module` when the bug runs at import time (then `code` lists modules,
 read against `loaded_modules`), and `none` when the advisory is not about code a running
 application executes (packaging, a build script); `none` labels are reported separately and
@@ -71,6 +78,9 @@ count neither way.
 
 - `observed`: a `vulnerable.code` entry is in a production-shaped observation's
   `executed_functions` (or `loaded_modules` for scope `module`). Only for `reachable`.
+  Processes other than the workload's own, such as the `run.server` server, are recorded by the
+  modules they loaded (`processes`, `module_distributions`), not by function. So a
+  function-scope label in server code needs `code-path` or `poc-request` evidence.
 - `not-installed`: the vulnerable module is not in the installed distribution (an optional
   extra, another platform's file). Only for `not-reachable`.
 - `not-importable`: nothing in the project's production modules, nor any package they import,
