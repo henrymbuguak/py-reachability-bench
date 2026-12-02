@@ -149,3 +149,8 @@ projects:
 Nothing else may be set there, and the result is checked as the public file is. Observations
 record the settings module used and the SHA-256 of that file (`bench.settings`,
 `bench.overrides_sha256`).
+
+The shared helpers in this repository's `workloads/`
+(`bench_server.py`, `bench_images.py`) are importable from a workload in any folder: every run
+mounts that folder read-only after the workload's own, and its modules, like the workload's, are
+left out of observations.
