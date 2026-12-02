@@ -42,6 +42,10 @@
 
 ### Changed
 
+- linkding's `requirements` adds `requirements.prod.txt`, which its Dockerfile installs for
+  production (`prod-deps` stage, copied into the final image) and which pins uWSGI, the server
+  `uwsgi.ini` and `bootstrap.sh` start. Selection's rule reads only the final stage, which runs
+  no `pip install`, so it fell back to `requirements.txt`. The selection log is unchanged.
 - djangogirls and netbox move to tuning: rules were written because they were blocked (both
   dropped before publication). 11 projects remain held out.
 - Each project records `selection` (`hand` or `rule-v<version>`); hand-picked projects are a separate
