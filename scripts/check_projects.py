@@ -92,6 +92,10 @@ def check(data: dict[str, Any], clones: Path | None) -> list[str]:
                 and isinstance(server.get("command"), list)
                 and all(isinstance(a, str) for a in server["command"])):
             problems.append(f"{label}: run.server needs command (strings), port and source")
+        if isinstance(server, dict) and "stop" in server and not (
+                isinstance(server["stop"], list) and server["stop"]
+                and all(isinstance(a, str) for a in server["stop"])):
+            problems.append(f"{label}: run.server.stop is a command (a list of strings)")
         if not p["requirements"]:
             problems.append(f"{label}: no requirements files")
         if clones is not None and REPO.match(p["repo"]) and SHA.match(str(p["commit"])):

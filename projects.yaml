@@ -23,8 +23,9 @@
 #   env     environment variables (placeholders for a test run, never real secrets)
 #   files   {path: content} written into the tree before installing (a config the app requires)
 #   root    the folder, relative to the repository, that holds manage.py and the top-level packages
-#   server  the documented production server, {command, port, source}: a workload starts it from
-#           the root folder and sends it real requests (workloads/bench_server.py)
+#   server  the documented production server, {command, port, source, stop}: a workload starts it
+#           from the root folder and sends it real requests (workloads/bench_server.py). stop,
+#           optional, is the command that shuts it down gracefully; the default is SIGTERM
 #   services containers a workload needs, each {name, image, env, ready}: started on an internal
 #           network (no route out) and reached by name; ready is a command that succeeds once up
 #

@@ -71,6 +71,14 @@ data, takes real HTTP requests on loopback, and stops gracefully. This found a r
 on its first run: a gunicorn request-smuggling advisory cleared for babybuddy, which its
 Procfile serves with gunicorn.
 
+Stopping matters as much as starting: a worker records what it loaded only when it exits
+normally. The server gets SIGTERM, which is gunicorn's graceful stop. A server that stops
+gracefully some other way names a command in `run.server.stop` (uWSGI 2.0, for example, reloads
+on SIGTERM and abandons its workers on SIGINT; its graceful stop is `q` on a `--master-fifo`).
+If any of the server's processes is still running after it exits, the workload gets a
+`server stop` error step saying how many were left, and they are killed: what they loaded is
+missing from the observation. `harness/test_bench_server.py` tests this.
+
 **Services.** A workload that needs a real database or cache (netbox: PostgreSQL and Redis)
 lists them under `run.services`. They start on an internal Docker network with no route out,
 are reached by name, and are removed after the run. Sweeps never use them. Versions are those
@@ -86,7 +94,7 @@ identical functions, modules and line counts.
 | --- | --- |
 | `loaded_modules` | Every module in `sys.modules` at the end, setup included, minus the harness's own |
 | `executed_functions` | Every function called during `run()`, as `module.Class.function` |
-| `processes` | The other Python processes the run started, with their arguments and module counts |
+| `processes` | The other Python processes the run started, with their arguments and module counts. Per-worker counts vary between runs with which worker the kernel hands each request to; `loaded_modules`, their union, does not |
 | `module_distributions` | For each installed distribution, the loaded modules whose files it installed (RECORD or `installed-files.txt`) |
 | `steps` | Each workload step and its result (status code, or the import error) |
 | `coverage` | Production modules loaded, and production lines executed during `run()`, out of all of them; per loaded file, `[executed, executable]` |
