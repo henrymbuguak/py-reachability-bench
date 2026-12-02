@@ -17,9 +17,12 @@ it themselves.
 | `scripts/select_projects.py` | Runs the selection rule: saves the search snapshot, applies criteria 1 to 6 in order, writes `selection/log.yaml` |
 | `scripts/classify_application.py` | The mechanical application test, criterion 2 of the selection rule |
 | `scripts/check_projects.py` | Checks `projects.yaml`, and with `--clones` checks each pin against local clones |
+| `harness/` | The tracing harness: runs each project in Docker and records what loads and executes (`harness/README.md`) |
+| `workloads/` | Scripted user sessions for the tuning projects; held-out workloads are sealed |
+| `observations/` | The harness's output for the tuning projects |
 
-Still to come: per-project workloads and import sweeps, advisory labels confirmed by a second
-method, and baseline results.
+Still to come: workloads for the remaining tuning projects, advisory labels confirmed by a
+second method, and baseline results.
 
 ## Tuning and held-out
 

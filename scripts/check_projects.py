@@ -70,6 +70,17 @@ def check(data: dict[str, Any], clones: Path | None) -> list[str]:
         py = p["python"]
         if py is not None and not (isinstance(py, dict) and {"version", "source"} <= py.keys()):
             problems.append(f"{label}: python is null or {{version, source}}")
+        run = p.get("run")
+        if run is not None:
+            if not isinstance(run, dict) or not set(run) <= {"python", "env", "files", "root"}:
+                problems.append(f"{label}: run takes only python, env, files and root")
+            else:
+                if "python" in run and not re.fullmatch(r"3\.\d+", str(run["python"])):
+                    problems.append(f"{label}: run.python must be a minor such as 3.8")
+                for key in ("env", "files"):
+                    if key in run and not (isinstance(run[key], dict) and all(
+                            isinstance(v, str) for v in run[key].values())):
+                        problems.append(f"{label}: run.{key} must map names to strings")
         if not p["requirements"]:
             problems.append(f"{label}: no requirements files")
         if clones is not None and REPO.match(p["repo"]) and SHA.match(str(p["commit"])):

@@ -1,0 +1,232 @@
+"""Run a project under a workload and record what loads, what executes, and how much of it ran.
+
+This is the benchmark's oracle. It RUNS the target project, so trace.py starts it only inside a
+container holding the project's exact pins, with networking off. Standard library only, and
+Python 3.5+, so each project runs on the interpreter it was written for.
+
+    python observe.py --project /src --settings myshop.settings \
+        --workload /workloads/shop.py --out /out/workload.json
+
+A workload file defines `setup()` (database, users, fixtures; not observed) and `run()` (what
+users do; every call is recorded). The output holds:
+
+- loaded_modules: every module in sys.modules at the end, setup included, since a module that
+  setup loads is loaded in production too.
+- executed_functions: every function called during run(), named `module.Class.function`.
+- coverage: production modules loaded and production lines executed during run(), out of all
+  of them (bench_production.py says which files count), so a reader can see how much a run left out.
+"""
+
+import argparse
+import ast
+import importlib.util
+import json
+import os
+import platform
+import shutil
+import sys
+import sysconfig
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bench_production as production  # noqa: E402
+
+_CALLS = set()  # (filename, firstlineno)
+_LINES = {}  # filename -> set of line numbers, project files only
+_PREFIX = [None]  # the project's folder with a trailing separator, set in main()
+
+
+def _profile(frame, event, arg):
+    if event == "call":
+        code = frame.f_code
+        _CALLS.add((code.co_filename, code.co_firstlineno))
+
+
+def _lines(frame, event, arg):
+    if event == "line":
+        _LINES.setdefault(frame.f_code.co_filename, set()).add(frame.f_lineno)
+    return _lines
+
+
+def _trace(frame, event, arg):
+    # Line events only in the project's own files; everything else returns at once.
+    if event == "call" and frame.f_code.co_filename.startswith(_PREFIX[0]):
+        _LINES.setdefault(frame.f_code.co_filename, set()).add(frame.f_lineno)
+        return _lines
+    return None
+
+
+def _roots(project):
+    roots = [project]
+    for key in ("purelib", "platlib"):
+        path = Path(sysconfig.get_paths()[key]).resolve()
+        if path not in roots:
+            roots.append(path)
+    return roots
+
+
+def _module_name(path, roots):
+    for root in roots:
+        try:
+            rel = path.relative_to(root)
+        except ValueError:
+            continue
+        parts = list(rel.with_suffix("").parts)
+        if parts and parts[-1] == "__init__":
+            parts = parts[:-1]
+        return ".".join(parts) if parts else None
+    return None
+
+
+def _definitions(path):
+    """First line of each def (its first decorator, as code objects count it) -> qualname."""
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+    except (OSError, SyntaxError, ValueError):
+        return {}
+    found = {}
+
+    def walk(node, prefix):
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                name = prefix + [child.name]
+                if not isinstance(child, ast.ClassDef):
+                    lines = [child.lineno] + [d.lineno for d in child.decorator_list]
+                    for line in set(lines):
+                        found[line] = ".".join(name)
+                walk(child, name)
+
+    walk(tree, [])
+    return found
+
+
+def executed_functions(project):
+    roots = _roots(project)
+    names = set()
+    cache = {}
+    for filename, line in _CALLS:
+        path = Path(filename)
+        if not path.is_absolute() or path.suffix != ".py":
+            continue
+        path = path.resolve()
+        module = _module_name(path, roots)
+        if module is None:
+            continue
+        if path not in cache:
+            cache[path] = _definitions(path)
+        qual = cache[path].get(line)
+        if qual:
+            names.add(module + "." + qual)
+    return sorted(names)
+
+
+def coverage(project, loaded):
+    files = production.files(project)
+    modules = set(files.values())
+    total = covered = 0
+    per_file = {}
+    for path, module in files.items():
+        lines = production.executable_lines(path)
+        if not lines:
+            continue
+        ran = len(lines & _LINES.get(str(path), set()))
+        total += len(lines)
+        covered += ran
+        if module in loaded:
+            per_file[str(path.relative_to(project))] = [ran, len(lines)]
+    return {
+        "production_modules": len(modules),
+        "production_modules_loaded": len(modules & set(loaded)),
+        "production_lines": total,
+        "production_lines_executed": covered,
+        "files": per_file,  # loaded files only: [lines executed during run(), executable lines]
+    }
+
+
+def _load_workload(path):
+    spec = importlib.util.spec_from_file_location("bench_workload", str(path))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _versions():
+    try:
+        from importlib import metadata
+    except ImportError:  # Python < 3.8
+        try:
+            import pkg_resources
+        except ImportError:
+            return {}
+        return {d.project_name.lower(): d.version for d in pkg_resources.working_set}
+    return {d.metadata["Name"].lower(): d.version for d in metadata.distributions()}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--project", required=True, type=Path)
+    parser.add_argument("--settings", required=True, help="Django settings module, or -")
+    parser.add_argument("--workload", required=True, type=Path)
+    parser.add_argument("--out", required=True, type=Path)
+    args = parser.parse_args()
+
+    project = args.project.resolve()
+    _PREFIX[0] = str(project) + os.sep
+    out = args.out.parent.resolve() / args.out.name  # resolve() is strict on 3.5
+    workload_path = args.workload.resolve()
+    sys.path.insert(0, str(workload_path.parent))  # a workload may import its helpers
+    workload = _load_workload(workload_path)
+    scratch = Path(tempfile.mkdtemp(prefix="bench-observe-"))
+    sys.path.insert(0, str(project))
+    os.chdir(str(scratch))
+    started = time.time()
+    state = workload.setup(project=project, settings=args.settings, scratch=scratch)
+    sys.setprofile(_profile)
+    threading.setprofile(_profile)
+    sys.settrace(_trace)
+    threading.settrace(_trace)
+    try:
+        steps = workload.run(
+            project=project, settings=args.settings, scratch=scratch, state=state
+        )
+    finally:
+        sys.settrace(None)
+        threading.settrace(None)
+        sys.setprofile(None)
+        threading.setprofile(None)
+        os.chdir(str(project))
+        shutil.rmtree(str(scratch), ignore_errors=True)
+    # The harness and the workload are not the application: leave their own modules out.
+    ours = (str(Path(__file__).resolve().parent) + os.sep, str(workload_path.parent) + os.sep)
+    loaded = sorted(
+        name for name, module in list(sys.modules.items())
+        if not str(getattr(module, "__file__", None) or "").startswith(ours)
+    )
+    result = {
+        "project": project.name,
+        "workload": args.workload.name,
+        "python": platform.python_version(),
+        "packages": _versions(),
+        "seconds": round(time.time() - started, 1),
+        "steps": steps,
+        "loaded_modules": loaded,
+        "executed_functions": executed_functions(project),
+        "coverage": coverage(project, loaded),
+    }
+    out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    c = result["coverage"]
+    print(
+        "observed {} steps: {} modules loaded ({}/{} production), {} functions executed, "
+        "{}/{} production lines -> {}".format(
+            len(steps), len(loaded), c["production_modules_loaded"], c["production_modules"],
+            len(result["executed_functions"]), c["production_lines_executed"],
+            c["production_lines"], out,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

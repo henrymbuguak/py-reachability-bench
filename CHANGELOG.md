@@ -17,6 +17,14 @@
 - `HELD-OUT.md`: roles, sealing and hash commitments for held-out material.
 - `scripts/select_projects.py`: runs `SELECTION.md` version 3 end to end, resumable, with
   dependency installs in the official `python:<minor>` Docker images.
+- `harness/`: the tracing harness. `trace.py` installs a project's pins in Docker (the same
+  images as selection version 3) and runs `observe.py` there with the network off, for an import
+  sweep of every production module or a scripted workload. Observations record loaded modules,
+  executed functions, and module and line coverage.
+- `workloads/`: shop and justdjango, moved from vexproof's `eval/dynamic`.
+- `observations/`: sweeps of the six tuning projects and workloads for shop and justdjango.
+- `projects.yaml`: an optional `run` field (`python`, `env`, `files`) for what the harness
+  needs to start a project; babybuddy's settings module is filled in.
 
 ### Changed
 
