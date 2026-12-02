@@ -45,6 +45,9 @@
   used and that file's hash. An image is reused only if it was installed from the same
   `requirements` (an image label); before, a changed `requirements` field kept the old install.
   `harness/test_trace.py` tests all three.
+- harness: the shared workload helpers (`bench_server.py`, `bench_images.py`) can be imported
+  by a workload kept outside `workloads/`; they are mounted read-only in every run and left out
+  of observations.
 
 ### Changed
 

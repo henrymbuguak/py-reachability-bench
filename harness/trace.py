@@ -312,12 +312,14 @@ def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
              "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
              "--memory", "4g", "--pids-limit", "512",
              "-v", f"{HARNESS}:/harness:ro", "-v", f"{workload_dir}:/workloads:ro",
+             "-v", f"{ROOT / 'workloads'}:/helpers:ro",
              "-v", f"{out_dir}:/out", "-e", "PYTHONDONTWRITEBYTECODE=1",
              "-e", "PYTHONHASHSEED=0", "-e", "PYTHONPATH=/harness/site",
              "-e", "PRB_PROC_DIR=/tmp/prb-procs", *server, *envs, tag,
              "python", "/harness/observe.py", "--project", project_root(p),
              "--settings", settings_arg(p),
-             "--workload", f"/workloads/{workload}", "--out", f"/out/{kind}.json"],
+             "--workload", f"/workloads/{workload}", "--helpers", "/helpers",
+             "--out", f"/out/{kind}.json"],
             check=True, timeout=3600)
     finally:
         if services:

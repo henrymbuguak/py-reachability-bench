@@ -245,6 +245,8 @@ def main():
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--settings", required=True, help="Django settings module, or -")
     parser.add_argument("--workload", required=True, type=Path)
+    parser.add_argument("--helpers", type=Path,
+                        help="the public workloads folder, for shared helpers; never observed")
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
 
@@ -255,6 +257,8 @@ def main():
     out = args.out.parent.resolve() / args.out.name  # resolve() is strict on 3.5
     workload_path = args.workload.resolve()
     sys.path.insert(0, str(workload_path.parent))  # a workload may import its helpers
+    if args.helpers:  # and the shared ones (bench_server, bench_images), wherever it is kept
+        sys.path.insert(1, str(args.helpers.resolve()))
     workload = _load_workload(workload_path)
     scratch = Path(tempfile.mkdtemp(prefix="bench-observe-"))
     sys.path.insert(0, str(project))
@@ -280,7 +284,8 @@ def main():
     for name, module in list(sys.modules.items()):
         files[name] = getattr(module, "__file__", None)
     # The harness and the workload are not the application: leave their own modules out.
-    ours = (str(Path(__file__).resolve().parent) + os.sep, str(workload_path.parent) + os.sep)
+    ours = tuple(str(d) + os.sep for d in (Path(__file__).resolve().parent, workload_path.parent,
+                                           args.helpers.resolve() if args.helpers else None) if d)
     files = {m: f for m, f in files.items() if not str(f or "").startswith(ours)}
     loaded = sorted(files)
     result = {
