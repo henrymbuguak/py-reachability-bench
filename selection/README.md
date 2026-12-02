@@ -69,9 +69,34 @@ The log keeps every entry. Corrections are appended, and the last entry per cand
 - **The FastAPI list gave one project.** Most FastAPI repositories were created after the 2021
   cutoff, so they failed criterion 1.
 
+## Audit sample
+
+40 criterion-2 decisions, 20 the application test included and 20 it excluded, drawn with seed
+20261130 by `scripts/audit_sample.py` and judged by hand by Curation, who didn't run the
+selection. Verdicts and notes are in `audit-2026-11-30.yaml`. No decision in `log.yaml` changed.
+
+**The test disagreed with the judge on 5 of 40 (12.5%; exact 95% interval 4.2% to 26.8%).**
+
+| Stratum | Population | Disagree | Exact 95% interval |
+| --- | --- | --- | --- |
+| Included by the test | 86 | 5 of 20 | 8.7% to 49.1% |
+| Excluded by the test | 291 | 0 of 20 | 0% to 16.8% |
+
+The sample takes 20 from each stratum, so 12.5% isn't the rate over all 377 decisions.
+**Weighted by stratum size, the estimated error is (86/377)×(5/20) + (291/377)×(0/20) ≈ 5.7%.** Every disagreement is an inclusion of something that
+isn't a web application, matched by an entry point that isn't the repository's own service:
+
+- codingforentrepreneurs/eCommerce: a course's lecture code;
+- Asabeneh/30-Days-Of-Python: a course; the `app.py` is one lesson's exercise;
+- DropsDevopsOrg/ECommerceCrawlers: a collection of crawler exercises;
+- stephenmcd/mezzanine: a CMS framework; the `wsgi.py` is in its project template;
+- openapi-python-client: a CLI tool (`typer.Typer()`), already listed under "Known errors".
+
+Only openapi-python-client was finally included. The other four failed criterion 4 or 5. A
+later version of the rule could look at entry points in templates and course folders, and at
+non-web app objects, for a new snapshot.
+
 ## Still to do
 
-- The audit sample: 40 criterion-2 decisions, judged by Curation, never by whoever ran the
-  selection.
 - Settings modules, workloads and labels for the new held-out projects, written by Curation
   under `HELD-OUT.md`.

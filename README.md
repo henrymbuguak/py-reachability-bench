@@ -16,6 +16,7 @@ it themselves.
 | `HELD-OUT.md` | Who may see held-out material, and how it is sealed before each release |
 | `scripts/select_projects.py` | Runs the selection rule: saves the search snapshot, applies criteria 1 to 6 in order, writes `selection/log.yaml` |
 | `scripts/classify_application.py` | The mechanical application test, criterion 2 of the selection rule |
+| `scripts/audit_sample.py` | Draws the criterion-2 audit sample from `selection/log.yaml` |
 | `scripts/check_projects.py` | Checks `projects.yaml`, and with `--clones` checks each pin against local clones |
 | `harness/` | The tracing harness: runs each project in Docker and records what loads and executes (`harness/README.md`) |
 | `workloads/` | Scripted production-shaped sessions for the six tuning projects; held-out workloads are sealed |
