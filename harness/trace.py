@@ -266,7 +266,9 @@ def start_services(p: dict[str, Any], services: list[dict[str, Any]]) -> str:
                    capture_output=True)
     for s in services:
         envs = [a for k, v in (s.get("env") or {}).items() for a in ("-e", f"{k}={v}")]
-        subprocess.run(["docker", "run", "-d", "--name", f"{network}-{s['name']}",
+        # The app's platform: some images (MySQL 5.7, for one) are published for amd64 only.
+        subprocess.run(["docker", "run", "-d", "--platform", PLATFORM,
+                        "--name", f"{network}-{s['name']}",
                         "--network", network, "--network-alias", s["name"], *envs,
                         s["image"]], check=True, capture_output=True)
     for s in services:

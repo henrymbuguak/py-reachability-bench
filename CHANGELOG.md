@@ -52,6 +52,12 @@
   stop isn't SIGTERM. `bench_server.py` reports and kills any server process left running after
   the server exits, since those processes never record what they loaded.
 
+### Fixed
+
+- `harness/trace.py`: `run.services` containers run on the app's platform (`linux/amd64`), as the
+  app does. Before, Docker picked the host's, and an image published only for amd64 failed to
+  start on an arm64 host.
+
 ### Changed
 
 - `labels/osv-snapshot.yaml`: the OSV snapshot, OSV's PyPI export of 2 December 2026 (27,143

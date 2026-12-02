@@ -104,6 +104,22 @@ def test_an_image_is_reused_only_if_installed_from_the_same_requirements(
     assert trace.needs_install(shop, trace.tag_for(shop), rebuild) is expected
 
 
+def test_services_run_on_the_apps_platform(monkeypatch) -> None:
+    netbox = trace.projects()["netbox"]
+    started = []
+
+    def fake_run(cmd, **kwargs):
+        if cmd[:3] == ["docker", "run", "-d"]:
+            started.append(cmd)
+        return trace.subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr(trace.subprocess, "run", fake_run)
+    trace.start_services(netbox, netbox["run"]["services"])
+    assert len(started) == 2
+    for cmd in started:
+        assert cmd[cmd.index("--platform") + 1] == trace.PLATFORM
+
+
 def test_a_single_kind_needs_a_name(monkeypatch) -> None:
     monkeypatch.setattr(sys, "argv", ["trace.py", "sweep"])
     with pytest.raises(SystemExit):
