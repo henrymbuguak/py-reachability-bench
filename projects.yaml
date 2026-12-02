@@ -303,7 +303,7 @@ projects:
     selection: rule-v3
     role: held-out
     python: {version: "3.9", source: selection/log.yaml}
-    requirements: [requirements.txt]
+    requirements: [requirements.txt, requirements.prod.txt] # the Dockerfile installs requirements.prod.txt in its prod-deps stage and copies that venv into the final image; it pins uWSGI, which uwsgi.ini and bootstrap.sh start
     settings: siteroot.settings
   - name: inventree
     repo: https://github.com/inventree/InvenTree
