@@ -285,6 +285,7 @@ projects:
     role: held-out
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [Pipfile.lock]
+    also_installs: {packages: [supervisor], source: "Dockerfile: pip install --upgrade supervisor, then CMD supervisord (docker/supervisord.conf), which runs gunicorn, the consumer and the scheduler"}
     settings: paperless.settings # manage.py lives in src/
   - name: posthog
     repo: https://github.com/PostHog/posthog
@@ -321,6 +322,7 @@ projects:
     role: held-out
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [requirements.txt]
+    also_installs: {packages: [psycopg2, mysqlclient, pgcli, mariadb], source: "docker/Dockerfile: pip install -U psycopg2 mysqlclient pgcli mariadb, beside requirements.txt; docker-compose.yml runs it on PostgreSQL"}
     settings: InvenTree.settings # manage.py lives in InvenTree/
   - name: simple-login-app
     repo: https://github.com/simple-login/app
@@ -345,6 +347,7 @@ projects:
     role: held-out
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [requirements.txt]
+    also_installs: {packages: [gunicorn==19.9.0], source: "docker-support/Dockerfile installs gunicorn with apk (py-gunicorn, 19.9.0-r1 in Alpine 3.11), and entrypoint.sh starts it; bin/ deploys gunicorn too"}
     settings: DjangoBlog.settings
   - name: proxypool
     repo: https://github.com/Python3WebSpider/ProxyPool
