@@ -62,6 +62,9 @@
 
 ### Fixed
 
+- `harness/import_sweep.py`: an import that does not finish in 300 s is stopped and recorded as
+  an error, and the processes it started are killed. A script that runs its server at module
+  level made the sweep hang. Test: `harness/test_import_sweep.py`.
 - `harness/site/sitecustomize.py`: uWSGI workers in async mode (gevent) record what they loaded,
   through `uwsgi.atexit`; Python's `atexit` never runs there, so they recorded nothing. Test:
   `harness/test_sitecustomize.py`.

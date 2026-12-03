@@ -138,6 +138,10 @@ identical functions, modules and line counts.
 Line coverage counts lines executed during `run()` only, so for a sweep it leaves out modules
 that `django.setup()` loaded before the sweep began. Module coverage counts everything loaded.
 
+An import in the sweep that does not finish in 300 s is stopped, recorded as an error step, and
+any process it started is killed. A script that runs its server at module level (`app.run()`
+with no `__main__` guard) serves forever when imported; before, the sweep never ended.
+
 ## Writing a workload
 
 A workload is a Python file with two functions, both called with keywords:
