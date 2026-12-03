@@ -178,10 +178,31 @@ def test_os_packages_are_part_of_what_an_image_is_installed_from(monkeypatch) ->
     both = {**public, "also_installs": {"packages": ["gunicorn==19.9.0"], "os": ["optipng"],
                                         "source": "test"}}
     assert trace.install_key(both) == "requirements.txt+gunicorn==19.9.0+os:optipng"
+    monkeypatch.setattr(trace, "image_label", lambda tag, name: "")
     monkeypatch.setattr(trace, "installed_from", lambda tag: "requirements.txt+os:optipng")
     assert trace.needs_install(shop, trace.tag_for(shop), False) is True  # the list changed
     monkeypatch.setattr(trace, "installed_from", lambda tag: trace.install_key(shop))
     assert trace.needs_install(shop, trace.tag_for(shop), False) is False
+
+
+def test_os_packages_the_image_already_has_are_recorded(monkeypatch) -> None:
+    public = trace.projects()["shop"]
+    shop = {**public, "also_installs": {"os": ["optipng"], "source": "test"}}
+    monkeypatch.setattr(trace, "installed_from", lambda tag: trace.install_key(shop))
+    # an image from before the origin was recorded is reinstalled; one that records it is not
+    monkeypatch.setattr(trace, "image_label", lambda tag, name: "<no value>")
+    assert trace.needs_install(shop, trace.tag_for(shop), False) is True
+    monkeypatch.setattr(trace, "image_label", lambda tag, name: "")
+    assert trace.needs_install(shop, trace.tag_for(shop), False) is False
+    # without OS packages the label does not matter
+    monkeypatch.setattr(trace, "installed_from", lambda tag: trace.install_key(public))
+    monkeypatch.setattr(trace, "image_label", lambda tag, name: "<no value>")
+    assert trace.needs_install(public, trace.tag_for(public), False) is False
+    # the install step names what was there before apt ran, and refuses a name that installs
+    # nothing under itself (a virtual package), whose version would go unrecorded
+    script = trace.INSTALL
+    assert script.index("prb_os: in image") < script.index("install -y --no-install-recommends")
+    assert "is not installed under that name" in script
 
 
 def test_os_packages_come_from_the_snapshot_at_the_cutoff() -> None:

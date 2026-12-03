@@ -200,7 +200,21 @@ if [ -n "$PRB_OS_PACKAGES" ]; then
     fi
     echo "prb_os: release $VERSION_CODENAME"
     $apt update
+    # A listed package the image already has keeps the image's version (apt does not reinstall
+    # it), which may be later than the snapshot: recorded, so it is not taken for the cutoff's.
+    for pkg in $PRB_OS_PACKAGES; do
+        if dpkg-query -W -f '${db:Status-Abbrev}' "$pkg" 2>/dev/null | grep -q '^ii'; then
+            echo "prb_os: in image $pkg"
+        fi
+    done
     DEBIAN_FRONTEND=noninteractive $apt install -y --no-install-recommends $PRB_OS_PACKAGES
+    for pkg in $PRB_OS_PACKAGES; do
+        if [ -z "$(dpkg-query -W -f '${Version}' "$pkg" 2>/dev/null)" ]; then
+            echo "prb_os: error: $pkg is not installed under that name: a virtual package?"
+            echo "prb_os: error: list the package that provides it, so its version is recorded"
+            exit 1
+        fi
+    done
     dpkg-query -W -f 'prb_os: version ${Package}=${Version}\n' $PRB_OS_PACKAGES
     rm -rf /var/lib/apt/lists/*
 fi
@@ -242,15 +256,18 @@ def install_key(p: dict[str, Any]) -> str:
     return key + ("+os:" + ",".join(os_packages(p)) if os_packages(p) else "")
 
 
+def image_label(tag: str, name: str) -> str | None:
+    """An image's label, "<no value>" if it has none by that name, None if there is no image."""
+    out = subprocess.run(["docker", "image", "inspect", "-f",
+                          '{{index .Config.Labels "%s"}}' % name, tag],
+                         capture_output=True, text=True)
+    return out.stdout.strip() if out.returncode == 0 else None
+
+
 def installed_from(tag: str) -> str | None:
     """What an image was installed from (its label), "" if unrecorded, None if absent."""
-    out = subprocess.run(["docker", "image", "inspect", "-f",
-                          '{{index .Config.Labels "prb.requirements"}}', tag],
-                         capture_output=True, text=True)
-    if out.returncode != 0:
-        return None
-    value = out.stdout.strip()
-    return "" if value == "<no value>" else value
+    value = image_label(tag, "prb.requirements")
+    return None if value is None else ("" if value == "<no value>" else value)
 
 
 def needs_install(p: dict[str, Any], tag: str, rebuild: bool) -> bool:
@@ -261,6 +278,10 @@ def needs_install(p: dict[str, Any], tag: str, rebuild: bool) -> bool:
     if have != install_key(p):
         print(f"{p['name']}: {tag} was installed from {have or 'unrecorded requirements'}, "
               f"not {install_key(p)}; reinstalling")
+        return True
+    if os_packages(p) and image_label(tag, "prb.os_from_image") == "<no value>":
+        print(f"{p['name']}: {tag} does not record which OS packages came with the image; "
+              "reinstalling")
         return True
     return rebuild and tag not in _built
 
@@ -308,6 +329,7 @@ def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
                 os_release = ",".join(re.findall(r"^prb_os: release (\S+)$", log, re.M))
                 os_suites = ",".join(re.findall(r"^prb_os: suite (\S+)$", log, re.M))
                 os_versions = ",".join(re.findall(r"^prb_os: version (\S+)$", log, re.M))
+                os_from_image = ",".join(re.findall(r"^prb_os: in image (\S+)$", log, re.M))
                 break
             network = NETWORK_ERRORS.search(log) or "pypi_asof: upstream error" in log
             if not (network and attempt < 2):
@@ -318,7 +340,7 @@ def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
                  f'prb.requirements="{install_key(p)}" '  # quoted: packages may hold "="
                  f'prb.os_snapshot="{os_snapshot(p) or ""}" prb.os_release="{os_release}" '
                  f'prb.os_suites="{os_suites}" '
-                 f'prb.os_packages="{os_versions}"')
+                 f'prb.os_packages="{os_versions}" prb.os_from_image="{os_from_image}"')
         subprocess.run(["docker", "commit", "-c", "WORKDIR /src", "-c", f"LABEL {label}",
                         container, tag], check=True, capture_output=True)
         subprocess.run(["docker", "rm", container], capture_output=True)
@@ -429,6 +451,7 @@ def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
         "os_release": labels.get("prb.os_release") or None,
         "os_suites": [x for x in labels.get("prb.os_suites", "").split(",") if x],
         "os_packages": dict(v.split("=", 1) for v in os_versions),
+        "os_from_image": [x for x in labels.get("prb.os_from_image", "").split(",") if x],
         "workload_sha256": hashlib.sha256((workload_dir / workload).read_bytes()).hexdigest(),
         "services": [s["image"] for s in services],
         "settings": settings_arg(p),
