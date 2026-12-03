@@ -68,7 +68,11 @@ be verified at the snapshot (a release that was not yet stable at the cutoff), t
 and says so rather than use another date. The image labels and each observation's `bench` record
 the snapshot URL, the release, the suites used and the installed versions (`os_snapshot`,
 `os_release`, `os_suites`, `os_packages`); the list is part of the install key, so changing it
-reinstalls.
+reinstalls. A listed package the base image already has keeps the image's version, as apt does
+not reinstall it, and the image may be newer than the cutoff: `os_from_image` names those, so
+only the others are taken as the snapshot's. Each listed name must be installed under that name;
+a virtual package (one another package provides) stops the install, as its version would go
+unrecorded, and the providing package is listed instead.
 
 Packages are installed from PyPI **as it stood at the end of the commit's day**
 (`pypi_asof.py`, a small index that runs beside pip in the install container and hides later
