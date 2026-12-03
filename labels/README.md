@@ -13,7 +13,17 @@ checked against, a tool's output.
 
 For each project, every advisory in the OSV snapshot whose affected versions include a version
 in the `packages` field of that project's observations (what was actually installed, not what a
-requirements file says). Withdrawn advisories are left out. One label per (advisory, package).
+requirements file says). Withdrawn records are left out. One label per (advisory, package),
+where an advisory is an alias group:
+
+- **Alias group.** OSV's PyPI export holds the same advisory more than once (a GHSA record and a
+  PYSEC record naming each other in `aliases`). Records joined through their `id` and
+  `aliases`, transitively, that affect the same package form one group, and get one label.
+- **Its id.** `advisory` is the group's GHSA id if it has one, else its PYSEC id, else the
+  record's own id (the lowest, if several qualify). `aliases` lists every other id of the
+  group's records and their aliases (CVE ids included), sorted.
+- **Disagreement.** If the group's records disagree on whether the installed version is
+  affected, the group is still labelled, and `note` says which ids matched.
 
 The snapshot is one fixed download of OSV's PyPI export, recorded in `labels/osv-snapshot.yaml`
 (`date`, `url`, `sha256` of the zip, `advisories`: the count of records, and `archive`: a

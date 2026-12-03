@@ -48,6 +48,19 @@ def test_overrides_replace_settings_and_run_only(tmp_path: Path) -> None:
     assert "overrides" not in trace.projects(path)["healthchecks"]
 
 
+def test_overrides_hash_covers_only_the_projects_own_entry(tmp_path: Path) -> None:
+    shop = {"name": "shop", "settings": "myshop.settings_prod", "run": {"python": "3.9"}}
+    alone = trace.projects(write(tmp_path, {"projects": [shop]}))["shop"]["overrides"]
+    other = {"name": "healthchecks", "run": {"env": {"SECRET_KEY": "placeholder"}}}
+    beside = trace.projects(write(tmp_path, {"projects": [other, shop]}))["shop"]["overrides"]
+    assert alone == beside  # another project's entry does not change it
+    reordered = {"run": {"python": "3.9"}, "settings": "myshop.settings_prod", "name": "shop"}
+    assert trace.projects(write(tmp_path, {"projects": [reordered]}))["shop"]["overrides"] == alone
+    changed = {**shop, "run": {"python": "3.8"}}
+    assert trace.projects(write(tmp_path, {"projects": [changed]}))["shop"]["overrides"] != alone
+    assert alone == trace.entry_sha256(shop)
+
+
 @pytest.mark.parametrize("entry, message", [
     ({"name": "no-such-project", "run": {}}, "not in projects.yaml"),
     ({"name": "shop", "commit": "0" * 40}, "only settings and run"),

@@ -62,12 +62,21 @@
 
 ### Fixed
 
+- `harness/pypi_asof.py`: an upstream failure (network, timeout, a PyPI error other than 404) is
+  retried and logged to the install log as `pypi_asof: upstream error`, and trace.py retries the
+  install on it. Before, it was silent and pip reported the project as having no versions.
+- `harness/trace.py`: `bench.overrides_sha256` is the SHA-256 of the project's own override
+  entry (canonical JSON, sorted keys), not of the whole overrides file. Before, adding any
+  project to the file changed the hash every earlier observation had recorded.
 - `harness/trace.py`: `run.services` containers run on the app's platform (`linux/amd64`), as the
   app does. Before, Docker picked the host's, and an image published only for amd64 failed to
   start on an arm64 host.
 
 ### Changed
 
+- `labels/README.md`: one label per alias group (records joined through their aliases,
+  transitively, for the same package), under the GHSA id, else the PYSEC id, else the record's
+  own; the other ids in `aliases`; disagreements within a group noted.
 - `labels/osv-snapshot.yaml`: the OSV snapshot, OSV's PyPI export of 2 December 2026 (27,143
   records, by SHA-256). Labels and tool runs read advisories from it, so results can be rerun to
   the same alerts. `archive` points to the permanent copy, the zip attached to release

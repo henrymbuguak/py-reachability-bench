@@ -10,12 +10,15 @@ same commit then installs the same versions whenever the harness runs.
 
 Files uploaded after the cutoff are hidden; everything else is passed through with its hash,
 Requires-Python and yanked flag. A project whose every file is newer than the cutoff was
-re-uploaded, so all its files are served and a fallback line is printed. Standard library only, Python 3.5+, so it runs on any image.
+re-uploaded, so all its files are served and a fallback line is printed. When PyPI cannot be
+reached, or answers with an error other than 404, a `pypi_asof: upstream error` line says so
+(trace.py retries the install on it), and pip gets a 502. Standard library only, Python 3.5+, so it runs on any image.
 """
 
 import html
 import json
 import sys
+import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -24,18 +27,44 @@ UPSTREAM = "https://pypi.org/simple/"
 ACCEPT = "application/vnd.pypi.simple.v1+json"
 
 
-def page(project, cutoff):
+def log(message):
+    """One line on stderr, which trace.py keeps in the install log."""
+    sys.stderr.write("pypi_asof: {}\n".format(message))
+    sys.stderr.flush()
+
+
+def fetch(project, tries=3):
+    """PyPI's JSON page for a project. A 404 (no such project) is raised as is, silently. Any
+    other failure is logged, as `pypi_asof: upstream error ...`, and retried; the last one is
+    raised. Without the log, pip reports a page it could not get as "from versions: none",
+    which reads as a project with no release before the cutoff."""
     request = urllib.request.Request(UPSTREAM + project + "/", headers={"Accept": ACCEPT})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        data = json.loads(response.read().decode("utf-8"))
+    for attempt in range(1, tries + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                raise
+            error = exc
+        except Exception as exc:  # network, timeout, a truncated or bad body
+            error = exc
+        log("upstream error {} (try {} of {}): {}: {}".format(
+            project, attempt, tries, type(error).__name__, error))
+        if attempt < tries:
+            time.sleep(attempt)
+    raise error
+
+
+def page(project, cutoff):
+    data = fetch(project)
     files = data.get("files", [])
     kept = [f for f in files if (f.get("upload-time") or "9")[:19] <= cutoff[:19]]  # ISO UTC
     if files and not kept:
         # Every file is newer than the cutoff: the project was deleted and uploaded again
         # (atomicwrites, July 2022), so upload times say nothing about when versions existed.
         # Serve them all and say so; trace.py records each fallback in the observation.
-        sys.stderr.write("pypi_asof: fallback {}: no file before the cutoff\n".format(project))
-        sys.stderr.flush()
+        log("fallback {}: no file before the cutoff".format(project))
         kept = files
     links = []
     for f in kept:

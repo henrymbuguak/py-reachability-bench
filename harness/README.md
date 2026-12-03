@@ -75,6 +75,10 @@ Packages are installed from PyPI **as it stood at the end of the commit's day**
 uploads). Requirements files often pin only direct dependencies; without the cutoff, their
 sub-dependencies and pip's build tools would resolve to today's releases, which is neither what
 the project ran nor the same from one month to the next.
+When PyPI cannot be reached or answers with an error (other than 404, no such project), the
+index retries, logs `pypi_asof: upstream error <project> ...` to the install log, and answers
+pip with a 502; trace.py retries the install on that line. Without it, pip reports the page it
+could not get as "from versions: none", which reads like a project with no release yet.
 
 **Every process counts.** `harness/site/sitecustomize.py` is on every interpreter's
 `PYTHONPATH` in the container, so each Python process (a server's master and workers, a job
@@ -175,8 +179,9 @@ projects:
 ```
 
 Nothing else may be set there, and the result is checked as the public file is. Observations
-record the settings module used and the SHA-256 of that file (`bench.settings`,
-`bench.overrides_sha256`).
+record the settings module used and the SHA-256 of the project's own entry in that file, as
+canonical JSON with sorted keys (`bench.settings`, `bench.overrides_sha256`; `entry_sha256` in
+trace.py). Entries for other projects, and the file's layout and comments, do not change it.
 
 The shared helpers in this repository's `workloads/`
 (`bench_server.py`, `bench_images.py`) are importable from a workload in any folder: every run
