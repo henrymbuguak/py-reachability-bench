@@ -65,6 +65,9 @@
 - `harness/site/sitecustomize.py`: a process that ends with `os._exit` records what it loaded.
   multiprocessing's forked children and Celery's prefork pool workers (billiard) end that way,
   so they recorded nothing, and the tasks run there. Test: `harness/test_sitecustomize.py`.
+- `harness/trace.py`: image labels are read as JSON. Docker's template `index` gives "" for a
+  label an image does not have, so images built before `os_from_image` were not reinstalled and
+  their observations said no OS package came with the image.
 - `harness/import_sweep.py`: an import that does not finish in 300 s is stopped and recorded as
   an error, and the processes it started are killed. A script that runs its server at module
   level made the sweep hang. Test: `harness/test_import_sweep.py`.

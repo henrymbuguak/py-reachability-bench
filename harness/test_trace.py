@@ -11,6 +11,8 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -178,7 +180,7 @@ def test_os_packages_are_part_of_what_an_image_is_installed_from(monkeypatch) ->
     both = {**public, "also_installs": {"packages": ["gunicorn==19.9.0"], "os": ["optipng"],
                                         "source": "test"}}
     assert trace.install_key(both) == "requirements.txt+gunicorn==19.9.0+os:optipng"
-    monkeypatch.setattr(trace, "image_label", lambda tag, name: "")
+    monkeypatch.setattr(trace, "has_label", lambda tag, name: True)
     monkeypatch.setattr(trace, "installed_from", lambda tag: "requirements.txt+os:optipng")
     assert trace.needs_install(shop, trace.tag_for(shop), False) is True  # the list changed
     monkeypatch.setattr(trace, "installed_from", lambda tag: trace.install_key(shop))
@@ -190,19 +192,37 @@ def test_os_packages_the_image_already_has_are_recorded(monkeypatch) -> None:
     shop = {**public, "also_installs": {"os": ["optipng"], "source": "test"}}
     monkeypatch.setattr(trace, "installed_from", lambda tag: trace.install_key(shop))
     # an image from before the origin was recorded is reinstalled; one that records it is not
-    monkeypatch.setattr(trace, "image_label", lambda tag, name: "<no value>")
+    monkeypatch.setattr(trace, "has_label", lambda tag, name: False)
     assert trace.needs_install(shop, trace.tag_for(shop), False) is True
-    monkeypatch.setattr(trace, "image_label", lambda tag, name: "")
+    monkeypatch.setattr(trace, "has_label", lambda tag, name: True)
     assert trace.needs_install(shop, trace.tag_for(shop), False) is False
     # without OS packages the label does not matter
     monkeypatch.setattr(trace, "installed_from", lambda tag: trace.install_key(public))
-    monkeypatch.setattr(trace, "image_label", lambda tag, name: "<no value>")
+    monkeypatch.setattr(trace, "has_label", lambda tag, name: False)
     assert trace.needs_install(public, trace.tag_for(public), False) is False
     # the install step names what was there before apt ran, and refuses a name that installs
     # nothing under itself (a virtual package), whose version would go unrecorded
     script = trace.INSTALL
     assert script.index("prb_os: in image") < script.index("install -y --no-install-recommends")
     assert "is not installed under that name" in script
+
+
+def test_a_missing_label_is_told_apart_from_an_empty_one(monkeypatch) -> None:
+    # docker's `index .Config.Labels "x"` prints "" for both; the labels are read as JSON
+    def inspect(labels):
+        out = subprocess.CompletedProcess([], 0, stdout=json.dumps(labels) + "\n", stderr="")
+        monkeypatch.setattr(trace.subprocess, "run", lambda *a, **k: out)
+
+    inspect({"prb.requirements": "requirements.txt", "prb.os_from_image": ""})
+    assert trace.has_label("t", "prb.os_from_image") is True
+    assert trace.installed_from("t") == "requirements.txt"
+    inspect({"prb.requirements": "requirements.txt"})
+    assert trace.has_label("t", "prb.os_from_image") is False
+    inspect(None)  # an image with no labels at all
+    assert trace.installed_from("t") == "" and trace.has_label("t", "x") is False
+    monkeypatch.setattr(trace.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(
+        [], 1, stdout="", stderr="No such image"))
+    assert trace.installed_from("t") is None
 
 
 def test_os_packages_come_from_the_snapshot_at_the_cutoff() -> None:
