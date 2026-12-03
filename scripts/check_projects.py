@@ -98,6 +98,15 @@ def check(data: dict[str, Any], clones: Path | None) -> list[str]:
             problems.append(f"{label}: run.server.stop is a command (a list of strings)")
         if not p["requirements"]:
             problems.append(f"{label}: no requirements files")
+        also = p.get("also_installs")
+        if also is not None and not (
+                isinstance(also, dict) and set(also) == {"packages", "source"}
+                and also["source"] and isinstance(also["packages"], list) and also["packages"]
+                and all(isinstance(r, str) and re.fullmatch(r"[A-Za-z0-9][\w.\-\[\],]*"
+                                                            r"(?:[=<>!~]=?[\w.*+!\-]+)?", r)
+                        for r in also["packages"])):
+            problems.append(f"{label}: also_installs needs packages (pip requirements such as "
+                            "name or name==1.2, no spaces) and source")
         if clones is not None and REPO.match(p["repo"]) and SHA.match(str(p["commit"])):
             problems += check_clone(p, clones)
     held_out = sum(p.get("role") == "held-out" for p in projects)

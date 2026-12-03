@@ -170,8 +170,15 @@ def cutoff(p: dict[str, Any]) -> str:
 _built: set[str] = set()  # rebuilt in this run already
 
 
+def install_key(p: dict[str, Any]) -> str:
+    """What an image is installed from: the requirements files, then also_installs' packages."""
+    key = ",".join(p["requirements"])
+    extra = (p.get("also_installs") or {}).get("packages") or []
+    return key + ("+" + ",".join(extra) if extra else "")
+
+
 def installed_from(tag: str) -> str | None:
-    """The requirements an image was installed from (its label), "" if unrecorded, None if absent."""
+    """What an image was installed from (its label), "" if unrecorded, None if absent."""
     out = subprocess.run(["docker", "image", "inspect", "-f",
                           '{{index .Config.Labels "prb.requirements"}}', tag],
                          capture_output=True, text=True)
@@ -182,13 +189,13 @@ def installed_from(tag: str) -> str | None:
 
 
 def needs_install(p: dict[str, Any], tag: str, rebuild: bool) -> bool:
-    """The tag names commit, Python and run.files; the label must match the requirements too."""
+    """The tag names commit, Python and run.files; the label must match install_key too."""
     have = installed_from(tag)
     if have is None:
         return True
-    if have != ",".join(p["requirements"]):
+    if have != install_key(p):
         print(f"{p['name']}: {tag} was installed from {have or 'unrecorded requirements'}, "
-              f"not {', '.join(p['requirements'])}; reinstalling")
+              f"not {install_key(p)}; reinstalling")
         return True
     return rebuild and tag not in _built
 
@@ -215,7 +222,10 @@ def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
             targets = ["/req/requirements.txt"]
         else:
             targets = [f"/src/{f}" for f in p["requirements"]]
+        # also_installs: what the documented deployment installs beside the requirements files
+        # (a server from the OS package manager, a second pip command), in the same pip run.
         args = [a for t in targets for a in ("-r", t)]
+        args += (p.get("also_installs") or {}).get("packages") or []
         container = f"prb-install-{p['name']}"
         for attempt in range(3):
             subprocess.run(["docker", "rm", "-f", container], capture_output=True)
@@ -233,8 +243,8 @@ def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
                 subprocess.run(["docker", "rm", "-f", container], capture_output=True)
                 raise SystemExit(f"{p['name']}: install failed:\n{log[-3000:]}")
         # The fallbacks travel with the image, so every observation made from it reports them.
-        label = (f"prb.index_fallbacks={','.join(fallbacks)} "
-                 f"prb.requirements={','.join(p['requirements'])}")
+        label = (f'prb.index_fallbacks="{",".join(fallbacks)}" '
+                 f'prb.requirements="{install_key(p)}"')  # quoted: packages may hold "="
         subprocess.run(["docker", "commit", "-c", "WORKDIR /src", "-c", f"LABEL {label}",
                         container, tag], check=True, capture_output=True)
         subprocess.run(["docker", "rm", container], capture_output=True)
