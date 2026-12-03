@@ -58,6 +58,9 @@
 
 ### Fixed
 
+- `harness/pypi_asof.py`: an upstream failure (network, timeout, a PyPI error other than 404) is
+  retried and logged to the install log as `pypi_asof: upstream error`, and trace.py retries the
+  install on it. Before, it was silent and pip reported the project as having no versions.
 - `harness/trace.py`: `bench.overrides_sha256` is the SHA-256 of the project's own override
   entry (canonical JSON, sorted keys), not of the whole overrides file. Before, adding any
   project to the file changed the hash every earlier observation had recorded.
