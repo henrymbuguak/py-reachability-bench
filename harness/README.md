@@ -92,7 +92,10 @@ set `PRB_NO_RECORD`. uWSGI in async mode (`--loop gevent`, for one) never runs P
 workers, so the recorder also sets `uwsgi.atexit`, which uWSGI calls as each worker stops;
 without it those workers record nothing and a gevent-served app looks as if no request had
 loaded anything beyond the test client. The master does not record in that mode; the workers
-fork from it after the app loads, so what it loaded is in theirs.
+fork from it after the app loads, so what it loaded is in theirs. A process that ends with `os._exit` (the
+children of a multiprocessing pool, and Celery's prefork pool workers, which billiard ends that
+way from inside the worker) also skips `atexit`; the recorder wraps `os._exit` so it records
+first.
 
 **The production server runs too.** The test client never loads the server a project deploys
 with, yet that server's code handles every production request: a server bug cleared as
