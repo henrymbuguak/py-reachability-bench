@@ -58,6 +58,9 @@
 
 ### Fixed
 
+- `workloads/bench_server.py`: redirects are no longer followed. Each 3xx is a step with its
+  `location`; a Location on the app's own host is requested next, by its path. Before, urllib
+  followed them, and an absolute redirect to the Host the requests named failed to connect.
 - `harness/pypi_asof.py`: an upstream failure (network, timeout, a PyPI error other than 404) is
   retried and logged to the install log as `pypi_asof: upstream error`, and trace.py retries the
   install on it. Before, it was silent and pip reported the project as having no versions.
