@@ -58,6 +58,9 @@
 
 ### Fixed
 
+- `harness/site/sitecustomize.py`: uWSGI workers in async mode (gevent) record what they loaded,
+  through `uwsgi.atexit`; Python's `atexit` never runs there, so they recorded nothing. Test:
+  `harness/test_sitecustomize.py`.
 - `harness/trace.py`: `run.services` containers run on the app's platform (`linux/amd64`), as the
   app does. Before, Docker picked the host's, and an image published only for amd64 failed to
   start on an arm64 host.

@@ -31,5 +31,29 @@ def _register():
 
     atexit.register(dump)
 
+    # uWSGI in async mode (gevent, for one) never runs Python's atexit, in any process; it does
+    # call `uwsgi.atexit` in each worker as it stops. That module only exists once uWSGI has
+    # set up the interpreter, after this file runs, so the hook goes in at the first import
+    # that happens after it appears (loading the app is one). An app that sets uwsgi.atexit
+    # itself afterwards replaces it.
+    class _UwsgiHook(object):
+        def find_spec(self, name, path=None, target=None):
+            uwsgi = sys.modules.get("uwsgi")
+            if uwsgi is not None:
+                sys.meta_path.remove(self)
+                previous = getattr(uwsgi, "atexit", None)
+
+                def hook():
+                    dump()
+                    if previous is not None:
+                        previous()
+
+                uwsgi.atexit = hook
+            return None
+
+    # In every process: sys.argv is not always set yet here, so a uWSGI process cannot be told
+    # apart. Elsewhere the finder costs one dict lookup per import.
+    sys.meta_path.insert(0, _UwsgiHook())
+
 
 _register()
