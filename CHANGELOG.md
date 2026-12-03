@@ -62,6 +62,8 @@
 
 ### Fixed
 
+- `harness/test_pypi_asof.py` runs with `uv run`, like the other harness tests: it had no
+  script header and no main, so `uv run` gave `ModuleNotFoundError: pytest` and ran no test.
 - `harness/site/sitecustomize.py`: a process that ends with `os._exit` records what it loaded.
   multiprocessing's forked children and Celery's prefork pool workers (billiard) end that way,
   so they recorded nothing, and the tasks run there. Test: `harness/test_sitecustomize.py`.
