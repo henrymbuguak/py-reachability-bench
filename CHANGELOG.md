@@ -4,6 +4,10 @@
 
 ### Added
 
+- `also_installs.os` in `projects.yaml`: Debian packages a deployment installs with the OS
+  package manager, installed in the install step from snapshot.debian.org at the commit's cutoff
+  for the image's Debian release. The snapshot, release, suites and installed versions are in the
+  image labels and each observation's `bench`; the list is part of the install key.
 - `projects.yaml`: 17 pinned projects, 4 tuning (shop, justdjango, healthchecks, babybuddy) and
   13 held-out, plus 5 candidates left out, with reasons.
 - `scripts/check_projects.py`: schema and pin checks, optionally against local clones.
