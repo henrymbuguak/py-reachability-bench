@@ -86,11 +86,23 @@ def projects(overrides: Path | None = None) -> dict[str, dict[str, Any]]:
                             f"not {sorted(set(entry) - {'name'} - OVERRIDABLE)}")
             continue
         known[name] = {**known[name], **{k: v for k, v in entry.items() if k != "name"},
-                       "overrides": hashlib.sha256(overrides.read_bytes()).hexdigest()}
+                       "overrides": entry_sha256(entry)}
     problems += check({**data, "projects": list(known.values())}, None)
     if problems:
         raise SystemExit(f"{overrides}:\n  " + "\n  ".join(problems))
     return known
+
+
+def entry_sha256(entry: dict[str, Any]) -> str:
+    """The SHA-256 of one project's override entry, as canonical JSON (sorted keys, no spaces).
+
+    Only the project's own entry, so adding or changing another project's entry in the same
+    file leaves the hash an observation recorded unchanged, and YAML layout or comments do not
+    count.
+    """
+    text = json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                      default=str)  # a YAML date, for one
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def owner_repo(p: dict[str, Any]) -> tuple[str, str]:
