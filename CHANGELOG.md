@@ -67,6 +67,9 @@
 
 ### Changed
 
+- `labels/README.md`: one label per alias group (records joined through their aliases,
+  transitively, for the same package), under the GHSA id, else the PYSEC id, else the record's
+  own; the other ids in `aliases`; disagreements within a group noted.
 - `labels/osv-snapshot.yaml`: the OSV snapshot, OSV's PyPI export of 2 December 2026 (27,143
   records, by SHA-256). Labels and tool runs read advisories from it, so results can be rerun to
   the same alerts. `archive` points to the permanent copy, the zip attached to release
