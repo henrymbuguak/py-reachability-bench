@@ -62,6 +62,10 @@
 
 ### Fixed
 
+- `harness/trace.py`: `bench.os_from_image` names the `also_installs.os` packages the base image
+  already had, which keep the image's version rather than the snapshot's; a listed name that is
+  not installed under that name (a virtual package) stops the install, as its version would go
+  unrecorded. An image from before this is reinstalled.
 - `harness/site/sitecustomize.py`: uWSGI workers in async mode (gevent) record what they loaded,
   through `uwsgi.atexit`; Python's `atexit` never runs there, so they recorded nothing. Test:
   `harness/test_sitecustomize.py`.
