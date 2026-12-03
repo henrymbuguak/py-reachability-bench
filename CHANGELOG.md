@@ -4,6 +4,10 @@
 
 ### Added
 
+- `also_installs.os` in `projects.yaml`: Debian packages a deployment installs with the OS
+  package manager, installed in the install step from snapshot.debian.org at the commit's cutoff
+  for the image's Debian release. The snapshot, release, suites and installed versions are in the
+  image labels and each observation's `bench`; the list is part of the install key.
 - `projects.yaml`: 17 pinned projects, 4 tuning (shop, justdjango, healthchecks, babybuddy) and
   13 held-out, plus 5 candidates left out, with reasons.
 - `scripts/check_projects.py`: schema and pin checks, optionally against local clones.
@@ -61,6 +65,9 @@
 - `harness/site/sitecustomize.py`: uWSGI workers in async mode (gevent) record what they loaded,
   through `uwsgi.atexit`; Python's `atexit` never runs there, so they recorded nothing. Test:
   `harness/test_sitecustomize.py`.
+- `workloads/bench_server.py`: redirects are no longer followed. Each 3xx is a step with its
+  `location`; a Location on the app's own host is requested next, by its path. Before, urllib
+  followed them, and an absolute redirect to the Host the requests named failed to connect.
 - `harness/pypi_asof.py`: an upstream failure (network, timeout, a PyPI error other than 404) is
   retried and logged to the install log as `pypi_asof: upstream error`, and trace.py retries the
   install on it. Before, it was silent and pip reported the project as having no versions.

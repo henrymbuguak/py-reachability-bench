@@ -17,9 +17,12 @@
 #   it states none. The harness records the version it actually runs.
 # requirements: the production requirements files the harness installs, relative to the root.
 # also_installs (optional): what the documented deployment installs beside the requirements files,
-#   {packages, source}: pip requirements (a server from the OS package manager, given at the
-#   version that package manager installed; a tool a Dockerfile installs with its own pip
-#   command, unpinned as there), installed in the same pip run with the same cutoff.
+#   {packages?, os?, source}: packages are pip requirements (a server from the OS package
+#   manager, given at the version that package manager installed; a tool a Dockerfile installs
+#   with its own pip command, unpinned as there), installed in the same pip run with the same
+#   cutoff. os are Debian package names (mapped from apk names when the Dockerfile uses Alpine,
+#   said in source), installed before pip from snapshot.debian.org at the cutoff
+#   (harness/README.md). source says where the deployment installs them.
 # settings: the Django settings module the project sets by default (manage.py or wsgi.py); null
 #   for Flask and FastAPI, or when the project sets none.
 # run (optional): what harness/trace.py needs to start the project, beyond the fields above.

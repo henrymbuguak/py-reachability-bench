@@ -100,13 +100,19 @@ def check(data: dict[str, Any], clones: Path | None) -> list[str]:
             problems.append(f"{label}: no requirements files")
         also = p.get("also_installs")
         if also is not None and not (
-                isinstance(also, dict) and set(also) == {"packages", "source"}
-                and also["source"] and isinstance(also["packages"], list) and also["packages"]
+                isinstance(also, dict) and "source" in also
+                and set(also) <= {"packages", "os", "source"} and also["source"]
+                and (also.get("packages") or also.get("os"))
+                and isinstance(also.get("packages", []), list)
                 and all(isinstance(r, str) and re.fullmatch(r"[A-Za-z0-9][\w.\-\[\],]*"
                                                             r"(?:[=<>!~]=?[\w.*+!\-]+)?", r)
-                        for r in also["packages"])):
-            problems.append(f"{label}: also_installs needs packages (pip requirements such as "
-                            "name or name==1.2, no spaces) and source")
+                        for r in also.get("packages", []))
+                and isinstance(also.get("os", []), list)
+                and all(isinstance(r, str) and re.fullmatch(r"[a-z0-9][a-z0-9+.\-]+", r)
+                        for r in also.get("os", []))):
+            problems.append(f"{label}: also_installs needs source and packages (pip requirements "
+                            "such as name or name==1.2, no spaces), os (Debian package names), "
+                            "or both")
         if clones is not None and REPO.match(p["repo"]) and SHA.match(str(p["commit"])):
             problems += check_clone(p, clones)
     held_out = sum(p.get("role") == "held-out" for p in projects)

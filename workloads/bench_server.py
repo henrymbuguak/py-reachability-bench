@@ -12,6 +12,10 @@ server (gunicorn's graceful stop). A server that takes something else (uWSGI 2.0
 SIGTERM and abandons its workers on SIGINT) names it in run.server.stop: a command, run from the
 same folder once the requests are done. Any process the server started that is still running
 after the server exits is reported as a step and killed, since what it loaded is missing.
+
+Redirects are not followed: each 3xx is a step with its `location`. A Location on the app's
+own host (relative, the Host the requests name, or loopback on the server's port) is requested
+as the next step, by its path; one elsewhere ends there.
 """
 
 import json
@@ -21,6 +25,7 @@ import socket
 import subprocess
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 
@@ -45,22 +50,68 @@ def serve(project, scratch, paths, host="testserver"):
             return steps
         steps.append({"step": "server " + " ".join(spec["command"][:2]), "status": "started"})
         for path in paths:
-            request = urllib.request.Request(
-                "http://127.0.0.1:{}{}".format(spec["port"], path), headers={"Host": host})
-            try:
-                with urllib.request.urlopen(request, timeout=60) as response:
-                    status = response.status
-            except urllib.error.HTTPError as exc:
-                status = exc.code
-            except Exception as exc:
-                status = "error: " + type(exc).__name__
-            steps.append({"step": "via server GET " + path, "status": status})
+            steps += _get_following_own_redirects(spec["port"], path, host)
     finally:
         try:
             steps += _stop(spec, started, project, env)
         finally:
             log.close()
     return steps
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None  # the 3xx comes back as an HTTPError, with its Location
+
+
+_opener = urllib.request.build_opener(_NoRedirect)
+
+
+def _get(port, path, host):
+    """One GET. Returns (status, Location or None)."""
+    request = urllib.request.Request("http://127.0.0.1:{}{}".format(port, path),
+                                     headers={"Host": host})
+    try:
+        with _opener.open(request, timeout=60) as response:
+            return response.status, None
+    except urllib.error.HTTPError as exc:
+        return exc.code, exc.headers.get("Location")
+    except Exception as exc:
+        return "error: " + type(exc).__name__, None
+
+
+def _own_path(location, port, host):
+    """The path of a Location on the app's own host (as the request named it, or loopback with
+    the server's port), else None. A relative Location is the app's own."""
+    url = urllib.parse.urlsplit(location)
+    own = {host.lower(), "127.0.0.1:{}".format(port), "localhost:{}".format(port)}
+    if url.netloc and url.netloc.lower() not in own:
+        return None
+    path = url.path or "/"
+    if not path.startswith("/"):
+        return None  # relative to the request's folder: not worth guessing
+    return path + ("?" + url.query if url.query else "")
+
+
+def _get_following_own_redirects(port, path, host, hops=5):
+    """GET a path; record each 3xx with its Location, and request a Location on the app's own
+    host as the next step. Redirects are not followed blindly: an absolute Location on the
+    Host the request named (http://testserver/...) cannot be reached from here, and one to
+    another site is not the app. A path already requested in the chain ends it (an https
+    redirect to the same host would loop)."""
+    steps, seen = [], set()
+    while True:
+        seen.add(path)
+        status, location = _get(port, path, host)
+        step = {"step": "via server GET " + path, "status": status}
+        steps.append(step)
+        if not (isinstance(status, int) and 300 <= status < 400 and location):
+            return steps
+        step["location"] = location
+        nxt = _own_path(location, port, host)
+        if nxt is None or nxt in seen or len(steps) > hops:
+            return steps
+        path = nxt
 
 
 def _stop(spec, started, project, env):

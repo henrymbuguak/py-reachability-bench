@@ -149,12 +149,50 @@ def test_also_installs_are_part_of_what_an_image_is_installed_from(monkeypatch) 
     {"packages": [], "source": "Dockerfile"},                  # nothing to install
     {"packages": ["gunicorn 19.9.0"], "source": "Dockerfile"},  # not a requirement
     {"packages": ["-r other.txt"], "source": "Dockerfile"},     # an option, not a package
+    {"os": [], "source": "Dockerfile"},                        # nothing to install
+    {"os": ["optipng"]},                                       # no source
+    {"os": ["optipng=0.7.7-1"], "source": "Dockerfile"},       # a version: the snapshot pins it
+    {"os": ["Tesseract OCR"], "source": "Dockerfile"},         # not a Debian package name
+    {"os": ["optipng"], "apk": ["optipng"], "source": "x"},    # an unknown field
 ])
 def test_bad_also_installs_are_refused(also: dict) -> None:
     data = yaml.safe_load((trace.ROOT / "projects.yaml").read_text())
     shop = next(p for p in data["projects"] if p["name"] == "shop")
     shop["also_installs"] = also
     assert any("also_installs" in m for m in trace.check(data, None))
+
+
+def test_good_os_installs_are_accepted() -> None:
+    data = yaml.safe_load((trace.ROOT / "projects.yaml").read_text())
+    shop = next(p for p in data["projects"] if p["name"] == "shop")
+    shop["also_installs"] = {"os": ["optipng", "libpq5", "g++"], "source": "Dockerfile apt-get"}
+    assert trace.check(data, None) == []
+    shop["also_installs"]["packages"] = ["gunicorn==19.9.0"]
+    assert trace.check(data, None) == []
+
+
+def test_os_packages_are_part_of_what_an_image_is_installed_from(monkeypatch) -> None:
+    public = trace.projects()["shop"]
+    shop = {**public, "also_installs": {"os": ["optipng", "ghostscript"], "source": "test"}}
+    assert trace.install_key(shop) == "requirements.txt+os:optipng,ghostscript"
+    both = {**public, "also_installs": {"packages": ["gunicorn==19.9.0"], "os": ["optipng"],
+                                        "source": "test"}}
+    assert trace.install_key(both) == "requirements.txt+gunicorn==19.9.0+os:optipng"
+    monkeypatch.setattr(trace, "installed_from", lambda tag: "requirements.txt+os:optipng")
+    assert trace.needs_install(shop, trace.tag_for(shop), False) is True  # the list changed
+    monkeypatch.setattr(trace, "installed_from", lambda tag: trace.install_key(shop))
+    assert trace.needs_install(shop, trace.tag_for(shop), False) is False
+
+
+def test_os_packages_come_from_the_snapshot_at_the_cutoff() -> None:
+    shop = trace.projects()["shop"]
+    assert trace.os_snapshot(shop) is None  # nothing to install, no snapshot
+    shop = {**shop, "also_installs": {"os": ["optipng"], "source": "test"}}
+    stamp = str(shop["commit_date"]).replace("-", "") + "T235959Z"
+    assert trace.os_snapshot(shop) == f"http://snapshot.debian.org/archive/debian/{stamp}/"
+    assert "PRB_OS_PACKAGES" in trace.INSTALL and "Check-Valid-Until=false" in trace.INSTALL
+    # the OS packages go in before pip, which may build against them
+    assert trace.INSTALL.index("apt-get") < trace.INSTALL.index("pip install")
 
 
 def test_a_single_kind_needs_a_name(monkeypatch) -> None:

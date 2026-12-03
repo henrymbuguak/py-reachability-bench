@@ -37,22 +37,36 @@ FAKE = textwrap.dedent("""
         os._exit(0)
     signal.signal(signal.SIGUSR1, graceful)
     signal.signal(signal.SIGTERM, lambda *a: os._exit(0))  # abandons the workers
+    REDIRECTS = {"/abs": "http://testserver/target?x=1", "/rel": "/target",
+                 "/away": "https://example.com/", "/https": "https://testserver/https",
+                 "/loop": "/loop"}
     while True:
         c, _ = s.accept()
-        c.recv(1024); c.sendall(b"HTTP/1.0 200 OK\\r\\nContent-Length: 0\\r\\n\\r\\n"); c.close()
+        words = c.recv(1024).split(b" ")
+        if len(words) < 2:  # the readiness check connects and closes without a request
+            c.close()
+            continue
+        path = words[1].decode()
+        if path in REDIRECTS:
+            head = "HTTP/1.0 302 Found\\r\\nLocation: {}\\r\\n".format(REDIRECTS[path])
+        elif path.startswith("/target") or path == "/":
+            head = "HTTP/1.0 200 OK\\r\\n"
+        else:
+            head = "HTTP/1.0 404 Not Found\\r\\n"
+        c.sendall((head + "Content-Length: 0\\r\\n\\r\\n").encode()); c.close()
 """)
 STOP = [sys.executable, "-c",
         "import os, signal; os.kill(int(open('server.pid').read()), signal.SIGUSR1)"]
 
 
-def serve(port, stop=None):
+def serve(port, stop=None, paths=("/",)):
     folder = Path(tempfile.mkdtemp())
     (folder / "fake.py").write_text(FAKE)
     spec = {"command": [sys.executable, "fake.py", str(port)], "port": port, "source": "test"}
     if stop:
         spec["stop"] = stop
     os.environ["PRB_SERVER"] = json.dumps(spec)
-    return bench_server.serve(folder, folder, ["/"])
+    return bench_server.serve(folder, folder, list(paths))
 
 
 def statuses(steps):
@@ -81,6 +95,21 @@ def test_hanging_stop_command_is_reported_and_the_server_killed():
     steps = serve(18004, stop=[sys.executable, "-c", "import time; time.sleep(600)"])
     assert ("server stop command", "error: stop command timed out after 60 s") in statuses(steps)
     assert ("server stop", "error: killed after 60 s") in statuses(steps)
+
+
+def test_redirects_are_recorded_and_followed_only_on_the_apps_host():
+    steps = serve(18005, stop=STOP, paths=["/abs", "/rel", "/away", "/https", "/loop"])
+    gets = [(s["step"], s["status"], s.get("location")) for s in steps
+            if s["step"].startswith("via server")]
+    assert gets == [
+        ("via server GET /abs", 302, "http://testserver/target?x=1"),  # the app's own Host
+        ("via server GET /target?x=1", 200, None),
+        ("via server GET /rel", 302, "/target"),                       # relative
+        ("via server GET /target", 200, None),
+        ("via server GET /away", 302, "https://example.com/"),         # elsewhere: ends
+        ("via server GET /https", 302, "https://testserver/https"),    # same path: ends
+        ("via server GET /loop", 302, "/loop"),
+    ]
 
 
 if __name__ == "__main__":
