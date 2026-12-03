@@ -9,6 +9,10 @@
   "index_fallbacks": [],
   "kind": "workload",
   "name": "babybuddy",
+  "os_packages": {},
+  "os_release": null,
+  "os_snapshot": null,
+  "os_suites": [],
   "overrides_sha256": null,
   "platform": "linux/amd64",
   "repo": "https://github.com/babybuddy/babybuddy",
@@ -7810,7 +7814,7 @@
  ],
  "project": "src",
  "python": "3.8.17",
- "seconds": 11.7,
+ "seconds": 12.2,
  "steps": [
   {
    "status": 302,
@@ -8403,8 +8407,13 @@
    "step": "server gunicorn babybuddy.wsgi:application"
   },
   {
-   "status": 200,
+   "location": "/login/?next=/",
+   "status": 302,
    "step": "via server GET /"
+  },
+  {
+   "status": 200,
+   "step": "via server GET /login/?next=/"
   },
   {
    "status": 200,

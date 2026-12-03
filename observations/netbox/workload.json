@@ -4,17 +4,23 @@
   "commit": "8d0a3c8e6932f4c523919180d3e75608cdf54a9b",
   "harness_version": 1,
   "image": "prb/netbox:8d0a3c8e6932-py3.6-fac564baa",
-  "image_id": "sha256:08384c492b417bb6ca2fba7f9652fe6e0f729d5c7c92da9daf28f1c858767557",
+  "image_id": "sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696",
   "index_as_of": "2021-06-01T23:59:59Z",
   "index_fallbacks": [],
   "kind": "workload",
   "name": "netbox",
+  "os_packages": {},
+  "os_release": null,
+  "os_snapshot": null,
+  "os_suites": [],
+  "overrides_sha256": null,
   "platform": "linux/amd64",
   "repo": "https://github.com/netbox-community/netbox",
   "services": [
    "postgres:13.3",
    "redis:6.2.3"
   ],
+  "settings": "netbox.settings",
   "workload_sha256": "032f0b9664c722de164d5ad0f9335439d95fe789bdb6b56412ed3fd4a2b6525f"
  },
  "coverage": {
@@ -11210,7 +11216,7 @@
  ],
  "project": "netbox",
  "python": "3.6.15",
- "seconds": 138.6,
+ "seconds": 137.0,
  "steps": [
   {
    "status": 201,
@@ -14641,8 +14647,13 @@
    "step": "via server GET /api/status/"
   },
   {
-   "status": 200,
+   "location": "/login/?next=/dcim/sites/",
+   "status": 302,
    "step": "via server GET /dcim/sites/"
+  },
+  {
+   "status": 200,
+   "step": "via server GET /login/?next=/dcim/sites/"
   },
   {
    "status": 404,
