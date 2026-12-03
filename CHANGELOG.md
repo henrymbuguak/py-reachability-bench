@@ -51,6 +51,10 @@
 - `run.server.stop`: the command that stops a server gracefully, for servers whose graceful
   stop isn't SIGTERM. `bench_server.py` reports and kills any server process left running after
   the server exits, since those processes never record what they loaded.
+- `also_installs` in `projects.yaml`: packages a project's documented deployment installs
+  outside its requirements files (a server from the OS package manager, a separate `pip install`
+  in its Dockerfile). The harness installs them in the same pip run and records them in the
+  image label, so a change reinstalls.
 
 ### Fixed
 

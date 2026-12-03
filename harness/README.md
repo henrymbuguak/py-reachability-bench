@@ -50,6 +50,11 @@ states. `run.env` and `run.files` hold what an app needs to start (placeholder k
 file); they are test values, never secrets. `run.root` names the folder that holds `manage.py`
 when it is not the repository root.
 
+`also_installs` lists what the documented deployment installs beside those files, such as a
+server from the OS package manager or a tool its Dockerfile installs with its own `pip install`.
+Those packages go into the same pip run; the image label records them with the requirements
+files, so changing either reinstalls.
+
 Packages are installed from PyPI **as it stood at the end of the commit's day**
 (`pypi_asof.py`, a small index that runs beside pip in the install container and hides later
 uploads). Requirements files often pin only direct dependencies; without the cutoff, their

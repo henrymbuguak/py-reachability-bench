@@ -120,6 +120,30 @@ def test_services_run_on_the_apps_platform(monkeypatch) -> None:
         assert cmd[cmd.index("--platform") + 1] == trace.PLATFORM
 
 
+def test_also_installs_are_part_of_what_an_image_is_installed_from(monkeypatch) -> None:
+    shop = {**trace.projects()["shop"],
+            "also_installs": {"packages": ["gunicorn==19.9.0", "supervisor"], "source": "test"}}
+    assert trace.install_key(shop) == "requirements.txt+gunicorn==19.9.0,supervisor"
+    assert trace.install_key(trace.projects()["shop"]) == "requirements.txt"  # unchanged
+    monkeypatch.setattr(trace, "installed_from", lambda tag: "requirements.txt")
+    assert trace.needs_install(shop, trace.tag_for(shop), False) is True
+    monkeypatch.setattr(trace, "installed_from", lambda tag: trace.install_key(shop))
+    assert trace.needs_install(shop, trace.tag_for(shop), False) is False
+
+
+@pytest.mark.parametrize("also", [
+    {"packages": ["gunicorn==19.9.0"]},                       # no source
+    {"packages": [], "source": "Dockerfile"},                  # nothing to install
+    {"packages": ["gunicorn 19.9.0"], "source": "Dockerfile"},  # not a requirement
+    {"packages": ["-r other.txt"], "source": "Dockerfile"},     # an option, not a package
+])
+def test_bad_also_installs_are_refused(also: dict) -> None:
+    data = yaml.safe_load((trace.ROOT / "projects.yaml").read_text())
+    shop = next(p for p in data["projects"] if p["name"] == "shop")
+    shop["also_installs"] = also
+    assert any("also_installs" in m for m in trace.check(data, None))
+
+
 def test_a_single_kind_needs_a_name(monkeypatch) -> None:
     monkeypatch.setattr(sys, "argv", ["trace.py", "sweep"])
     with pytest.raises(SystemExit):
