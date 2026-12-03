@@ -256,18 +256,25 @@ def install_key(p: dict[str, Any]) -> str:
     return key + ("+os:" + ",".join(os_packages(p)) if os_packages(p) else "")
 
 
-def image_label(tag: str, name: str) -> str | None:
-    """An image's label, "<no value>" if it has none by that name, None if there is no image."""
-    out = subprocess.run(["docker", "image", "inspect", "-f",
-                          '{{index .Config.Labels "%s"}}' % name, tag],
+def image_labels(tag: str) -> dict[str, str] | None:
+    """An image's labels, None if there is no image. Read as JSON: a Go template's
+    `index .Config.Labels "name"` gives "" for a label the image does not have, the same as an
+    empty one."""
+    out = subprocess.run(["docker", "image", "inspect", "-f", "{{json .Config.Labels}}", tag],
                          capture_output=True, text=True)
-    return out.stdout.strip() if out.returncode == 0 else None
+    if out.returncode != 0:
+        return None
+    return json.loads(out.stdout) or {}
+
+
+def has_label(tag: str, name: str) -> bool:
+    return name in (image_labels(tag) or {})
 
 
 def installed_from(tag: str) -> str | None:
     """What an image was installed from (its label), "" if unrecorded, None if absent."""
-    value = image_label(tag, "prb.requirements")
-    return None if value is None else ("" if value == "<no value>" else value)
+    labels = image_labels(tag)
+    return None if labels is None else labels.get("prb.requirements", "")
 
 
 def needs_install(p: dict[str, Any], tag: str, rebuild: bool) -> bool:
@@ -279,7 +286,7 @@ def needs_install(p: dict[str, Any], tag: str, rebuild: bool) -> bool:
         print(f"{p['name']}: {tag} was installed from {have or 'unrecorded requirements'}, "
               f"not {install_key(p)}; reinstalling")
         return True
-    if os_packages(p) and image_label(tag, "prb.os_from_image") == "<no value>":
+    if os_packages(p) and not has_label(tag, "prb.os_from_image"):
         print(f"{p['name']}: {tag} does not record which OS packages came with the image; "
               "reinstalling")
         return True
