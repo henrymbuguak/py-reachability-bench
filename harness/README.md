@@ -60,6 +60,10 @@ Packages are installed from PyPI **as it stood at the end of the commit's day**
 uploads). Requirements files often pin only direct dependencies; without the cutoff, their
 sub-dependencies and pip's build tools would resolve to today's releases, which is neither what
 the project ran nor the same from one month to the next.
+When PyPI cannot be reached or answers with an error (other than 404, no such project), the
+index retries, logs `pypi_asof: upstream error <project> ...` to the install log, and answers
+pip with a 502; trace.py retries the install on that line. Without it, pip reports the page it
+could not get as "from versions: none", which reads like a project with no release yet.
 
 **Every process counts.** `harness/site/sitecustomize.py` is on every interpreter's
 `PYTHONPATH` in the container, so each Python process (a server's master and workers, a job

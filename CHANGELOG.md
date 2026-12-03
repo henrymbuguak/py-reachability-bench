@@ -58,6 +58,9 @@
 
 ### Fixed
 
+- `harness/pypi_asof.py`: an upstream failure (network, timeout, a PyPI error other than 404) is
+  retried and logged to the install log as `pypi_asof: upstream error`, and trace.py retries the
+  install on it. Before, it was silent and pip reported the project as having no versions.
 - `harness/trace.py`: `run.services` containers run on the app's platform (`linux/amd64`), as the
   app does. Before, Docker picked the host's, and an image published only for amd64 failed to
   start on an arm64 host.

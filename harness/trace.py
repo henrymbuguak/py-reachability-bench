@@ -239,7 +239,8 @@ def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
             if out.returncode == 0:
                 fallbacks = sorted(set(re.findall(r"^pypi_asof: fallback (\S+):", log, re.M)))
                 break
-            if not (NETWORK_ERRORS.search(log) and attempt < 2):
+            network = NETWORK_ERRORS.search(log) or "pypi_asof: upstream error" in log
+            if not (network and attempt < 2):
                 subprocess.run(["docker", "rm", "-f", container], capture_output=True)
                 raise SystemExit(f"{p['name']}: install failed:\n{log[-3000:]}")
         # The fallbacks travel with the image, so every observation made from it reports them.
