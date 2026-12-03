@@ -156,6 +156,42 @@ for _ in range(100):
         urllib.request.urlopen('http://127.0.0.1:8765/simple/pip/', timeout=30); break
     except Exception: time.sleep(0.2)
 "
+if [ -n "$PRB_OS_PACKAGES" ]; then
+    # also_installs.os: Debian packages from snapshot.debian.org as it stood at the cutoff, for
+    # the image's own release; the image's own sources are replaced, not added to.
+    . /etc/os-release
+    case "$VERSION_CODENAME" in
+        stretch|buster) security="$VERSION_CODENAME/updates" ;;
+        *) security="$VERSION_CODENAME-security" ;;
+    esac
+    snap="$PRB_OS_SNAPSHOT"
+    secsnap=$(echo "$snap" | sed 's|/archive/debian/|/archive/debian-security/|')
+    rm -f /etc/apt/sources.list.d/*
+    apt="apt-get -o Acquire::Check-Valid-Until=false -o Acquire::Retries=5 -qq"
+    # Each suite is kept only if its index can be fetched and verified at the snapshot: a
+    # release that was still testing at the cutoff has no updates or security suite yet.
+    : > /etc/apt/sources.list
+    for line in "$snap $VERSION_CODENAME" "$snap $VERSION_CODENAME-updates" "$secsnap $security"; do
+        echo "deb $line main" > /etc/apt/sources.list.d/try.list
+        if $apt -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/try.list \
+                -o Dir::Etc::sourceparts=- update -o APT::Update::Error-Mode=any >/dev/null 2>&1
+        then
+            echo "deb $line main" >> /etc/apt/sources.list
+            echo "prb_os: suite ${line##* }"
+        fi
+        rm -f /etc/apt/sources.list.d/try.list
+    done
+    if ! grep -q " $VERSION_CODENAME main$" /etc/apt/sources.list; then
+        echo "prb_os: error: $VERSION_CODENAME at $snap cannot be fetched or verified with the"
+        echo "prb_os: error: image's keys (was it the stable release at the cutoff?)"
+        exit 1
+    fi
+    echo "prb_os: release $VERSION_CODENAME"
+    $apt update
+    DEBIAN_FRONTEND=noninteractive $apt install -y --no-install-recommends $PRB_OS_PACKAGES
+    dpkg-query -W -f 'prb_os: version ${Package}=${Version}\n' $PRB_OS_PACKAGES
+    rm -rf /var/lib/apt/lists/*
+fi
 cp -a /ro/. /src && cd /src
 pip install --no-input --disable-pip-version-check --no-cache-dir \
     --index-url http://127.0.0.1:8765/simple/ "$@"
@@ -170,11 +206,28 @@ def cutoff(p: dict[str, Any]) -> str:
 _built: set[str] = set()  # rebuilt in this run already
 
 
+SNAPSHOT = "http://snapshot.debian.org/archive/debian/{}/"
+
+
+def os_packages(p: dict[str, Any]) -> list[str]:
+    return list((p.get("also_installs") or {}).get("os") or [])
+
+
+def os_snapshot(p: dict[str, Any]) -> str | None:
+    """The snapshot.debian.org archive at the commit's cutoff, if the project installs OS
+    packages: 2021-05-31T23:59:59Z gives .../archive/debian/20210531T235959Z/."""
+    if not os_packages(p):
+        return None
+    return SNAPSHOT.format(cutoff(p).replace("-", "").replace(":", ""))
+
+
 def install_key(p: dict[str, Any]) -> str:
-    """What an image is installed from: the requirements files, then also_installs' packages."""
+    """What an image is installed from: the requirements files, then also_installs' packages,
+    then its OS packages."""
     key = ",".join(p["requirements"])
     extra = (p.get("also_installs") or {}).get("packages") or []
-    return key + ("+" + ",".join(extra) if extra else "")
+    key += "+" + ",".join(extra) if extra else ""
+    return key + ("+os:" + ",".join(os_packages(p)) if os_packages(p) else "")
 
 
 def installed_from(tag: str) -> str | None:
@@ -227,24 +280,32 @@ def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
         args = [a for t in targets for a in ("-r", t)]
         args += (p.get("also_installs") or {}).get("packages") or []
         container = f"prb-install-{p['name']}"
+        os_env = ["-e", "PRB_OS_PACKAGES=" + " ".join(os_packages(p)),
+                  "-e", f"PRB_OS_SNAPSHOT={os_snapshot(p) or ''}"]
         for attempt in range(3):
             subprocess.run(["docker", "rm", "-f", container], capture_output=True)
             print(f"{p['name']}: installing {len(targets)} file(s) into {base} ({PLATFORM})")
             out = subprocess.run(
-                ["docker", "run", "--name", container, "--platform", PLATFORM,
+                ["docker", "run", "--name", container, "--platform", PLATFORM, *os_env,
                  "-v", f"{tree}:/ro:ro", "-v", f"{req}:/req:ro", "-v", f"{HARNESS}:/harness:ro",
                  base, "sh", "-c", INSTALL, "install", cutoff(p), *args],
                 capture_output=True, text=True, timeout=3600)
             log = (out.stdout + out.stderr).strip()
             if out.returncode == 0:
                 fallbacks = sorted(set(re.findall(r"^pypi_asof: fallback (\S+):", log, re.M)))
+                os_release = ",".join(re.findall(r"^prb_os: release (\S+)$", log, re.M))
+                os_suites = ",".join(re.findall(r"^prb_os: suite (\S+)$", log, re.M))
+                os_versions = ",".join(re.findall(r"^prb_os: version (\S+)$", log, re.M))
                 break
             if not (NETWORK_ERRORS.search(log) and attempt < 2):
                 subprocess.run(["docker", "rm", "-f", container], capture_output=True)
                 raise SystemExit(f"{p['name']}: install failed:\n{log[-3000:]}")
         # The fallbacks travel with the image, so every observation made from it reports them.
         label = (f'prb.index_fallbacks="{",".join(fallbacks)}" '
-                 f'prb.requirements="{install_key(p)}"')  # quoted: packages may hold "="
+                 f'prb.requirements="{install_key(p)}" '  # quoted: packages may hold "="
+                 f'prb.os_snapshot="{os_snapshot(p) or ""}" prb.os_release="{os_release}" '
+                 f'prb.os_suites="{os_suites}" '
+                 f'prb.os_packages="{os_versions}"')
         subprocess.run(["docker", "commit", "-c", "WORKDIR /src", "-c", f"LABEL {label}",
                         container, tag], check=True, capture_output=True)
         subprocess.run(["docker", "rm", container], capture_output=True)
@@ -338,16 +399,23 @@ def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
             stop_services(p, services, network)
     path = out_dir / f"{kind}.json"
     result = json.loads(path.read_text())
-    image_id, fallbacks = subprocess.run(
-        ["docker", "image", "inspect", "-f",
-         '{{.Id}} {{index .Config.Labels "prb.index_fallbacks"}}', tag],
-        capture_output=True, text=True, check=True).stdout.strip().partition(" ")[::2]
+    labels = subprocess.run(
+        ["docker", "image", "inspect", "-f", "{{.Id}}|{{json .Config.Labels}}", tag],
+        capture_output=True, text=True, check=True).stdout.strip()
+    image_id, _, labels = labels.partition("|")
+    labels = json.loads(labels) or {}
+    fallbacks = labels.get("prb.index_fallbacks", "")
+    os_versions = [v for v in labels.get("prb.os_packages", "").split(",") if v]
     result["bench"] = {
         "name": p["name"], "repo": p["repo"], "commit": p["commit"], "kind": kind,
         "harness_version": HARNESS_VERSION, "platform": PLATFORM, "image": tag,
         "base_image": image_for(python_minor(p)), "image_id": image_id,
         "index_as_of": cutoff(p),
         "index_fallbacks": [f for f in fallbacks.split(",") if f],
+        "os_snapshot": labels.get("prb.os_snapshot") or None,
+        "os_release": labels.get("prb.os_release") or None,
+        "os_suites": [x for x in labels.get("prb.os_suites", "").split(",") if x],
+        "os_packages": dict(v.split("=", 1) for v in os_versions),
         "workload_sha256": hashlib.sha256((workload_dir / workload).read_bytes()).hexdigest(),
         "services": [s["image"] for s in services],
         "settings": settings_arg(p),

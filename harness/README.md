@@ -55,6 +55,21 @@ server from the OS package manager or a tool its Dockerfile installs with its ow
 Those packages go into the same pip run; the image label records them with the requirements
 files, so changing either reinstalls.
 
+`also_installs.os` lists the Debian packages the deployment installs with the OS package manager
+(the binaries its code runs: OCR, image and PDF tools, a database client), named explicitly in
+`projects.yaml` with their `source`; the harness does not read Dockerfiles. A Dockerfile on
+another distribution (Alpine's apk) is mapped to the Debian names, and `source` says so. **Why:**
+a missing binary makes a code path fail early, so modules production would load never load, and
+a wrong clear could go uncontradicted. They are installed in the install step only (network on),
+before pip, from [snapshot.debian.org](https://snapshot.debian.org) as it stood at the commit's
+cutoff, for the image's own Debian release (its main, updates and security suites, each kept only
+if its index verifies with the image's keys at that date). If the release's main archive cannot
+be verified at the snapshot (a release that was not yet stable at the cutoff), the install fails
+and says so rather than use another date. The image labels and each observation's `bench` record
+the snapshot URL, the release, the suites used and the installed versions (`os_snapshot`,
+`os_release`, `os_suites`, `os_packages`); the list is part of the install key, so changing it
+reinstalls.
+
 Packages are installed from PyPI **as it stood at the end of the commit's day**
 (`pypi_asof.py`, a small index that runs beside pip in the install container and hides later
 uploads). Requirements files often pin only direct dependencies; without the cutoff, their
