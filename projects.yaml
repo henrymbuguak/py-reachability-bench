@@ -288,7 +288,10 @@ projects:
     role: held-out
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [Pipfile.lock]
-    also_installs: {packages: [supervisor], source: "Dockerfile: pip install --upgrade supervisor, then CMD supervisord (docker/supervisord.conf), which runs gunicorn, the consumer and the scheduler"}
+    also_installs:
+      packages: [supervisor]
+      os: [curl, gnupg, imagemagick, gettext, tzdata, gosu, fonts-liberation, libatlas-base-dev, libxslt1-dev, optipng, libxml2, pngquant, unpaper, zlib1g, ghostscript, icc-profiles-free, libseccomp2, file, libmagic-dev, mime-support, liblept5, qpdf, tesseract-ocr, tesseract-ocr-eng, tesseract-ocr-deu, tesseract-ocr-fra, tesseract-ocr-ita, tesseract-ocr-spa, libpq-dev]
+      source: "Dockerfile (python:3.7-slim, Debian buster at the commit): pip install --upgrade supervisor, then CMD supervisord (docker/supervisord.conf), which runs gunicorn, the consumer and the scheduler; apt-get installs the os list. Its second group (libseccomp2 to tesseract-ocr-spa) comes from bullseye there; here from buster, the image's release (tesseract-ocr 4.0, not 4.1; qpdf 8.4, not 10.1), and bullseye's media-types is buster's mime-support. Left out: jbig2enc (built from source, no package), and build-essential and libqpdf-dev (purged after pip)."
     settings: paperless.settings # manage.py lives in src/
   - name: posthog
     repo: https://github.com/PostHog/posthog
@@ -375,6 +378,9 @@ projects:
     role: held-out
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [requirements.txt]
+    also_installs:
+      os: [libopenjp2-7, libjpeg62-turbo, libtiff5, dnsutils, default-mysql-client, libmariadb3, xmlsec1, git, uuid-runtime, postgresql-client, curl]
+      source: "Dockerfile.django, final stage (python:3.8.10-slim-buster): apt-get install of this list. Its libjpeg62 is a virtual package in buster, provided by libjpeg62-turbo, named here so the installed version is recorded. xmlsec1 is the binary pysaml2 signs and checks SAML with; libopenjp2-7, libjpeg62 and libtiff5 are there for Pillow, the Dockerfile says. Its build stage's packages (build-essential, the -dev headers) are not in the final image."
     settings: dojo.settings.settings
   - name: mediacms
     repo: https://github.com/mediacms-io/mediacms
@@ -387,6 +393,9 @@ projects:
     role: held-out
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [requirements.txt]
+    also_installs:
+      os: [ffmpeg, imagemagick, procps]
+      source: "Dockerfile, runtime stage (python:3.8-slim-buster): apt-get install supervisor nginx ffmpeg imagemagick procps. The app runs ffmpeg and ffprobe to encode (files/helpers.py, files/tasks.py), ImageMagick's convert for sprites and ps to find ffmpeg processes (files/tasks.py). Left out: nginx (not Python, in front of uwsgi) and supervisor (the process manager; its programs, uwsgi and the celery workers, are run directly). Bento4's mp4hls is a binary download, not a package, so it is left out too."
     settings: cms.settings
   - name: greaterwms
     repo: https://github.com/GreaterWMS/GreaterWMS
