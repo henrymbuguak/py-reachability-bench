@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["pytest==8.3.4"]
+# dependencies = ["pytest==8.3.4", "billiard==4.2.1"]
 # ///
 """Tests for harness/site/sitecustomize.py, the per-process recorder. No Docker needed.
 
@@ -21,14 +21,14 @@ SITE = Path(__file__).parent / "site"
 
 # A uWSGI worker in async mode, as far as the recorder can tell: the `uwsgi` module appears
 # after start-up, the app is imported, uWSGI calls uwsgi.atexit, and the process ends without
-# Python's atexit (os._exit stands in for uWSGI's exit path).
+# Python's atexit or os._exit (C's _exit stands in for uWSGI's exit path).
 WORKER = """
 import os, sys, types
 sys.modules["uwsgi"] = types.ModuleType("uwsgi")
 {before}
 import colorsys  # loading the app: the first import after the module appears
 sys.modules["uwsgi"].atexit()
-os._exit(0)
+import ctypes; ctypes.CDLL(None)._exit(0)
 """
 
 
@@ -56,9 +56,35 @@ def test_the_apps_own_uwsgi_atexit_still_runs(tmp_path):
     assert marker.exists() and len(records) == 1
 
 
-def test_without_uwsgi_atexit_nothing_is_recorded_on_a_hard_exit(tmp_path):
-    # the failure the hook is for: os._exit skips Python's atexit
-    assert run(tmp_path, "import os, colorsys; os._exit(0)") == []
+def test_a_c_level_exit_records_nothing(tmp_path):
+    # the failure the uwsgi.atexit hook is for: an exit below Python skips everything
+    assert run(tmp_path, "import colorsys, ctypes; ctypes.CDLL(None)._exit(0)") == []
+
+
+def test_os_exit_records(tmp_path):
+    [record] = run(tmp_path, "import os, colorsys; os._exit(0)")
+    assert "colorsys" in record["modules"]
+
+
+POOL = """
+import os, {module} as mp
+def square(x):
+    import colorsys  # loaded in the child only
+    return x * x
+if __name__ == "__main__":
+    ctx = mp.get_context("fork")
+    with ctx.Pool(2) as pool:
+        assert pool.map(square, range(4)) == [0, 1, 4, 9]
+        pool.close()
+        pool.join()
+"""
+
+
+@pytest.mark.parametrize("module", ["multiprocessing", "billiard"])
+def test_pool_children_record_though_they_end_with_os_exit(tmp_path, module):
+    records = run(tmp_path, POOL.format(module=module))
+    children = [r for r in records if "colorsys" in r["modules"]]
+    assert len(records) == 3 and len(children) >= 1  # the parent and both children
 
 
 if __name__ == "__main__":

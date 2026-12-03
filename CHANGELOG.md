@@ -62,6 +62,9 @@
 
 ### Fixed
 
+- `harness/site/sitecustomize.py`: a process that ends with `os._exit` records what it loaded.
+  multiprocessing's forked children and Celery's prefork pool workers (billiard) end that way,
+  so they recorded nothing, and the tasks run there. Test: `harness/test_sitecustomize.py`.
 - `harness/trace.py`: image labels are read as JSON. Docker's template `index` gives "" for a
   label an image does not have, so images built before `os_from_image` were not reinstalled and
   their observations said no OS package came with the image.

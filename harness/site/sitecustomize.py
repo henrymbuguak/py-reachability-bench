@@ -31,6 +31,18 @@ def _register():
 
     atexit.register(dump)
 
+    # os._exit skips atexit. multiprocessing's forked children end with it (after their own
+    # finalizers), and so do billiard's (Celery's prefork pool) workers, from inside the worker;
+    # so does any code that leaves a process that way. It records first. This file runs before
+    # any of the app's code, so `from os import _exit` gets this one too.
+    real_exit = os._exit
+
+    def _exit(status):
+        dump()
+        real_exit(status)
+
+    os._exit = _exit
+
     # uWSGI in async mode (gevent, for one) never runs Python's atexit, in any process; it does
     # call `uwsgi.atexit` in each worker as it stops. That module only exists once uWSGI has
     # set up the interpreter, after this file runs, so the hook goes in at the first import
