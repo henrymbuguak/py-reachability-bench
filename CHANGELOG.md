@@ -58,6 +58,9 @@
 
 ### Fixed
 
+- `harness/trace.py`: `bench.overrides_sha256` is the SHA-256 of the project's own override
+  entry (canonical JSON, sorted keys), not of the whole overrides file. Before, adding any
+  project to the file changed the hash every earlier observation had recorded.
 - `harness/trace.py`: `run.services` containers run on the app's platform (`linux/amd64`), as the
   app does. Before, Docker picked the host's, and an image published only for amd64 failed to
   start on an arm64 host.
