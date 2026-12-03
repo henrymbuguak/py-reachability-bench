@@ -58,6 +58,9 @@
 
 ### Fixed
 
+- `workloads/bench_server.py`: redirects are no longer followed. Each 3xx is a step with its
+  `location`; a Location on the app's own host is requested next, by its path. Before, urllib
+  followed them, and an absolute redirect to the Host the requests named failed to connect.
 - `harness/trace.py`: `run.services` containers run on the app's platform (`linux/amd64`), as the
   app does. Before, Docker picked the host's, and an image published only for amd64 failed to
   start on an arm64 host.
