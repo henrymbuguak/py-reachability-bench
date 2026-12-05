@@ -1,4 +1,11 @@
-"""pypi_asof: an upstream failure is logged, and is not served as an empty project."""
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["pytest==8.3.4"]
+# ///
+"""pypi_asof: an upstream failure is logged, and is not served as an empty project. No Docker.
+
+    uv run harness/test_pypi_asof.py
+"""
 
 import io
 import json
@@ -91,3 +98,7 @@ def test_an_unknown_project_is_not_an_error(monkeypatch, capsys, code) -> None:
         server.shutdown()
     assert status == 404
     assert "upstream error" not in capsys.readouterr().err
+
+
+if __name__ == "__main__":
+    sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))
