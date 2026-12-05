@@ -93,6 +93,10 @@
 
 ### Changed
 
+- greaterwms is held-out again: excluding it (#27) broke `SELECTION.md` ("After inclusion"),
+  which keeps a project the harness can't run and reports it as having no run-time check, so
+  the set isn't biased toward projects that are easy to run. Its incomplete source at the chosen
+  commit is noted on its entry.
 - `labels/README.md`: one label per alias group (records joined through their aliases,
   transitively, for the same package), under the GHSA id, else the PYSEC id, else the record's
   own; the other ids in `aliases`; disagreements within a group noted.
