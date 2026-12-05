@@ -397,6 +397,22 @@ projects:
       os: [ffmpeg, imagemagick, procps]
       source: "Dockerfile, runtime stage (python:3.8-slim-buster): apt-get install supervisor nginx ffmpeg imagemagick procps. The app runs ffmpeg and ffprobe to encode (files/helpers.py, files/tasks.py), ImageMagick's convert for sprites and ps to find ffmpeg processes (files/tasks.py). Left out: nginx (not Python, in front of uwsgi) and supervisor (the process manager; its programs, uwsgi and the celery workers, are run directly). Bento4's mp4hls is a binary download, not a package, so it is left out too."
     settings: cms.settings
+  - name: greaterwms
+    repo: https://github.com/GreaterWMS/GreaterWMS
+    github_id: 266941405
+    commit: ffde84dbe7bedda02dbf5ba3487e5e427e7281a1
+    commit_date: 2021-05-31
+    framework: django
+    licence: Apache-2.0
+    selection: rule-v3
+    role: held-out
+    python: {version: "3.7", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: greaterwms.settings
+    # At this commit an upstream history rewrite left 29 files as *.REMOVED.git-id placeholders,
+    # among them dn/views.py, which the root URLconf imports, so the app can't load its URLs.
+    # It stays included and is reported with whatever run-time check the harness can make
+    # (SELECTION.md, "After inclusion"): dropping it would bias the set toward easy projects.
   - name: nyaa
     repo: https://github.com/nyaadevs/nyaa
     github_id: 91119673
@@ -599,6 +615,3 @@ excluded:
   - repo: https://github.com/python/pythondotorg
     commit: null
     reason: clone timed out, so no commit was chosen
-  - repo: https://github.com/GreaterWMS/GreaterWMS
-    commit: ffde84dbe7bedda02dbf5ba3487e5e427e7281a1
-    reason: "source incomplete at the chosen commit: an upstream history rewrite replaced 29 files with *.REMOVED.git-id placeholders, among them dn/views.py, which the root URL configuration imports, so the app cannot load its URLs"
