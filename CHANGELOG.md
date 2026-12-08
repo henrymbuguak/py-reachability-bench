@@ -4,6 +4,10 @@
 
 ### Added
 
+- `scripts/label_targets.py`: the advisories each project needs a label for (labels/README.md),
+  from the pinned OSV snapshot (checked by SHA-256; `archive` when OSV's export has changed) and
+  the packages in the project's observations. Writes a skeleton label file per project and never
+  overwrites one. `scripts/test_label_targets.py` tests the alias grouping, ids and matching.
 - `also_installs.os` in `projects.yaml`: Debian packages a deployment installs with the OS
   package manager, installed in the install step from snapshot.debian.org at the commit's cutoff
   for the image's Debian release. The snapshot, release, suites and installed versions are in the
