@@ -1,6 +1,19 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-12-09
+
+The first release. It holds:
+
+- **42 pinned projects**: 6 tuning and 36 held-out. Of the held-out, 25 were chosen by
+  `SELECTION.md` version 3 and 11 were picked by hand, which are reported as a separate tier.
+- **The tracing harness**, with an import sweep and a production-shaped workload, each with its
+  observations, for all 6 tuning projects. Each project runs on the server its deployment uses.
+- **357 advisory labels** for three tuning projects (shop, justdjango and healthchecks), each
+  confirmed by a second method: 78 reachable, 219 not-reachable and 60 unknown.
+- **The OSV snapshot** of 2 December 2026, pinned by SHA-256, with a permanent copy.
+- **The held-out protocol** (`HELD-OUT.md`). The held-out workloads and labels stay sealed until
+  the first release evaluation.
+
 
 ### Added
 
@@ -62,7 +75,8 @@
   modules, functions, coverage, processes and packages, with `setup_functions` added.
 - `labels/README.md`: build and release steps the documented deployment runs are production
   paths (noted `build-time`); a function that ran is `reachable` even if the fix's branch did
-  not run (noted); start-up calls are cited from `setup_functions`.
+  not run (noted); start-up calls are cited from `startup_functions` (they were cited from
+  `setup_functions` until workloads gained `startup()`).
 - `scripts/label_targets.py`: the advisories each project needs a label for (labels/README.md),
   from the pinned OSV snapshot (checked by SHA-256; `archive` when OSV's export has changed) and
   the packages in the project's observations. Writes a skeleton label file per project and never
@@ -71,8 +85,9 @@
   package manager, installed in the install step from snapshot.debian.org at the commit's cutoff
   for the image's Debian release. The snapshot, release, suites and installed versions are in the
   image labels and each observation's `bench`; the list is part of the install key.
-- `projects.yaml`: 17 pinned projects, 4 tuning (shop, justdjango, healthchecks, babybuddy) and
-  13 held-out, plus 5 candidates left out, with reasons.
+- `projects.yaml`: 42 pinned projects, 6 tuning and 36 held-out (25 chosen by `SELECTION.md`
+  version 3, 11 picked by hand), plus the candidates left out, with reasons. The first 17 were
+  picked by hand, 4 of them tuning; djangogirls and netbox moved to tuning later (see Changed).
 - `scripts/check_projects.py`: schema and pin checks, optionally against local clones.
 - `SELECTION.md`: the rule for choosing new held-out projects. Version 1 was approved and frozen
   on 30 November 2026 (tag `selection-v1`). Version 2, the same day and before any search, writes
@@ -105,7 +120,7 @@
   26.8%), about 5.7% weighted by stratum size, all of them inclusions; no decision changed.
 - `labels/README.md`: the format for advisory labels, one file per project: each advisory and
   installed package version labelled reachable, not-reachable or unknown, with its evidence and
-  the second method that confirmed it. Format only; no labels yet.
+  the second method that confirmed it.
 - `harness/trace.py`: `all NAME` runs both the sweep and the workload for one project. A
   `projects.yaml` in the `--workloads` folder replaces `settings` and `run` for its projects, so
   held-out start-up config stays in the sealed repository; observations record the settings

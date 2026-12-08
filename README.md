@@ -18,12 +18,17 @@ it themselves.
 | `scripts/classify_application.py` | The mechanical application test, criterion 2 of the selection rule |
 | `scripts/audit_sample.py` | Draws the criterion-2 audit sample from `selection/log.yaml` |
 | `labels/README.md` | The format for advisory labels: per project, reachable, not-reachable or unknown, with evidence and a second method |
+| `labels/<project>.yaml` | The labels for a tuning project: shop, justdjango and healthchecks so far |
+| `labels/osv-snapshot.yaml` | The pinned OSV snapshot the labels and tool runs read advisories from |
+| `scripts/label_targets.py` | Lists the advisories a project needs a label for, and writes a skeleton label file |
 | `scripts/check_projects.py` | Checks `projects.yaml`, and with `--clones` checks each pin against local clones |
 | `harness/` | The tracing harness: runs each project in Docker and records what loads and executes (`harness/README.md`) |
 | `workloads/` | Scripted production-shaped sessions for the six tuning projects; held-out workloads are sealed |
 | `observations/` | The harness's output for the tuning projects |
 
-Still to come: advisory labels confirmed by a second method, and baseline results.
+Still to come: labels for the other three tuning projects, second methods that run something
+(a request, or the fix's own test) for every reachable and native-code label, and the sealed
+held-out set, published with the first release evaluation.
 
 ## Tuning and held-out
 
