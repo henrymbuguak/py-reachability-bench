@@ -4,6 +4,17 @@
 
 ### Added
 
+- `harness/observe.py`: `setup_functions`, every function called during a workload's `setup()`.
+  The profile used to start only with `run()`, so the app's start-up (settings,
+  `django.setup()`, `AppConfig.ready()`, the WSGI import, `migrate`) and the import-time calls
+  of the modules it loads were never recorded. `executed_functions` is unchanged.
+  `harness/test_observe.py` tests both phases on a synthetic project. Files that no longer
+  exist when names are resolved (a workload's scratch folder) are skipped, as Python 3.5's strict
+  `Path.resolve()` raised on them. The six tuning projects' observations are rerun: identical
+  modules, functions, coverage, processes and packages, with `setup_functions` added.
+- `labels/README.md`: build and release steps the documented deployment runs are production
+  paths (noted `build-time`); a function that ran is `reachable` even if the fix's branch did
+  not run (noted); start-up calls are cited from `setup_functions`.
 - `also_installs.os` in `projects.yaml`: Debian packages a deployment installs with the OS
   package manager, installed in the install step from snapshot.debian.org at the commit's cutoff
   for the image's Debian release. The snapshot, release, suites and installed versions are in the

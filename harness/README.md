@@ -135,6 +135,7 @@ identical functions, modules and line counts.
 | --- | --- |
 | `loaded_modules` | Every module in `sys.modules` at the end, setup included, minus the harness's own |
 | `executed_functions` | Every function called during `run()`, as `module.Class.function` |
+| `setup_functions` | Every function called during `setup()`, named the same way: the app's start-up (settings, `django.setup()`, `AppConfig.ready()`, the WSGI import, `migrate`), the import-time calls of the modules it loads, and whatever setup does to make fixtures. Kept apart from `run()` because fixtures are made through the ORM, not through what users do |
 | `processes` | The other Python processes the run started, with their arguments and module counts. Per-worker counts vary between runs with which worker the kernel hands each request to; `loaded_modules`, their union, does not |
 | `module_distributions` | For each installed distribution, the loaded modules whose files it installed (RECORD or `installed-files.txt`) |
 | `steps` | Each workload step and its result (status code, or the import error) |
@@ -154,7 +155,7 @@ with no `__main__` guard) serves forever when imported; before, the sweep never 
 A workload is a Python file with two functions, both called with keywords:
 
 ```python
-def setup(project, settings, scratch):   # database, users, fixtures; not observed
+def setup(project, settings, scratch):   # start-up, database, users, fixtures; setup_functions
     ...
     return state
 
