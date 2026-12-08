@@ -78,6 +78,17 @@ every production request, so a vulnerability in it is reachable even though the 
 test client never loads it. Code that only tests, docs or development settings use is not on a
 production path.
 
+**Build and release steps** the documented deployment runs are production paths too: a
+Dockerfile `RUN` step (`collectstatic`, `compress`), a release phase, an entrypoint's `migrate`.
+That code runs as part of every deployment. A label that rests on such a step says so in `note`
+(`build-time: <step>`), so results can be reported with and without them.
+
+**Function level.** A label says whether `vulnerable.code` runs, not whether the bug can be
+exploited. If a function in `code` ran, the label is `reachable` even when the branch the fix
+changed did not run (a default argument, an unused option); `note` then says which branch was
+not observed (`vulnerable branch not observed: <what>`), so a stricter reading stays possible.
+Whether the branch can be reached is a different question, and the label does not answer it.
+
 `vulnerable.scope` is `module` when the bug runs at import time (then `code` lists modules,
 read against `loaded_modules`), and `none` when the advisory is not about code a running
 application executes (packaging, a build script); `none` labels are reported separately and
@@ -88,7 +99,13 @@ count neither way.
 `evidence.method` is one of:
 
 - `observed`: a `vulnerable.code` entry is in a production-shaped observation's
-  `executed_functions` (or `loaded_modules` for scope `module`). Only for `reachable`.
+  `executed_functions` (or `loaded_modules` for scope `module`). Only for `reachable`. A call
+  made while the app starts (settings, `django.setup()`, `AppConfig.ready()`, the WSGI import,
+  `migrate`, and import-time calls of what they load) is in `setup_functions` instead, as the
+  workload's `setup()` runs the start-up; cite it there when `detail` names the start-up step
+  that made the call. `setup_functions` also holds the calls setup makes to build fixtures,
+  which are not production paths and are never cited. Scope stays `function` for these: scope
+  `module` is for a bug whose own module-level code is the vulnerable code.
   Processes other than the workload's own, such as the `run.server` server, are recorded by the
   modules they loaded (`processes`, `module_distributions`), not by function. So a
   function-scope label in server code needs `code-path` or `poc-request` evidence.

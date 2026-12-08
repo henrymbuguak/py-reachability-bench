@@ -7,12 +7,15 @@ Python 3.5+, so each project runs on the interpreter it was written for.
     python observe.py --project /src --settings myshop.settings \
         --workload /workloads/shop.py --out /out/workload.json
 
-A workload file defines `setup()` (database, users, fixtures; not observed) and `run()` (what
-users do; every call is recorded). The output holds:
+A workload file defines `setup()` (start-up, database, users, fixtures) and `run()` (what
+users do). Every call in both is recorded, each phase in its own field. The output holds:
 
 - loaded_modules: every module in sys.modules at the end, setup included, since a module that
   setup loads is loaded in production too, plus what every other Python process loaded.
 - executed_functions: every function called during run(), named `module.Class.function`.
+- setup_functions: every function called during setup(), named the same way: the app's start-up
+  (settings, django.setup(), AppConfig.ready(), the WSGI import, migrate) and import-time calls
+  of what it loads, together with whatever setup does to make fixtures.
 - processes: the other Python processes the run started (a server's master and workers),
   whose loaded modules are included above (harness/site/sitecustomize.py).
 - module_distributions: for each installed distribution, the loaded modules whose files it
@@ -39,7 +42,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench_production as production  # noqa: E402
 
-_CALLS = set()  # (filename, firstlineno)
+_SETUP_CALLS = set()  # (filename, firstlineno) of calls during setup()
+_CALLS = set()  # (filename, firstlineno) of calls during run()
+_PHASE = [_SETUP_CALLS]  # where _profile records; switched to _CALLS when run() starts
 _LINES = {}  # filename -> set of line numbers, project files only
 _PREFIX = [None]  # the project's folder with a trailing separator, set in main()
 
@@ -47,7 +52,7 @@ _PREFIX = [None]  # the project's folder with a trailing separator, set in main(
 def _profile(frame, event, arg):
     if event == "call":
         code = frame.f_code
-        _CALLS.add((code.co_filename, code.co_firstlineno))
+        _PHASE[0].add((code.co_filename, code.co_firstlineno))
 
 
 def _lines(frame, event, arg):
@@ -108,15 +113,18 @@ def _definitions(path):
     return found
 
 
-def executed_functions(project):
+def executed_functions(project, calls):
     roots = _roots(project)
     names = set()
     cache = {}
-    for filename, line in _CALLS:
+    for filename, line in calls:
         path = Path(filename)
         if not path.is_absolute() or path.suffix != ".py":
             continue
-        path = path.resolve()
+        try:
+            path = path.resolve()  # strict on 3.5: raises for a file since deleted
+        except OSError:
+            continue  # setup's scratch files: neither the project's nor a package's
         module = _module_name(path, roots)
         if module is None:
             continue
@@ -264,9 +272,16 @@ def main():
     sys.path.insert(0, str(project))
     os.chdir(str(scratch))
     started = time.time()
-    state = workload.setup(project=project, settings=args.settings, scratch=scratch)
+    # The profile is on from setup(): a thread started there records into the phase of the call.
     sys.setprofile(_profile)
     threading.setprofile(_profile)
+    try:
+        state = workload.setup(project=project, settings=args.settings, scratch=scratch)
+    except BaseException:
+        sys.setprofile(None)
+        threading.setprofile(None)
+        raise
+    _PHASE[0] = _CALLS
     sys.settrace(_trace)
     threading.settrace(_trace)
     try:
@@ -296,7 +311,8 @@ def main():
         "seconds": round(time.time() - started, 1),
         "steps": steps,
         "loaded_modules": loaded,
-        "executed_functions": executed_functions(project),
+        "executed_functions": executed_functions(project, _CALLS),
+        "setup_functions": executed_functions(project, _SETUP_CALLS),
         "coverage": coverage(project, loaded),
         "module_distributions": module_distributions(files),
         "processes": processes,
