@@ -4,6 +4,10 @@
 
 ### Added
 
+- `labels/README.md`, "Native code": a bug in compiled code is named `path.c:function` (or
+  `<library>:function` for a bundled library), its Python entry points go in `note`, and its
+  evidence is `code-path` or `poc-request`, never `observed`, since the trace sees Python only.
+  A native-code `poc-request` or `fix-test-trace` runs alone in its own observation.
 - `harness/observe.py`: `setup_functions`, every function called during a workload's `setup()`.
   The profile used to start only with `run()`, so the app's start-up (settings,
   `django.setup()`, `AppConfig.ready()`, the WSGI import, `migrate`) and the import-time calls

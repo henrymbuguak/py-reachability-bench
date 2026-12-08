@@ -49,7 +49,8 @@ labels:
     version: 1.2.3                 # as installed (observations' packages)
     vulnerable:                    # where the bug lives in the package, project-independent
       scope: function              # function | module | none
-      code: [examplepkg.parser.Parser.parse]   # module.Class.function, as observations name them
+      code: [examplepkg.parser.Parser.parse]   # module.Class.function, as observations name them;
+                                               # native code: path.c:function (see "Native code")
       source: fix-diff https://example.invalid/commit/<sha>
     label: reachable               # reachable | not-reachable | unknown
     evidence:
@@ -93,6 +94,26 @@ Whether the branch can be reached is a different question, and the label does no
 read against `loaded_modules`), and `none` when the advisory is not about code a running
 application executes (packaging, a build script); `none` labels are reported separately and
 count neither way.
+
+**Native code.** When the bug is in compiled code (a C extension's source, or a native library a
+wheel bundles), the trace cannot see it: observations name Python functions only. Then:
+
+- `code` names the native function as `<path in the package repository>:<function>` (for
+  example `src/libImaging/PcxDecode.c:ImagingPcxDecode`), or `<library>:<function>` for a
+  bundled library (`libwebp:BuildHuffmanTable`), as the fix changes it.
+- `note` lists the Python entry points that reach it on this path (`entry: <module.Class.function>,
+  ...`), as specifically as the package allows: the format's plugin or the method that selects
+  the native code, and the generic function that calls into it (for example
+  `PIL.PcxImagePlugin.PcxImageFile._open` and `PIL.ImageFile.ImageFile.load`).
+- Evidence is never `observed`. The entry points having run somewhere in an observation does
+  not show they ran on the same input: a generic function such as `ImageFile.load` runs for every
+  format. `reachable` needs `code-path` (the project's code at the commit sends that input to the
+  entry points, e.g. a plugin whose own `_open` calls `load()`) or `poc-request`; `not-reachable`
+  needs `code-path` showing no production path calls the entry points on that input (for
+  example: uploads are opened and verified but never decoded).
+- `poc-request` and `fix-test-trace` for native code run in their own observation whose `run()`
+  sends only the one input (or runs only the one test), so every entry point recorded is
+  attributable to it; `result` names the entry points seen.
 
 ## Evidence
 
