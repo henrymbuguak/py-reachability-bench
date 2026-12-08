@@ -4,8 +4,9 @@ Shaped like the project's own Docker deployment (docker/Dockerfile, docker/uwsgi
 off, static files collected and compressed before start, and the two daemons that run beside
 the web app, sendalerts and sendreports. A new user signs up and logs in by the emailed link,
 a returning user logs in with a password, and both use the dashboard, the integrations, the
-ping endpoints, badges and the REST API. Notifications that would leave the machine (webhooks)
-fail offline, as the app expects them to sometimes; e-mail goes to Django's in-memory outbox.
+ping endpoints, badges and the REST API; at the end uWSGI, as uwsgi.ini runs it, takes a few
+real requests. Notifications that would leave the machine (webhooks) fail offline, as the app
+expects them to sometimes; e-mail goes to Django's in-memory outbox.
 
 Payloads follow the project's own tests (hc/*/tests). SMS, phone and chat integrations that
 need an OAuth round trip to a third party are left out; their forms are still opened, with
@@ -60,6 +61,18 @@ def startup(project, settings, scratch):
     call_command("migrate", verbosity=0)  # uwsgi.ini: hook-pre-app
     call_command("collectstatic", interactive=False, verbosity=0)  # Dockerfile
     call_command("compress", verbosity=0)
+    # The Dockerfile runs collectstatic and compress in their own build steps, so the server
+    # starts with a fresh template cache. Here they share the process, and offline compression
+    # edits the cached templates it walks (it copies an {% if %} node shallowly, then assigns
+    # into its conditions list); which templates depends on the walk order, so pages such as
+    # the admin's failed some runs and not others. Empty the cache, as a new process would.
+    # This reset is the harness's, not the app's: the Loader.reset calls it records in
+    # startup_functions are never cited by a label.
+    from django.template import engines
+
+    for engine in engines.all():
+        for loader in engine.engine.template_loaders:
+            loader.reset()
     import hc.wsgi  # noqa: F401 - uwsgi.ini: module = hc.wsgi:application
 
 
@@ -326,4 +339,12 @@ def run(project, settings, scratch, state):
                  "api/notification/", "accounts/profile/", "accounts/project/"):
         step("admin " + (page or "index"), lambda: admin.get("/admin/" + page))
     step("logout", lambda: alice.post("/accounts/logout/"))
+
+    # --- the production server (docker/uwsgi.ini: uWSGI) takes a few real requests ---------
+    from bench_server import serve
+
+    os.environ["UWSGI_STATIC_MAP"] = "/static=" + str(scratch / "static")  # uwsgi.ini static-map
+    steps += serve(project, scratch, ["/", "/accounts/login/", "/docs/", "/static/css/base.css",
+                                      "/ping/{}".format(first), "/api/v1/status/",
+                                      "/no/such/page/"])
     return steps

@@ -4,7 +4,7 @@
   "commit": "a0cd2c63e97d97064a856983a8f1fa579ead140d",
   "harness_version": 1,
   "image": "prb/healthchecks:a0cd2c63e97d-py3.9",
-  "image_id": "sha256:65ca84e29a09e7f4fc24e18433cadab1d5bc1e73b27183988efabbac813fbf3b",
+  "image_id": "sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa",
   "index_as_of": "2021-05-26T23:59:59Z",
   "index_fallbacks": [],
   "kind": "sweep",
@@ -2892,12 +2892,13 @@
   "sqlparse": "0.4.1",
   "statsd": "3.3.0",
   "urllib3": "1.26.5",
+  "uwsgi": "2.0.19.1",
   "wheel": "0.40.0"
  },
  "processes": [],
  "project": "src",
  "python": "3.9.17",
- "seconds": 0.9,
+ "seconds": 0.8,
  "setup_functions": [],
  "startup_functions": [
   "appconf.base.AppConf.__getattr__",
