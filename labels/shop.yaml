@@ -1,0 +1,2946 @@
+# Labels for shop (labels/README.md). Targets from scripts/label_targets.py.
+project: shop
+commit: 1aa90f67f4559a36d8049d8a2d3fe622791ee95c
+osv_snapshot: '2026-12-02'
+observations:
+  sweep:
+    image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+    workload_sha256: d7383e1ada3e73480e5ed106c526a280fb068718721042a61822d15abc5ec903
+  workload:
+    image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+    workload_sha256: 2702e41065938299bd149ace1337e25c8b1e4b8276ca5917fef11d0decdc10ec
+labels:
+- advisory: GHSA-2f9x-5v75-3qv4
+  aliases: [CVE-2018-7537, PYSEC-2018-6]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.utils.text.Truncator._truncate_html]
+    source: fix-diff https://github.com/django/django/commit/94c5da1d17a6b0d378866c66b605102c19f7988c
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: The fix changes re_words/re_chars, which only Truncator._truncate_html uses; its only callers
+      are Truncator.chars/words(html=True), called only by the truncatechars_html/truncatewords_html filters.
+      No template of shop, Django's admin or crispy-forms uses those filters, and no Python code calls
+      them.
+    refs: [django/utils/text.py (2.0), django/template/defaultfilters.py (2.0), 'grep of /src and site-packages
+        django, crispy_forms']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The 2.0.x fix changes only the module regex re_tag, which
+      is used solely by Truncator._truncate_html, reached only when Truncator.chars()/words() get html=True.
+      In Django 2.0 the only html=True callers are the truncatechars_html and truncatewords_html filters
+      (django/template/defaultfilters.py); none of the project''s templates (shop, cart, orders), Django''s
+      own admin templates, or crispy_forms use those filters, and the project has no Python call to Truncator.
+      No Truncator function appears in either observation''s executed_functions or startup_functions.'
+- advisory: GHSA-337x-4q8g-prc5
+  aliases: [CVE-2019-3498, PYSEC-2019-17]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.views.defaults.page_not_found]
+    source: fix-diff https://github.com/django/django/commit/9f4ed7c94c62e21644ef5115e393ac426b886f2e
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: page_not_found renders 404s only when DEBUG is False. Shop's settings.py sets DEBUG = True
+      and the documented setup (README) does not change it, so response_for_exception calls debug.technical_404_response
+      instead (which ran on the workload's 404; page_not_found did not).
+    refs: [myshop/settings.py DEBUG, django/core/handlers/exception.py (2.0), observations/shop/workload.json
+        executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix (found by CVE in the django clone, the 2.0.x backport)
+      quotes request_path in django.views.defaults.page_not_found. In Django 2.0, django.core.handlers.exception.response_for_exception
+      sends an Http404 to debug.technical_404_response when settings.DEBUG is true and only otherwise
+      to page_not_found via get_exception_response; myshop/settings.py sets DEBUG = True and the project
+      defines no handler404. The workload''s ''not found'' step confirms this: workload.json executed_functions
+      has django.views.debug.technical_404_response and no django.views.defaults function. With DEBUG=False
+      (an undocumented production change) page_not_found would run for every 404.'
+  note: 'config: DEBUG=True'
+- advisory: GHSA-3h9f-r86x-qvjx
+  aliases: [BIT-django-2026-48588, CVE-2026-48588, PYSEC-2026-2090]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.middleware.cache.UpdateCacheMiddleware.process_response]
+    source: fix-diff https://github.com/django/django/commit/6e365f8d01f2ba0bbd90968d76a42600fb8bc4b1
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: UpdateCacheMiddleware.process_response runs only when UpdateCacheMiddleware or CacheMiddleware
+      is in MIDDLEWARE or a view is wrapped with cache_page. Shop's MIDDLEWARE has neither, and nothing
+      in shop, the admin or crispy-forms uses cache_page (the admin's never_cache only sets headers).
+    refs: [myshop/settings.py MIDDLEWARE, django/middleware/cache.py (2.0), django/views/decorators/cache.py
+        (2.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix changes the Set-Cookie/Vary: Cookie guard in UpdateCacheMiddleware.process_response;
+      Django 2.0 has the same guard (`not request.COOKIES and response.cookies and has_vary_header(...)`).
+      The class runs only when it (or CacheMiddleware) is in MIDDLEWARE or a view uses cache_page; myshop/settings.py
+      MIDDLEWARE lists neither cache middleware, no project view uses cache_page, and no Django 2.0 contrib
+      app or crispy_forms uses cache_page or CacheMiddleware. django.middleware.cache is loaded in both
+      observations but none of its functions executed.'
+  note: 'records disagree: GHSA-3h9f-r86x-qvjx include 2.0; PYSEC-2026-2090 do not'
+- advisory: GHSA-5hg3-6c2f-f3wr
+  aliases: [CVE-2018-14574, PYSEC-2018-2]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.middleware.common.CommonMiddleware.get_full_path_with_slash]
+    source: fix-diff https://github.com/django/django/commit/6fffc3c6d420e44f4029d5643f38d00a39b08525
+  label: reachable
+  evidence:
+    method: observed
+    detail: CommonMiddleware (in MIDDLEWARE) ran get_full_path_with_slash on the workload's request without
+      a trailing slash (step 'no trailing slash').
+    refs: [observations/shop/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The 2.0.x fix adds escape_leading_slashes() to CommonMiddleware.get_full_path_with_slash
+      (the resolver change is a refactor of an existing check). CommonMiddleware is in myshop/settings.py
+      MIDDLEWARE with default APPEND_SLASH=True, and workload.json executed_functions contains django.middleware.common.CommonMiddleware.get_full_path_with_slash
+      (and should_redirect_with_slash), run by the ''no trailing slash'' (/orders/create -> 301) and ''admin
+      redirect'' (/admin -> 301) steps. A path starting with ''//'' was not sent, so the exact scheme-relative
+      branch was not observed.'
+  note: 'vulnerable branch not observed: a path starting with ''//'' (protocol-relative redirect)'
+- advisory: GHSA-68w8-qjq3-2gfm
+  aliases: [BIT-django-2021-33203, CVE-2021-33203, PYSEC-2021-98]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.contrib.admindocs.views.TemplateDetailView.get_context_data]
+    source: fix-diff https://github.com/django/django/commit/053cc9534d174dc89daba36724ed2dcb36755b90
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: django.contrib.admindocs is not in INSTALLED_APPS, and nothing shop, Django's admin and auth
+      or crispy-forms imports imports it; it is not in loaded_modules of the sweep or the workload.
+    refs: [myshop/settings.py INSTALLED_APPS, observations/shop/sweep.json loaded_modules, observations/shop/workload.json
+        loaded_modules]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix (2.2.x backport) wraps the template path
+      in safe_join inside TemplateDetailView.get_context_data; Django 2.0 has the same os.path.join code.
+      django.contrib.admindocs is not in INSTALLED_APPS and myshop/urls.py does not include admindocs.urls;
+      outside the admindocs package, Django 2.0 only references it by URL name in admin templates ({%
+      url ''django-admindocs-docroot'' as docsroot %}), which imports nothing, and neither project code
+      nor crispy_forms mentions admindocs. No django.contrib.admindocs module is in either observation''s
+      loaded_modules.'
+- advisory: GHSA-6c3j-c64m-qhgq
+  aliases: [CVE-2019-11358, DRUPAL-CORE-2019-006, PYSEC-2026-628, SNYK-JS-JQUERY-174006]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: none
+    code: []
+    source: fix-diff https://github.com/django/django/commit/34ec52269ade54af31a021b12969913129571a3f
+  label: unknown
+  evidence:
+    method: none
+    detail: 'jQuery (vendored in django/contrib/admin/static) runs in the administrator''s browser, not
+      in the application''s process: the application only serves the file.'
+    refs: []
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The Django fix (2.1.x branch; 2.0.x got none) patches the vendored
+      jQuery (Django 2.0 ships jQuery 2.2.3) in admin static JavaScript. That code runs in the admin user''s
+      browser, not in the Python application, so the trace cannot see it and it is not code the running
+      app executes; scope none. The admin is enabled, so the file is served to staff browsers.'
+- advisory: GHSA-6w2r-r2m5-xq5w
+  aliases: [BIT-django-2025-57833, CVE-2025-57833, PYSEC-2025-105]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.db.models.sql.query.Query.add_filtered_relation]
+    source: fix-diff https://github.com/django/django/commit/102965ea93072fe3c39a30be437c683ec1106ef5
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: add_filtered_relation is called only by QuerySet.annotate() with a FilteredRelation; no code
+      in shop, Django's admin or crispy-forms builds a FilteredRelation.
+    refs: [django/db/models/query.py QuerySet._annotate (2.0), 'grep of /src and site-packages django,
+        crispy_forms']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds check_alias(alias) to Query.add_filtered_relation,
+      which already exists in Django 2.0 (sql/query.py:1306). Its only caller is QuerySet.annotate, and
+      only for annotation values that are FilteredRelation instances. Nothing in the project (shop, cart,
+      orders, myshop), Django 2.0''s non-test code, or crispy_forms constructs a FilteredRelation or calls
+      annotate/alias with user-controlled kwargs. add_filtered_relation is in neither observation (Query.add_annotation
+      ran, via the admin, but that is a different path).'
+  note: 'records disagree: GHSA-6w2r-r2m5-xq5w include 2.0; PYSEC-2025-105 do not'
+- advisory: GHSA-7xr5-9hcq-chf9
+  aliases: [BIT-django-2025-48432, CVE-2025-48432, PYSEC-2025-47]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.core.handlers.base.BaseHandler.get_response]
+    source: fix-diff https://github.com/django/django/commit/a07ebec5591e233d8bbb38b7d63f35c5479eef0e
+  label: reachable
+  evidence:
+    method: observed
+    detail: 'The fix escapes request.path in django.utils.log.log_response(), which Django 2.0 does not
+      have (added in 2.1). Its 2.0 equivalent is BaseHandler.get_response''s logger.warning(''Not Found:
+      %s'', request.path), which ran on the workload''s 404 (step ''not found''; the log line is in the
+      run''s output).'
+    refs: [observations/shop/workload.json executed_functions, django/core/handlers/base.py BaseHandler.get_response
+        (2.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fix escapes the args in django.utils.log.log_response,
+      which does not exist in 2.0 (added by 10b44e45256ddda4258ae032b8d4725a3e3284e6, ''Fixed #26688'',
+      first released in a later version). The installed version''s equivalent is the inline logging it
+      replaced: BaseHandler.get_response logs ''Not Found: %s'' with unescaped request.path for every
+      404, and response_for_exception logs Forbidden/Bad request the same way. workload.json executed_functions
+      has django.core.handlers.base.BaseHandler.get_response and django.core.handlers.exception.response_for_exception,
+      and the ''not found'' step returned 404, so the unescaped 404 log call ran. The label is against
+      the 2.0 equivalent because log_response is missing.'
+  note: 'records disagree: GHSA-7xr5-9hcq-chf9 include 2.0; PYSEC-2025-47 do not; labelled against the
+    2.0 equivalent of log_response (labels/README.md, not-installed); vulnerable branch not observed:
+    a path with CR/LF'
+- advisory: GHSA-8cjm-8mp7-r2xf
+  aliases: [BIT-django-2026-8404, CVE-2026-8404, PYSEC-2026-201]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.middleware.cache.UpdateCacheMiddleware.process_response]
+    source: fix-diff https://github.com/django/django/commit/d618d7ae4fec727d5b582bd24f803c28d17bf7cd
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: UpdateCacheMiddleware.process_response runs only when UpdateCacheMiddleware or CacheMiddleware
+      is in MIDDLEWARE or a view is wrapped with cache_page. Shop's MIDDLEWARE has neither, and nothing
+      in shop, the admin or crispy-forms uses cache_page (the admin's never_cache only sets headers).
+    refs: [myshop/settings.py MIDDLEWARE, django/middleware/cache.py (2.0), django/views/decorators/cache.py
+        (2.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix makes UpdateCacheMiddleware.process_response compare
+      Cache-Control directives case-insensitively; in Django 2.0 that function does not check Cache-Control
+      at all before caching, so it is no less affected. It runs only with UpdateCacheMiddleware/CacheMiddleware
+      in MIDDLEWARE or cache_page on a view; myshop/settings.py MIDDLEWARE has neither, the project never
+      uses cache_page, and neither Django 2.0 contrib nor crispy_forms does. No django.middleware.cache
+      function is in either observation.'
+  note: 'records disagree: GHSA-8cjm-8mp7-r2xf include 2.0; PYSEC-2026-201 do not'
+- advisory: GHSA-8qcx-xf44-272x
+  aliases: [BIT-django-2026-53878, CVE-2026-53878, PYSEC-2026-2092]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.core.validators.DomainNameValidator.__init__]
+    source: fix-diff https://github.com/django/django/commit/3a720d0d8bf2529253b98968f10ca73daf6d693c
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: DomainNameValidator was added in Django 5.1; Django 2.0 has no domain-name validator and no
+      equivalent of it.
+    refs: [django/core/validators.py (2.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The fix changes the regex anchor from ''$'' to ''\Z''
+      in DomainNameValidator.__init__. DomainNameValidator was added by 4971a9afe5642569f3dcfcd3972ebb39e88dd457
+      (''Fixed #18119''), first in Django 5.1, and is absent from 2.0''s django/core/validators.py. The
+      2.0 equivalents for domain names (URLValidator.regex, EmailValidator.domain_regex) already end in
+      ''\Z'', so no equivalent code carries the bug.'
+  note: 'records disagree: GHSA-8qcx-xf44-272x include 2.0; PYSEC-2026-2092 do not'
+- advisory: GHSA-8x94-hmjh-97hq
+  aliases: [BIT-django-2022-36359, CVE-2022-36359, PYSEC-2022-245]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.http.response.FileResponse.set_headers]
+    source: fix-diff https://github.com/django/django/commit/bd062445cffd3f6cc6dcd20d13e2abed818fa173
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: The fix escapes the filename FileResponse writes into Content-Disposition. Django 2.0's FileResponse
+      sets no Content-Disposition (as_attachment and filename came in 2.1, with set_headers), so 2.0 has
+      neither the code nor an equivalent.
+    refs: [django/http/response.py FileResponse (2.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The fix escapes the filename in the Content-Disposition
+      header FileResponse.set_headers builds. In Django 2.0, FileResponse has only _set_streaming_content
+      and sets no Content-Disposition or filename. That code arrived with a177f854c34718e473bcd0a2dc6c4fd935c8e327
+      (''Fixed #16470 -- Allowed FileResponse to auto-set some Content headers''), first in 2.1. No other
+      Django 2.0 response code builds a Content-Disposition from a filename (only mail attachments and
+      the test client do).'
+  note: 'records disagree: GHSA-8x94-hmjh-97hq include 2.0; PYSEC-2022-245 do not'
+- advisory: GHSA-923m-gv2p-w5qp
+  aliases: [BIT-django-2026-48587, CVE-2026-48587, PYSEC-2026-198]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.utils.cache.has_vary_header]
+    source: fix-diff https://github.com/django/django/commit/42aa0b3364d312e7c6472258d8b0e9c0277fbf22
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: has_vary_header's only caller is UpdateCacheMiddleware.process_response. UpdateCacheMiddleware.process_response
+      runs only when UpdateCacheMiddleware or CacheMiddleware is in MIDDLEWARE or a view is wrapped with
+      cache_page. Shop's MIDDLEWARE has neither, and nothing in shop, the admin or crispy-forms uses cache_page
+      (the admin's never_cache only sets headers).
+    refs: [myshop/settings.py MIDDLEWARE, django/middleware/cache.py (2.0), django/views/decorators/cache.py
+        (2.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix strips whitespace in django.utils.cache.has_vary_header,
+      which has the same code in 2.0. Its only caller in Django 2.0 is UpdateCacheMiddleware.process_response
+      (middleware/cache.py:85), which is not in myshop/settings.py MIDDLEWARE and is not used through
+      cache_page anywhere in the project, Django contrib or crispy_forms. has_vary_header is absent from
+      both observations; other django.utils.cache functions (patch_vary_headers, patch_cache_control)
+      ran but are not the vulnerable function.'
+  note: 'records disagree: GHSA-923m-gv2p-w5qp include 2.0; PYSEC-2026-198 do not'
+- advisory: GHSA-crhf-3pfg-w68w
+  aliases: [BIT-django-2026-53877, CVE-2026-53877, PYSEC-2026-2091]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.contrib.gis.gdal.raster.source.GDALRaster.__init__]
+    source: fix-diff https://github.com/django/django/commit/6ca2bbe2efce21010eff48f1f36a3f621d698ed8
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: django.contrib.gis is not in INSTALLED_APPS, and nothing shop, Django's admin and auth or
+      crispy-forms imports imports it; it is not in loaded_modules of the sweep or the workload.
+    refs: [myshop/settings.py INSTALLED_APPS, observations/shop/sweep.json loaded_modules, observations/shop/workload.json
+        loaded_modules]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix changes sys.getsizeof(ds_input) to len(ds_input)
+      in the bytes branch of GDALRaster.__init__; Django 2.0''s source.py has the same sys.getsizeof line,
+      so it is affected. django.contrib.gis is not in INSTALLED_APPS, the project''s code (shop, cart,
+      orders, myshop) never imports it, and a grep of the installed site-packages finds no module outside
+      django/contrib/gis importing contrib.gis (crispy_forms included). No django.contrib.gis module appears
+      in loaded_modules of sweep.json or workload.json, and the image has no GDAL library at all.'
+  note: 'records disagree: GHSA-crhf-3pfg-w68w include 2.0; PYSEC-2026-2091 do not'
+- advisory: GHSA-frmv-pr5f-9mcr
+  aliases: [BIT-django-2025-64459, CVE-2025-64459, PYSEC-2025-108]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.db.models.query_utils.Q.__init__]
+    source: fix-diff https://github.com/django/django/commit/06dd38324ac3d60d83d9f3adabf0dcdf423d2a85
+  label: reachable
+  evidence:
+    method: observed
+    detail: Q() ran on production paths (the admin's and the shop views' querysets).
+    refs: [observations/shop/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fix adds a check in Q.__init__ that rejects any _connector
+      not in (None, AND, OR, XOR); in Django 2.0 the equivalent Q.__init__ pops _connector from kwargs
+      unchecked, and QuerySet._filter_or_exclude passes filter()/exclude()/get() kwargs into Q(*args,
+      **kwargs). django.db.models.query_utils.Q.__init__ (and QuerySet.filter/get/_filter_or_exclude)
+      are in workload.json executed_functions (product_list''s Product.objects.filter, get_object_or_404).
+      Vulnerable branch not observed: the project never expands an attacker-controlled dict into filter()/Q
+      kwargs, so _connector is never user-set.'
+  note: 'records disagree: GHSA-frmv-pr5f-9mcr include 2.0; PYSEC-2025-108 do not; vulnerable branch not
+    observed: a _connector keyword taken from request data; no shop code passes **kwargs from a request
+    to filter() or Q()'
+- advisory: GHSA-h7pc-vwp9-298g
+  aliases: [BIT-django-2026-6873, CVE-2026-6873, PYSEC-2026-199]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.http.request.HttpRequest.get_signed_cookie, django.http.response.HttpResponseBase.set_signed_cookie]
+    source: fix-diff https://github.com/django/django/commit/70d36515b9cc71700105a14b275583070d48b689
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'Nothing calls get_signed_cookie or set_signed_cookie: not shop, Django 2.0 itself (its signed-cookie
+      session backend uses django.core.signing directly, and shop uses the default database sessions)
+      or crispy-forms.'
+    refs: ['grep of /src and site-packages django, crispy_forms', myshop/settings.py (no SESSION_ENGINE)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix changes the salt derivation (key + salt) in HttpRequest.get_signed_cookie
+      and HttpResponseBase.set_signed_cookie; Django 2.0 has both methods with the same key + salt code.
+      A grep of the installed site-packages (django, crispy_forms) finds no caller of either method besides
+      their own definitions (the signed_cookies session backend uses signing.dumps/loads directly, and
+      the project uses the default DB session engine anyway), and the project''s own code never calls
+      them. Neither appears in any observation''s executed_functions or startup_functions.'
+  note: 'records disagree: GHSA-h7pc-vwp9-298g include 2.0; PYSEC-2026-199 do not'
+- advisory: GHSA-hmr4-m2h5-33qx
+  aliases: [BIT-django-2020-7471, CVE-2020-7471, PYSEC-2020-35]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.contrib.postgres.aggregates.general.StringAgg.__init__]
+    source: fix-diff https://github.com/django/django/commit/eb31d845323618d688ad429479c6dda973056136
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: django.contrib.postgres is not in INSTALLED_APPS, and nothing shop, Django's admin and auth
+      or crispy-forms imports imports it; it is not in loaded_modules of the sweep or the workload.
+    refs: [myshop/settings.py INSTALLED_APPS, observations/shop/sweep.json loaded_modules, observations/shop/workload.json
+        loaded_modules]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix (1.11.x backport read, as 2.0 has the same
+      pre-mixins StringAgg) replaces the ''%(delimiter)s'' template interpolation with a Value() expression
+      in StringAgg.__init__; 2.0''s StringAgg has the vulnerable template. django.contrib.postgres is
+      not in INSTALLED_APPS, the database is sqlite3, no project module imports it, and no installed module
+      outside django/contrib/postgres imports it; psycopg2 (which contrib.postgres.fields needs) is not
+      installed. No django.contrib.postgres module is in either observation''s loaded_modules.'
+  note: 'records disagree: GHSA-hmr4-m2h5-33qx include 2.0; PYSEC-2020-35 do not'
+- advisory: GHSA-q238-5cxm-5c9h
+  aliases: [BIT-django-2026-15830, CVE-2026-15830, PYSEC-2026-3717]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.contrib.gis.geos.prototypes.io._WKBReader.read, django.contrib.gis.geos.geometry.GEOSGeometry.__init__]
+    source: fix-diff https://github.com/django/django/commit/62ef9d40cf4ea75f16518436b44b8ab2515340df
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: django.contrib.gis is not in INSTALLED_APPS, and nothing shop, Django's admin and auth or
+      crispy-forms imports imports it; it is not in loaded_modules of the sweep or the workload.
+    refs: [myshop/settings.py INSTALLED_APPS, observations/shop/sweep.json loaded_modules, observations/shop/workload.json
+        loaded_modules]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix (with follow-up 1eafa1a80f1363283f89208ba4499ed54e35f085)
+      limits geometry-collection nesting when GEOSGeometry parses WKT/WKB and in spatial lookups/GeometryField;
+      all of this lives under django.contrib.gis. django.contrib.gis is not in INSTALLED_APPS, the project''s
+      code never imports it, no installed module outside django/contrib/gis imports it, and the image
+      has no GEOS library. No django.contrib.gis module appears in loaded_modules of sweep.json or workload.json.'
+- advisory: GHSA-qw25-v68c-qjf3
+  aliases: [BIT-django-2025-64458, CVE-2025-64458, PYSEC-2025-107]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.http.response.HttpResponseRedirectBase.__init__]
+    source: fix-diff https://github.com/django/django/commit/3790593781d26168e7306b5b2f8ea0309de16242
+  label: reachable
+  evidence:
+    method: observed
+    detail: HttpResponseRedirect ran for the cart's and the admin's redirects.
+    refs: [observations/shop/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fix adds a MAX_URL_LENGTH check before urlparse(str(redirect_to))
+      in HttpResponseRedirectBase.__init__; Django 2.0''s __init__ has the same unchecked urlparse. django.http.response.HttpResponseRedirectBase.__init__
+      and django.shortcuts.redirect are in workload.json executed_functions (cart_add/cart_remove return
+      redirect(''cart:cart_detail''), plus admin login redirects). Vulnerable branch not observed: the
+      slow NFKC normalization is a Windows-only behaviour, the deployment here runs on Linux, and the
+      redirect targets in the project are reversed URLs, not user input (admin login''s ''next'' is the
+      only user-influenced one).'
+  note: 'records disagree: GHSA-qw25-v68c-qjf3 include 2.0; PYSEC-2025-107 do not; vulnerable branch not
+    observed: the slow NFKC normalization of very long URLs is Windows-only'
+- advisory: GHSA-r28v-mw67-m5p9
+  aliases: [CVE-2018-7536, PYSEC-2018-5]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.utils.html.urlize]
+    source: fix-diff https://github.com/django/django/commit/e157315da3ae7005fa0683ffc9751dbeca7306c8
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: django.utils.html.urlize is called only by the urlize and urlizetrunc filters; no template
+      of shop, Django's admin or crispy-forms uses them, and no Python code calls urlize.
+    refs: [django/utils/html.py (2.0), django/template/defaultfilters.py (2.0), 'grep of /src and site-packages
+        django, crispy_forms']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The 2.0.x fix replaces TRAILING_PUNCTUATION_RE and simple_email_re
+      inside django.utils.html.urlize (and its nested trim_punctuation). The only callers in the installed
+      packages are the urlize and urlizetrunc template filters in django/template/defaultfilters.py; no
+      template in the project (shop, cart, orders) or in django/crispy_forms uses either filter (grep
+      of all .html and .py), and the project''s Python code never calls urlize. urlize does not appear
+      in any observation''s executed_functions or startup_functions.'
+- advisory: GHSA-rf4j-j272-fj86
+  aliases: [CVE-2018-6188, PYSEC-2018-4]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.contrib.auth.forms.AuthenticationForm.clean]
+    source: fix-diff https://github.com/django/django/commit/c37bb28677295f6edda61d8ac461014ef0d3aeb2
+  label: reachable
+  evidence:
+    method: observed
+    detail: The admin login (AdminAuthenticationForm) ran AuthenticationForm.clean (steps 'admin login',
+      'admin bad login').
+    refs: [observations/shop/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The 2.0.x fix removes, from AuthenticationForm.clean, the block
+      that on failed authenticate() looks the user up with get_by_natural_key and calls confirm_login_allowed
+      (leaking ''inactive''); Django 2.0 has that block. The admin login view (admin.site.urls in myshop/urls.py)
+      uses AdminAuthenticationForm, which inherits clean; django.contrib.auth.forms.AuthenticationForm.clean
+      and AdminAuthenticationForm.confirm_login_allowed are in workload.json executed_functions, from
+      the ''admin bad login'' and ''admin login'' steps.'
+  note: 'vulnerable branch not observed: an inactive user''s login with a backend that allows inactive
+    users'
+- advisory: GHSA-rrqc-c2jx-6jgv
+  aliases: [BIT-django-2024-45231, CVE-2024-45231, PYSEC-2026-1297]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.contrib.auth.forms.PasswordResetForm.send_mail]
+    source: fix-diff https://github.com/django/django/commit/3c733c78d6f8e50296d6e248968b6516c92a53ca
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'PasswordResetForm is used only by django.contrib.auth''s password_reset views, which shop
+      never routes: myshop/urls.py includes the admin, cart, orders and shop URLs, not django.contrib.auth.urls,
+      and the admin offers password reset only when a URL named admin_password_reset exists, which it
+      does not.'
+    refs: [myshop/urls.py, django/contrib/auth/views.py (2.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix wraps email_message.send() in PasswordResetForm.send_mail
+      in a try/except; Django 2.0''s send_mail has the bare send(). PasswordResetForm is only used by
+      django.contrib.auth.views.password_reset and PasswordResetView, which are routed only by django.contrib.auth.urls;
+      myshop/urls.py includes only admin.site.urls, cart, orders and shop URLs, and AdminSite.get_urls
+      has no password-reset route (the admin login template links to reset only if ''admin_password_reset''
+      is defined, which it is not). No project code imports PasswordResetForm, and it does not appear
+      in any observation.'
+- advisory: GHSA-vfq6-hq5r-27r6
+  aliases: [CVE-2019-19844, PYSEC-2019-16]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.contrib.auth.forms.PasswordResetForm.get_users, django.contrib.auth.forms.PasswordResetForm.save]
+    source: fix-diff https://github.com/django/django/commit/5b1fbcef7a8bec991ebe7b2a18b5d5a95d72cb70
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'PasswordResetForm is used only by django.contrib.auth''s password_reset views, which shop
+      never routes: myshop/urls.py includes the admin, cart, orders and shop URLs, not django.contrib.auth.urls,
+      and the admin offers password reset only when a URL named admin_password_reset exists, which it
+      does not.'
+    refs: [myshop/urls.py, django/contrib/auth/views.py (2.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix makes PasswordResetForm.get_users compare emails
+      with _unicode_ci_compare and PasswordResetForm.save send to the stored user email; Django 2.0 has
+      the unfixed get_users and save. Their only callers are the password_reset view / PasswordResetView,
+      which are routed only by django.contrib.auth.urls; the project''s URLconf (myshop/urls.py) does
+      not include it, AdminSite.get_urls has no reset route, and no project code uses PasswordResetForm.
+      Neither function appears in any observation.'
+  note: 'records disagree: GHSA-vfq6-hq5r-27r6 include 2.0; PYSEC-2019-16 do not'
+- advisory: GHSA-wh4h-v3f2-r2pp
+  aliases: [CVE-2019-6975, PYSEC-2019-18]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.utils.numberformat.format]
+    source: fix-diff https://github.com/django/django/commit/1f42f82566c9d2d73aff1c42790d6b1b243f7676
+  label: reachable
+  evidence:
+    method: observed
+    detail: Templates render product prices (Decimals) through localize -> number_format -> numberformat.format,
+      whatever USE_L10N is (product, cart and order pages).
+    refs: [observations/shop/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The 2.0.x fix adds a >200-digit scientific-notation path before
+      ''{:f}''.format(number) for Decimals in django.utils.numberformat.format, which 2.0 lacks. django.utils.numberformat.format
+      is in workload.json executed_functions, reached via render_value_in_context -> formats.localize
+      -> formats.number_format when templates render numbers (product prices, cart totals); localize calls
+      number_format for any number regardless of USE_L10N. Vulnerable branch not observed: no Decimal
+      with more than 200 digits was formatted.'
+  note: 'vulnerable branch not observed: a Decimal with a very large exponent'
+- advisory: GHSA-wvqv-fj8w-qmhm
+  aliases: [BIT-django-2026-15307, CVE-2026-15307, PYSEC-2026-4035]
+  package: django
+  version: '2.0'
+  vulnerable:
+    scope: function
+    code: [django.contrib.gis.db.models.fields.BaseSpatialField.get_raster_prep_value, django.contrib.gis.gdal.raster.source.GDALRaster.__init__]
+    source: fix-diff https://github.com/django/django/commit/f1949c1f9758947ade984c895ff16bef46f56520
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: django.contrib.gis is not in INSTALLED_APPS, and nothing shop, Django's admin and auth or
+      crispy-forms imports imports it; it is not in loaded_modules of the sweep or the workload.
+    refs: [myshop/settings.py INSTALLED_APPS, observations/shop/sweep.json loaded_modules, observations/shop/workload.json
+        loaded_modules]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix blocks str/dict raster lookup values in BaseSpatialField.get_raster_prep_value/get_prep_value
+      and GDALRaster.__init__''s input handling, all under django.contrib.gis. The project has no spatial
+      fields, django.contrib.gis is not in INSTALLED_APPS, no project module or installed module outside
+      django/contrib/gis imports it, and the image has no GDAL library. No django.contrib.gis module is
+      in either observation''s loaded_modules.'
+- advisory: GHSA-27h8-gf7j-v5hc
+  aliases: [BIT-pillow-2026-112392, CVE-2026-112392, PYSEC-2026-4326]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/Filter.c:ImagingExpand']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/443e3130a8c11594fd0e296afad497e11e678961
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: src/libImaging/Filter.c:ImagingExpand is reached only through Image.filter() with a rank filter
+      (ImageFilter), which no production path calls. Shop's only Pillow use is the admin's Product.image
+      upload. Django 2.0 forms.ImageField.to_python calls Image.open() then verify(), never load(); no
+      ImageField has width/height fields, and no shop, admin or crispy-forms code resizes, saves, draws,
+      filters or converts images. In Pillow 4.3.0, Image.open() runs each plugin's _accept and the matching
+      plugin's _open; only IcoImageFile._open decodes (its PNG frame via the zip decoder, or its BMP frame
+      via the raw decoder, then convert('RGBA') and putalpha), and WebPImageFile._open decodes through
+      the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds a zero-size check to ImagingExpand, which
+      in 4.3.0 (libImaging/Filter.c) is reached only through _imaging.c _expand, called by PIL.ImageFilter.RankFilter.filter
+      (via Image.filter) and the unused Image._expand. Neither the shop code (shop/cart/orders) nor Django
+      2.0 ever calls Image.filter or imports PIL.ImageFilter (it is absent from loaded_modules in both
+      observations); Django''s only Pillow use on the upload path is forms.ImageField.to_python -> Image.open
+      + verify. Native code, so no observed evidence; entry: PIL.ImageFilter.RankFilter.filter, PIL.Image.Image.filter.'
+- advisory: GHSA-332p-7hrc-92wf
+  aliases: [BIT-pillow-2026-112393, CVE-2026-112393]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/TiffDecode.c:_tiffWriteProc']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/11582e5ffbdceb973d5ee593f3105af5a9852b40
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: '_tiffWriteProc runs only when an image is saved as TIFF with libtiff. Shop never saves, encodes
+      or writes an image: the admin stores the uploaded file''s bytes through Django''s storage, unchanged.
+      Shop''s only Pillow use is the admin''s Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin''s _accept and the matching plugin''s _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert(''RGBA'') and
+      putalpha), and WebPImageFile._open decodes through the system libwebp.'
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The merge (diff against first parent, actual change in
+      78c08bd4) fixes the realloc size in _tiffWriteProc, which libtiff calls only when encoding, i.e.
+      TiffImagePlugin._save with the libtiff encoder via Image.save. The project never saves images with
+      Pillow: uploads go through Django forms.ImageField.to_python (Image.open + verify only) and are
+      stored by Django''s file storage as raw bytes; the model ImageField has no width/height fields and
+      templates only use image.url. Native code; entry: PIL.TiffImagePlugin._save, PIL.Image.Image.save.'
+  note: 'entry: PIL.Image.Image.save'
+- advisory: GHSA-3f63-hfp8-52jq
+  aliases: [BIT-pillow-2023-50447, CVE-2023-50447, PYSEC-2026-457]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.ImageMath.eval]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/45c726fd4daa63236a8f3653530f297dc87b160a
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: 'No production module imports PIL.ImageMath: shop''s code, Django 2.0 (with its admin) and
+      crispy-forms 1.7.0 never import it, and Pillow 4.3.0 imports it only from nothing (user code imports
+      it). It is not in loaded_modules of the sweep or the workload.'
+    refs: [observations/shop/sweep.json loaded_modules, observations/shop/workload.json loaded_modules,
+      'grep of /src and site-packages (django, crispy_forms, PIL)']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix restricts keys in ImageMath.eval''s environment.
+      No module of the project, Django 2.0, django-crispy-forms, pytz or olefile imports PIL.ImageMath,
+      and no module of Pillow 4.3.0 imports it either (git grep of PIL/*.py at tag 4.3.0 and grep of site-packages
+      in the image). PIL.ImageMath is absent from loaded_modules in sweep.json and workload.json.'
+- advisory: GHSA-3j72-p6qg-6xp7
+  aliases: [BIT-pillow-2026-96642, CVE-2026-96642, PYSEC-2026-4341]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.TarIO.TarIO.__init__]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/19b695fdcc5eddc37374e2b1645fc4185edaf71d
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: 'No production module imports PIL.TarIO: shop''s code, Django 2.0 (with its admin) and crispy-forms
+      1.7.0 never import it, and Pillow 4.3.0 imports it only from nothing (user code imports it). It
+      is not in loaded_modules of the sweep or the workload.'
+    refs: [observations/shop/sweep.json loaded_modules, observations/shop/workload.json loaded_modules,
+      'grep of /src and site-packages (django, crispy_forms, PIL)']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix rejects a non-positive block offset in TarIO.__init__
+      (same loop present in installed 4.3.0 PIL/TarIO.py). TarIO is a standalone helper that nothing imports:
+      no Pillow 4.3.0 module references it (git grep at tag 4.3.0), and neither the project code nor its
+      installed dependencies import it. PIL.TarIO is absent from loaded_modules in both observations.'
+- advisory: GHSA-3wvg-mj6g-m9cv
+  aliases: [BIT-pillow-2021-27922, CVE-2021-27922, PYSEC-2021-41]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.IcnsImagePlugin.read_png_or_jpeg2000]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/756fff33128a0b643d10518a26ad04b726dd8973
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: PIL.IcnsImagePlugin.read_png_or_jpeg2000 runs only when ICNS pixel data is loaded (load()).
+      Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). CVE-2021-27922 is the ICNS part of the fix: a _decompression_bomb_check
+      added in read_png_or_jpeg2000 after constructing the embedded PngImageFile/Jpeg2KImageFile. In 4.3.0
+      that reader runs only from IcnsFile.dataforsize <- IcnsFile.getimage <- IcnsImageFile.load; IcnsImageFile._open
+      only parses block headers (IcnsFile.__init__, bestsize, itersizes) and sets a dummy tile, and verify
+      is ImageFile.verify, which does not load. The only production Pillow path for uploads is Django
+      forms.ImageField.to_python (Image.open + verify), and nothing in the project or Django calls load
+      on the uploaded image (no width/height fields, templates use only image.url), so an uploaded ICNS
+      reaches _open but never the vulnerable reader.'
+- advisory: GHSA-3xv8-3j54-hgrp
+  aliases: [BIT-pillow-2020-10378, CVE-2020-10378, PYSEC-2020-77]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/PcxDecode.c:ImagingPcxDecode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/6a83e4324738bb0452fbe8074a995b1c73f08de7
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: ImagingPcxDecode only runs when PCX pixel data is decoded (load()), or never on Image.open.
+      Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix tightens the buffer-size check in ImagingPcxDecode,
+      which runs only when a ''pcx'' tile is decoded by ImageFile.load. An uploaded PCX/DCX reaches PcxImagePlugin.PcxImageFile._open
+      / DcxImageFile._open through Django forms.ImageField.to_python (seen in workload executed_functions),
+      but those only set the tile, and the following verify() (ImageFile.verify) does not decode; the
+      ImageFile.load seen in the workload comes from IcoImageFile._open loading its PNG/DIB frame, never
+      a PCX tile. Nothing else in the project or Django loads uploaded images. Entry: PIL.PcxImagePlugin.PcxImageFile._open,
+      PIL.ImageFile.ImageFile.load.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-43fq-w8qq-v88h
+  aliases: [BIT-pillow-2020-11538, CVE-2020-11538, PYSEC-2020-80]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/SgiRleDecode.c:expandrow', 'src/libImaging/SgiRleDecode.c:expandrow2']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/2ef59fdbaeb756bc512ab3f2ad15ac45665b303d
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: The SGI RLE decoder only runs when SGI pixel data is decoded (load()), or never on Image.open.
+      Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The merge (diff against first parent) adds a running-length
+      bound to expandrow/expandrow2, called from ImagingSgiRleDecode when an ''sgi_rle'' tile set by SgiImagePlugin.SgiImageFile._open
+      is decoded in ImageFile.load. The upload path (Django forms.ImageField.to_python) only does Image.open
+      + verify, and SgiImageFile has no verify that decodes (ImageFile.verify just closes the file); nothing
+      in the project or Django loads uploaded images. Entry: PIL.SgiImagePlugin.SgiImageFile._open, PIL.ImageFile.ImageFile.load.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-44wm-f244-xhp3
+  aliases: [BIT-pillow-2024-28219, CVE-2024-28219, PYSEC-2026-1793]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/_imagingcms.c:findLCMStype']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/2a93aba5cfcf6e241ab4f9392c13e3b74032c061
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: 'No production module imports PIL._imagingcms: shop''s code, Django 2.0 (with its admin) and
+      crispy-forms 1.7.0 never import it, and Pillow 4.3.0 imports it only from ImageCms (also not imported).
+      It is not in loaded_modules of the sweep or the workload.'
+    refs: [observations/shop/sweep.json loaded_modules, observations/shop/workload.json loaded_modules,
+      'grep of /src and site-packages (django, crispy_forms, PIL)']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix replaces strcpy with strncpy in cms_transform_new
+      (strcpy present at _imagingcms.c:215-216 in 4.3.0), reached only via ImageCms.buildTransform/buildProofTransform
+      (and profileToProfile) calling PIL._imagingcms. Nothing in the project or its dependencies imports
+      PIL.ImageCms (only PIL.features names PIL._imagingcms, and features is never imported); neither
+      PIL.ImageCms nor PIL._imagingcms is in loaded_modules. Native code; entry: PIL.ImageCms.buildTransform,
+      PIL.ImageCms.ImageCmsTransform.__init__.'
+- advisory: GHSA-4558-3h8r-v8xp
+  aliases: [BIT-pillow-2026-112394, CVE-2026-112394, PYSEC-2026-4327]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/RawDecode.c:ImagingRawDecode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/392ee6f0d19a4adb766a63e9a99f3c28193b8d31
+  label: unknown
+  evidence:
+    method: code-path
+    detail: 'An admin upload of an ICO whose frame is a BMP reaches it: IcoImageFile._open calls load(),
+      IcoFile.frame opens the frame as DibImageFile (tile ''raw'', decoded by ImagingRawDecode), builds
+      the AND/alpha mask with Image.frombuffer(..., ''raw'', ...), converts the frame with convert(''RGBA'')
+      and applies putalpha. Django''s ImageField.to_python runs Image.open() on every upload. The raw
+      decoder is ImagingRawDecode.'
+    refs: ['PIL/IcoImagePlugin.py IcoImageFile._open, IcoFile.frame (4.3.0)', django/forms/fields.py ImageField.to_python
+        (2.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'disagrees: not-reachable (code-path). The fix makes the raw decoder size lines by bit planes
+      for the P;2L and P;4L rawmodes. In 4.3.0 these rawmodes exist only in libImaging/Unpack.c''s table;
+      no image plugin in PIL/ sets a tile with P;2L or P;4L (git grep at tag 4.3.0), so they are reachable
+      only when caller code passes that rawmode to frombytes/frombuffer/putpalette. The project and Django
+      never do so, and the upload path (forms.ImageField.to_python: Image.open + verify) decodes only
+      ICO frames (PNG or DIB with fixed BMP rawmodes). Entry: PIL.Image.frombytes / PIL.Image.Image.frombytes
+      with rawmode P;2L or P;4L.'
+  note: 'entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.ImageFile.ImageFile.load; vulnerable branch not
+    reached: the P;2L and P;4L rawmodes, which BMP frames do not use; methods disagree (was reachable):
+    unknown'
+- advisory: GHSA-45hq-cxwh-f6vc
+  aliases: [BIT-pillow-2026-55379, CVE-2026-55379, PYSEC-2026-2255]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.BdfFontFile.bdf_char]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/0a263e6264aa5399988d9acd3bbfbca2ca3ec77d
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: 'No production module imports PIL.BdfFontFile: shop''s code, Django 2.0 (with its admin) and
+      crispy-forms 1.7.0 never import it, and Pillow 4.3.0 imports it only from nothing (font conversion
+      scripts import it). It is not in loaded_modules of the sweep or the workload.'
+    refs: [observations/shop/sweep.json loaded_modules, observations/shop/workload.json loaded_modules,
+      'grep of /src and site-packages (django, crispy_forms, PIL)']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix adds a decompression bomb check in bdf_char
+      (installed 4.3.0 has the same Image.new fallback at PIL/BdfFontFile.py:82). BdfFontFile is a font-compilation
+      helper that no Pillow 4.3.0 module imports (git grep at tag 4.3.0), and neither the project nor
+      its dependencies import it; PIL.BdfFontFile is absent from loaded_modules in both observations.'
+- advisory: GHSA-4fx9-vc88-q2xc
+  aliases: []
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.JpegImagePlugin.JpegImageFile.load_read]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/baae9ec4b67c68e3adaf1208cf54e8de5e38a6fd
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: 'Appending an EOI marker to truncated JPEG data was introduced in Pillow 5.1.0 (https://github.com/python-pillow/Pillow/commit/add2746ac61980421455dc722d0edede2478cbfa);
+      4.3.0 has neither it nor an equivalent: 4.3.0''s ImageFile.load stops or raises at a truncated JPEG
+      instead.'
+    refs: [PIL/ and libImaging/ at tag 4.3.0]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The fix (merge of PR #5921, diff against first parent)
+      stops JpegImageFile.load_read from returning the fake EOI marker more than once. load_read and its
+      EOI injection were introduced in commit 1e9e64c8b05727ddcb9b2428f4796743a1ce1e1c (''Move jpeg-specific
+      eof-processing to jpeg plugin'', first in 5.1.0). In installed 4.3.0 there is no load_read in JpegImagePlugin
+      and no equivalent: ImageFile.load simply breaks (LOAD_TRUNCATED_IMAGES) or raises on an empty read,
+      never appending an EOI, so the looping code does not exist.'
+- advisory: GHSA-4rm8-3hmm-39fg
+  aliases: [BIT-pillow-2026-96641, CVE-2026-96641, PYSEC-2026-4340]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/_imaging.c:textwidth']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/80de4be9e38d3a6148dd4d8491eb80cd12b760a4
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: src/_imaging.c:textwidth is reached only through text measuring and drawing with a bitmap
+      font (ImageFont, ImageDraw), which no production path calls. Shop's only Pillow use is the admin's
+      Product.image upload. Django 2.0 forms.ImageField.to_python calls Image.open() then verify(), never
+      load(); no ImageField has width/height fields, and no shop, admin or crispy-forms code resizes,
+      saves, draws, filters or converts images. In Pillow 4.3.0, Image.open() runs each plugin's _accept
+      and the matching plugin's _open; only IcoImageFile._open decodes (its PNG frame via the zip decoder,
+      or its BMP frame via the raw decoder, then convert('RGBA') and putalpha), and WebPImageFile._open
+      decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds an INT_MIN check to textwidth in _imaging.c
+      (4.3.0 has an unchecked loop, _imaging.c:2189), reached only through the PIL bitmap font object''s
+      getsize/getmask, i.e. ImageFont.ImageFont / ImageFont.load and ImageDraw.text. The project and Django
+      never render text with Pillow; PIL.ImageFont and PIL.ImageDraw are not imported by any production
+      code (only pip''s vendored pygments image formatter, which is not on a production path) and are
+      absent from loaded_modules. Native code; entry: PIL.ImageFont.ImageFont.getsize, PIL.ImageFont.ImageFont.getmask.'
+- advisory: GHSA-4x4j-2g7c-83w6
+  aliases: [BIT-pillow-2026-55798, CVE-2026-55798, PYSEC-2026-2257]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.ImageShow.WindowsViewer.get_command]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/88194166691b7b603529b8b036ab3ab9cedd2de4
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: 'No production module imports PIL.ImageShow: shop''s code, Django 2.0 (with its admin) and
+      crispy-forms 1.7.0 never import it, and Pillow 4.3.0 imports it only from Image.show() (not called).
+      It is not in loaded_modules of the sweep or the workload.'
+    refs: [observations/shop/sweep.json loaded_modules, observations/shop/workload.json loaded_modules,
+      'grep of /src and site-packages (django, crispy_forms, PIL)']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fixes (b0e06caa, 88194166, 8404ea5f) escape or reject
+      the path in WindowsViewer.get_command. In 4.3.0, PIL/ImageShow.py defines and registers WindowsViewer
+      only under ''if sys.platform == "win32"'', and the deployment runs on Linux (python:3.8 image),
+      so the class does not exist at run time. In addition, ImageShow is imported only lazily by Image._showxv
+      (Image.show), which neither the project nor Django calls; PIL.ImageShow is absent from loaded_modules.'
+- advisory: GHSA-57h3-9rgr-c24m
+  aliases: [BIT-pillow-2021-25289, CVE-2021-25289, PYSEC-2021-35]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/TiffDecode.c:_decodeStripYCbCr']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/3fee28eb9479bf7d59e0fa08068f9cc4a6e2f04c
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: Decoding YCbCr TIFFs through libtiff's RGBA interface was introduced in Pillow 5.3.0 (_decodeStripYCbCr
+      itself in 8.1.0) (https://github.com/python-pillow/Pillow/commit/f0436a4ddc954541fa10a531e2d9ea0c5ae2065d);
+      4.3.0 has neither it nor an equivalent.
+    refs: [PIL/ and libImaging/ at tag 4.3.0]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The fix (cbfdde7b, in 8.1.1; same change as 3fee28eb
+      on main) corrects the TIFFRGBAImageGet error check in _decodeStripYCbCr, the libtiff RGBA-mode YCbCr
+      path. That RGBA/strip/tile reading code was introduced by e91b851f (''Add reading old-JPEG compressed
+      TIFFs'', first released in 6.0.0), which is not an ancestor of 4.3.0: 4.3.0''s libImaging/TiffDecode.c:ImagingLibTiffDecode
+      reads only with TIFFReadScanline and has no TIFFRGBAImage call at all. A code-path argument agrees
+      as well: TIFF uploads only go through Image.open + verify() (django.forms.fields.ImageField.to_python),
+      and TiffImageFile.load never ran in workload.json.'
+- advisory: GHSA-58r4-6rv3-gfh8
+  aliases: [BIT-pillow-2026-112397, CVE-2026-112397, PYSEC-2026-4329]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/_imagingmorph.c:apply']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/18f7c0dfee93063c51db6ed0ca8c4da2999dcb64
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: 'No production module imports PIL._imagingmorph: shop''s code, Django 2.0 (with its admin)
+      and crispy-forms 1.7.0 never import it, and Pillow 4.3.0 imports it only from ImageMorph (also not
+      imported). It is not in loaded_modules of the sweep or the workload.'
+    refs: [observations/shop/sweep.json loaded_modules, observations/shop/workload.json loaded_modules,
+      'grep of /src and site-packages (django, crispy_forms, PIL)']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix adds a zero-width/height early return to
+      apply() in the PIL._imagingmorph C extension (4.3.0: _imagingmorph.c:apply, which still writes outrow[width-1]).
+      Only PIL.ImageMorph imports _imagingmorph. A grep of the image''s site-packages (django, crispy_forms,
+      PIL, olefile, pytz) and of the project''s /src for ImageMorph/_imagingmorph finds no importer. Django
+      imports only PIL.Image and PIL.ImageFile. Neither module appears in loaded_modules of sweep.json
+      or workload.json.'
+- advisory: GHSA-5gm3-px64-rw72
+  aliases: [CVE-2019-19911, PYSEC-2020-172]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.FpxImagePlugin.FpxImageFile._open_index]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/774e53bb132461d8d5ebefec1162e29ec0ebc63d
+  label: reachable
+  evidence:
+    method: observed
+    detail: The admin upload of an FPX image ran FpxImageFile._open_index from Image.open() (step 'admin
+      upload fpx').
+    refs: [observations/shop/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fix adds a bands > 4 check before range(i32(s, 4)) in FpxImageFile._open_index,
+      and 4.3.0 has the unchecked loop. PIL.FpxImagePlugin.FpxImageFile._open_index is in workload.json
+      executed_functions: the ''admin upload fpx'' step posts an FPX file to /admin/shop/product/add/,
+      and django.forms.fields.ImageField.to_python calls Image.open on it (olefile 0.44 is installed,
+      so the FPX plugin is active). Code-path agrees: Product.image is a models.ImageField edited in ProductAdmin.
+      Vulnerable branch not observed: a band count > 4.'
+  note: 'vulnerable branch not observed: a band count too large for range() (32-bit Windows)'
+- advisory: GHSA-5x8w-8jj5-q52h
+  aliases: [BIT-pillow-2026-112398, CVE-2026-112398, PYSEC-2026-4330]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/JpegDecode.c:ImagingJpegDecode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/242a059aedc1935097d9aa1dc3f099750467ba75
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: ImagingJpegDecode only runs when JPEG (or FPX JPEG tiles) pixel data is decoded (load()),
+      or never on Image.open. Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds an output_width/components check in ImagingJpegDecode,
+      which an FPX JPEG tile reaches only when it is decoded (FpxImageFile.load -> ImageFile.load -> ''jpeg''
+      decoder). The project''s only Pillow use is Django 2.0''s forms.ImageField.to_python, which calls
+      Image.open() and verify(). For FPX, verify() is the base ImageFile.verify and does not decode, and
+      FpxImageFile._open only builds the tile. Nothing in shop/, cart/ or orders/ (or the templates, which
+      only print product.image.url) opens or loads stored images. The only decode on that path is IcoImageFile._open
+      -> load of an embedded PNG or DIB frame, never JPEG. In workload.json, FpxImageFile._open ran but
+      no FpxImageFile.load did. entry: PIL.FpxImagePlugin.FpxImageFile.load, PIL.ImageFile.ImageFile.load.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-5x94-69rx-g8h2
+  aliases: [BIT-pillow-2026-54060, CVE-2026-54060, PYSEC-2026-2254]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.FontFile.FontFile.compile]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/0a263e6264aa5399988d9acd3bbfbca2ca3ec77d
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: 'No production module imports PIL.FontFile: shop''s code, Django 2.0 (with its admin) and
+      crispy-forms 1.7.0 never import it, and Pillow 4.3.0 imports it only from BdfFontFile and PcfFontFile.
+      It is not in loaded_modules of the sweep or the workload.'
+    refs: [observations/shop/sweep.json loaded_modules, observations/shop/workload.json loaded_modules,
+      'grep of /src and site-packages (django, crispy_forms, PIL)']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix adds _decompression_bomb_check to FontFile.compile
+      (with matching checks in BdfFontFile/PcfFontFile). 4.3.0''s FontFile.compile calls Image.new(''1'',
+      (xsize, ysize)) unchecked. PIL.FontFile is imported only by PIL.BdfFontFile and PIL.PcfFontFile.
+      A grep of the image''s site-packages and the project''s /src finds no other importer (PIL.ImageFont
+      only mentions it in a comment). Django imports only PIL.Image/PIL.ImageFile. None of these modules
+      is in loaded_modules of sweep.json or workload.json.'
+- advisory: GHSA-62p4-gmf7-7g93
+  aliases: [BIT-pillow-2026-54058, CVE-2026-54058, PYSEC-2026-3493]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/map.c:PyImaging_MapBuffer']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/6a8de891fb00968e5ea79bfa84368ed90b3cfc1d
+  label: reachable
+  evidence:
+    method: code-path
+    detail: 'An admin upload of an ICO whose frame is a BMP reaches it: IcoImageFile._open calls load(),
+      IcoFile.frame opens the frame as DibImageFile (tile ''raw'', decoded by ImagingRawDecode), builds
+      the AND/alpha mask with Image.frombuffer(..., ''raw'', ...), converts the frame with convert(''RGBA'')
+      and applies putalpha. Django''s ImageField.to_python runs Image.open() on every upload. For a 32-bit
+      BMP frame the alpha mask is Image.frombuffer(''L'', size, data, ''raw'', (''L'', 0, -1)); ''L''
+      is in Image._MAPMODES, so frombuffer calls core.map_buffer, which is PyImaging_MapBuffer.'
+    refs: ['PIL/IcoImagePlugin.py IcoImageFile._open, IcoFile.frame (4.3.0)', django/forms/fields.py ImageField.to_python
+        (2.0), 'PIL/Image.py frombuffer, _MAPMODES (4.3.0)']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (code-path). The fix forces stride >= xsize*pixelsize in PyImaging_MapBuffer
+      (4.3.0: map.c, core.map_buffer), which only replaces stride <= 0. An admin upload reaches it through
+      Django''s forms.ImageField.to_python -> Image.open on an ICO whose first frame is a 32-bpp DIB.
+      IcoImageFile._open calls self.load() -> IcoFile.getimage -> IcoFile.frame, which builds the alpha
+      mask with Image.frombuffer(''L'', size, alpha_bytes, ''raw'', (''L'', 0, -1)). In 4.3.0, ''L'' is
+      in _MAPMODES, so this calls core.map_buffer = PyImaging_MapBuffer. Vulnerable branch not reached:
+      this path passes stride 0, and the McIdas mmap path (ImageFile.load from a filename with a small
+      positive stride) is never called because uploads are only opened and verified. entry: PIL.IcoImagePlugin.IcoFile.frame,
+      PIL.Image.frombuffer.'
+  note: 'entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.frombuffer; vulnerable branch not reached:
+    a stride smaller than a row (ICO passes stride 0, which is computed)'
+- advisory: GHSA-6r8x-57c9-28j4
+  aliases: [BIT-pillow-2026-59199, CVE-2026-59199, PYSEC-2026-3451]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/Paste.c:ImagingPaste', 'src/libImaging/Paste.c:ImagingFill2']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/ceefc348eb3c3844c7f9796ef2cc3a7dd5fbba7b
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: src/libImaging/Paste.c:ImagingPaste is reached only through Image.paste() and Image.crop(),
+      which no production path calls. Shop's only Pillow use is the admin's Product.image upload. Django
+      2.0 forms.ImageField.to_python calls Image.open() then verify(), never load(); no ImageField has
+      width/height fields, and no shop, admin or crispy-forms code resizes, saves, draws, filters or converts
+      images. In Pillow 4.3.0, Image.open() runs each plugin's _accept and the matching plugin's _open;
+      only IcoImageFile._open decodes (its PNG frame via the zip decoder, or its BMP frame via the raw
+      decoder, then convert('RGBA') and putalpha), and WebPImageFile._open decodes through the system
+      libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix widens xsize/ysize to int64 in ImagingPaste and
+      ImagingFill2. In 4.3.0 their callers are _imaging.c _paste/crop (Image.paste, Image.crop, alpha_composite),
+      Crop.c, and Draw.c (ImageDraw). The project calls Pillow only through Django''s ImageField.to_python
+      (Image.open + verify). The only image operations on that path are in IcoFile.frame (frombuffer/frombytes,
+      convert(''RGBA''), putalpha -> putband) and ImageFile.load. Grepping 4.3.0 shows GifImageFile._seek
+      pastes only when dispose is set, which never happens on frame 0 (_open). No paste, crop or alpha_composite
+      is on that path, ImageDraw is not loaded, and Image.Image.paste/crop are absent from workload.json
+      executed_functions. entry: PIL.Image.Image.paste, PIL.Image.Image.crop.'
+- advisory: GHSA-7534-mm45-c74v
+  aliases: [BIT-pillow-2021-34552, CVE-2021-34552, PYSEC-2021-331]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/Convert.c:convert']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/31c473898c29d1b7cb6555ce67d9503a4906b83f
+  label: reachable
+  evidence:
+    method: code-path
+    detail: 'An admin upload of an ICO whose frame is a BMP reaches it: IcoImageFile._open calls load(),
+      IcoFile.frame opens the frame as DibImageFile (tile ''raw'', decoded by ImagingRawDecode), builds
+      the AND/alpha mask with Image.frombuffer(..., ''raw'', ...), converts the frame with convert(''RGBA'')
+      and applies putalpha. Django''s ImageField.to_python runs Image.open() on every upload. convert(''RGBA'')
+      runs Convert.c''s convert(), the function whose sprintf of mode names the fix bounds.'
+    refs: ['PIL/IcoImagePlugin.py IcoImageFile._open, IcoFile.frame (4.3.0)', django/forms/fields.py ImageField.to_python
+        (2.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (code-path). The fix replaces sprintf into a 256-byte buffer with a bounded
+      snprintf in Convert.c''s convert() and ImagingConvertTransparent(). Both have the unbounded sprintf
+      in 4.3.0. An uploaded ICO whose frame is a BMP/DIB goes through Django''s forms.ImageField.to_python
+      -> Image.open -> IcoImageFile._open -> load -> IcoFile.frame, which calls im.convert(''RGBA'').
+      Image.convert then calls core convert -> ImagingConvert -> convert() (a 1-bit mask also goes through
+      alpha.convert(''L'') in putalpha). Vulnerable branch not reached: the ''conversion not supported''
+      message with an attacker-sized mode string, since the target modes here are fixed (''RGBA'', ''L'').
+      Not observed: the workload''s ICO used a PNG frame. entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.Image.convert.'
+  note: 'entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.Image.convert; vulnerable branch not reached:
+    the overflow needs mode strings the caller controls; ICO passes fixed modes'
+- advisory: GHSA-77gc-v2xv-rvvh
+  aliases: [BIT-pillow-2021-25287, CVE-2021-25287, PYSEC-2021-137]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/Jpeg2KDecode.c:j2ku_graya_la']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/3bf5eddb89afdf690eceaa52bc4d3546ba9a5f87
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: The JPEG 2000 unpacker only runs when JPEG 2000 pixel data is decoded (load()), or never on
+      Image.open. Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix corrects the tile_bytes computation in j2k_decode_entry,
+      where the overread then happens in j2ku_graya_la. Both are in 4.3.0, and the jpeg2k codec is present
+      in the image (features.check_codec(''jpg_2000'') is True). They run only when a JPEG 2000 image
+      is decoded (Jpeg2KImageFile.load -> ImageFile.load). The project''s only Pillow use, Django''s forms.ImageField.to_python,
+      does Image.open + verify(), and Jpeg2KImageFile._open does not decode. The ICO frame decode on that
+      path handles only PNG/DIB frames. Nothing in the project loads stored images. entry: PIL.Jpeg2KImagePlugin.Jpeg2KImageFile.load,
+      PIL.ImageFile.ImageFile.load.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-7mwm-ghpf-9vrm
+  aliases: [BIT-pillow-2026-112402, CVE-2026-112402, PYSEC-2026-4331]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/Geometry.c:ImagingScaleAffine']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/aafa6c75f7cdabb9f409a8aac7c780bea31d08d9
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: src/libImaging/Geometry.c:ImagingScaleAffine is reached only through Image.transform() and
+      resizing, which no production path calls. Shop's only Pillow use is the admin's Product.image upload.
+      Django 2.0 forms.ImageField.to_python calls Image.open() then verify(), never load(); no ImageField
+      has width/height fields, and no shop, admin or crispy-forms code resizes, saves, draws, filters
+      or converts images. In Pillow 4.3.0, Image.open() runs each plugin's _accept and the matching plugin's
+      _open; only IcoImageFile._open decodes (its PNG frame via the zip decoder, or its BMP frame via
+      the raw decoder, then convert('RGBA') and putalpha), and WebPImageFile._open decodes through the
+      system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix removes ImagingDelete(imOut) on calloc failure
+      in ImagingScaleAffine (4.3.0 has the same ImagingDelete after calloc of xintab). It is reached from
+      Image.transform (EXTENT/AFFINE), which 4.3.0''s Image.rotate also calls. The project never calls
+      transform, rotate, resize or thumbnail. Django''s ImageField.to_python does Image.open + verify
+      only, and the ICO frame path on it uses frombuffer/convert/putalpha only. Nothing in shop/, cart/
+      or orders/ or the templates processes images (templates print product.image.url). Image.Image.transform/rotate
+      are not in workload.json executed_functions. entry: PIL.Image.Image.transform.'
+- advisory: GHSA-7r7m-5h27-29hp
+  aliases: [BIT-pillow-2021-28676, CVE-2021-28676, PYSEC-2021-92]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/FliDecode.c:ImagingFliDecode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/bb6c11fb889e6c11b0ee122b828132ee763b5856
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: ImagingFliDecode only runs when FLI pixel data is decoded (load()), or never on Image.open.
+      Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds an advance == 0 check in ImagingFliDecode,
+      which runs only when FLI frame data is decoded (FliImageFile.load -> ImageFile.load -> ''fli'' decoder).
+      FliImageFile._open only reads the header/palette and sets the tile. The project''s only Pillow use
+      is Django''s ImageField.to_python (Image.open + verify, no load). The only load on that path is
+      the ICO plugin decoding an embedded PNG/DIB frame. No project code loads stored images. entry: PIL.FliImagePlugin.FliImageFile.load,
+      PIL.ImageFile.ImageFile.load.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-8843-m7mw-mxqm
+  aliases: [BIT-pillow-2020-10379, CVE-2020-10379, PYSEC-2020-78]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/TiffDecode.c:ImagingLibTiffDecode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/46f4a349b88915787fea3fb91348bb1665831bbb
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: ImagingLibTiffDecode only runs when libtiff-compressed TIFF pixel data is decoded (load()),
+      or never on Image.open. Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix (merge 46f4a349) adds TIFFStripSize/TIFFTileSize
+      checks to the strip and tile branches of ImagingLibTiffDecode, and initialises photometric in ReadTile/ReadStrip.
+      Those branches and helpers came with e91b851f (first released in 6.0.0). 4.3.0''s ImagingLibTiffDecode
+      reads scanline by scanline and already rejects TIFFScanlineSize > state->bytes, so the vulnerable
+      logic is arguably not installed at all. Either way, ImagingLibTiffDecode runs only from TiffImageFile.load
+      of a libtiff-compressed TIFF. Uploads only get Image.open + verify() (Django forms.ImageField.to_python),
+      TiffImageFile.load never ran in workload.json, and no project code loads stored images. entry: PIL.TiffImagePlugin.TiffImageFile.load.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-8g5g-8vmr-9782
+  aliases: [BIT-pillow-2026-112403, CVE-2026-112403, PYSEC-2026-4332]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/JpegDecode.c:ImagingJpegDecode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/242a059aedc1935097d9aa1dc3f099750467ba75
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: ImagingJpegDecode only runs when JPEG pixel data is decoded (load()), or never on Image.open.
+      Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds an output_width/components check to ImagingJpegDecode,
+      which runs when a JPEG is decoded (JpegImageFile.load / ImageFile.load, after draft() or thumbnail()
+      for this bug). The project never calls draft, thumbnail or load on JPEGs. Django''s ImageField.to_python
+      only does Image.open + verify(), and JpegImageFile._open does not decode. In workload.json, JpegImageFile._open
+      ran for the jpeg upload but no JpegImageFile.load/draft did. The ICO decode on the upload path handles
+      only PNG/DIB frames. entry: PIL.JpegImagePlugin.JpegImageFile.draft, PIL.ImageFile.ImageFile.load.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-8ghj-p4vj-mr35
+  aliases: [BIT-pillow-2023-44271, CVE-2023-44271, PYSEC-2023-227]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.ImageFont.FreeTypeFont.getmask2]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/1fe1bb49c452b0318cad12ea9d97c3bef188e9a7
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: 'No production module imports PIL.ImageFont: shop''s code, Django 2.0 (with its admin) and
+      crispy-forms 1.7.0 never import it, and Pillow 4.3.0 imports it only from ImageDraw (also not imported).
+      It is not in loaded_modules of the sweep or the workload.'
+    refs: [observations/shop/sweep.json loaded_modules, observations/shop/workload.json loaded_modules,
+      'grep of /src and site-packages (django, crispy_forms, PIL)']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix adds _string_length_check to the ImageFont
+      text-measuring/rendering methods (getlength/getbbox/getmask; in 4.3.0 the equivalents are getsize/getmask/getmask2).
+      In the installed site-packages, PIL.ImageFont is imported only by PIL.ImageDraw and PIL.ImageDraw2,
+      and nothing imports those. The shop code, Django 2.0 and the rest of Pillow never import ImageDraw
+      or ImageFont; the project only uses Pillow through Django''s forms.ImageField.to_python, which calls
+      Image.open + verify. PIL.ImageFont is not in loaded_modules of sweep.json or workload.json.'
+- advisory: GHSA-8v84-f9pq-wr9x
+  aliases: [BIT-pillow-2026-54059, CVE-2026-54059, PYSEC-2026-2253]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.PcfFontFile.PcfFontFile._load_bitmaps]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/0a263e6264aa5399988d9acd3bbfbca2ca3ec77d
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: 'No production module imports PIL.PcfFontFile: shop''s code, Django 2.0 (with its admin) and
+      crispy-forms 1.7.0 never import it, and Pillow 4.3.0 imports it only from nothing (font conversion
+      scripts import it). It is not in loaded_modules of the sweep or the workload.'
+    refs: [observations/shop/sweep.json loaded_modules, observations/shop/workload.json loaded_modules,
+      'grep of /src and site-packages (django, crispy_forms, PIL)']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix adds Image._decompression_bomb_check to PcfFontFile._load_bitmaps.
+      The function exists in 4.3.0 (PIL/PcfFontFile.py, it calls Image.frombytes with glyph sizes taken
+      from the file). A grep of the installed site-packages finds no module that imports PcfFontFile.
+      The shop code and Django do not import it either, and it is absent from loaded_modules in both observations.'
+- advisory: GHSA-8vj2-vxx3-667w
+  aliases: [BIT-pillow-2022-22817, CVE-2022-22817, PYSEC-2022-10]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.ImageMath.eval]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/8531b01d6cdf0b70f256f93092caa2a5d91afc11
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: 'No production module imports PIL.ImageMath: shop''s code, Django 2.0 (with its admin) and
+      crispy-forms 1.7.0 never import it, and Pillow 4.3.0 imports it only from nothing (user code imports
+      it). It is not in loaded_modules of the sweep or the workload.'
+    refs: [observations/shop/sweep.json loaded_modules, observations/shop/workload.json loaded_modules,
+      'grep of /src and site-packages (django, crispy_forms, PIL)']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix restricts builtins in PIL.ImageMath.eval.
+      A grep of the installed site-packages, the shop code and Django 2.0 finds no module that imports
+      PIL.ImageMath. It is absent from loaded_modules in sweep.json and workload.json.'
+- advisory: GHSA-8xjq-8fcg-g5hw
+  aliases: [BIT-pillow-2021-25290, CVE-2021-25290, PYSEC-2021-36]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/TiffDecode.c:_tiffReadProc']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/86f02f7c70862a0954bfe8133736d352db978eaa
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: _tiffReadProc (libtiff's read callback) only runs when libtiff-compressed TIFF pixel data
+      is decoded (load()), or never on Image.open. Shop's only Pillow use is the admin's Product.image
+      upload. Django 2.0 forms.ImageField.to_python calls Image.open() then verify(), never load(); no
+      ImageField has width/height fields, and no shop, admin or crispy-forms code resizes, saves, draws,
+      filters or converts images. In Pillow 4.3.0, Image.open() runs each plugin's _accept and the matching
+      plugin's _open; only IcoImageFile._open decodes (its PNG frame via the zip decoder, or its BMP frame
+      via the raw decoder, then convert('RGBA') and putalpha), and WebPImageFile._open decodes through
+      the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix (86f02f7, with backport e25be1e) adds a loc>eof
+      check to _tiffReadProc in TiffDecode.c. This code is native and runs only when libtiff decodes pixel
+      data (ImagingLibTiffDecode, entered from TiffImageFile.load/_load_libtiff via ImageFile.load). Shop''s
+      only Pillow caller is the admin product upload. That goes through Django 2.0''s forms.ImageField.to_python,
+      which calls Image.open() and verify() and never load(). TiffImageFile._open/_seek/_setup/_decoder
+      only build the tile list (the executed functions for the TIFF upload step). ImageFieldFile dimensions
+      are never read because Product.image has no width_field/height_field and templates only use .url.
+      No container format whose _open decodes (ICO: PNG/BMP frames only) embeds TIFF.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-95q3-8gr9-gm8w
+  aliases: [BIT-pillow-2021-27923, CVE-2021-27923, PYSEC-2021-42]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.IcoImagePlugin.IcoFile.frame]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/756fff33128a0b643d10518a26ad04b726dd8973
+  label: reachable
+  evidence:
+    method: observed
+    detail: The admin upload of an ICO image ran IcoFile.frame, from IcoImageFile._open's load() (step
+      'admin upload ico'), where the fix adds the decompression-bomb check on the frame's size.
+    refs: [observations/shop/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fix adds Image._decompression_bomb_check(im.size) after
+      the PNG frame is created in IcoFile.frame. In 4.3.0 that branch has no check (PIL/IcoImagePlugin.py
+      line 166). In workload.json executed_functions, the ''admin upload ico'' step (302) records PIL.IcoImagePlugin.IcoFile.frame,
+      IcoFile.getimage, IcoImageFile._open and IcoImageFile.load, plus PngImagePlugin.PngImageFile._open.
+      The ICO is opened from Django''s forms.ImageField.to_python (Image.open; IcoImageFile._open calls
+      self.load()) on the admin add-product page.'
+  note: 'vulnerable branch not observed: a frame whose reported size is huge'
+- advisory: GHSA-98vv-pw6r-q6q4
+  aliases: [BIT-pillow-2021-23437, CVE-2021-23437, PYSEC-2021-317, SNYK-PYTHON-PILLOW-1319443]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.ImageColor.getrgb]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/9e08eb8f78fdfd2f476e1b20b7cf38683754866b
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: PIL.ImageColor.getrgb is reached only through colour strings (Image.new with a colour name,
+      ImageDraw), which no production path calls. Shop's only Pillow use is the admin's Product.image
+      upload. Django 2.0 forms.ImageField.to_python calls Image.open() then verify(), never load(); no
+      ImageField has width/height fields, and no shop, admin or crispy-forms code resizes, saves, draws,
+      filters or converts images. In Pillow 4.3.0, Image.open() runs each plugin's _accept and the matching
+      plugin's _open; only IcoImageFile._open decodes (its PNG frame via the zip decoder, or its BMP frame
+      via the raw decoder, then convert('RGBA') and putalpha), and WebPImageFile._open decodes through
+      the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix caps the colour-string length in ImageColor.getrgb.
+      PIL.ImageColor is loaded, but getrgb is in neither executed_functions nor startup_functions. In
+      4.3.0 its callers are ImageColor.getcolor (from Image.new/Image.paste given a colour string, ImageOps,
+      ImageDraw), ImageDraw2 and ImagePalette.sepia. These are all API calls where the caller supplies
+      the colour. No image plugin''s _open/verify path passes file data to them (grep of PIL/*Plugin.py:
+      no Image.new/paste with a string colour). Shop and Django never call Image.new, paste, ImageDraw
+      or ImageOps; Pillow is used only for Image.open + verify in forms.ImageField.to_python.'
+  note: 'records disagree: PYSEC-2021-317 include 4.3.0; GHSA-98vv-pw6r-q6q4 do not'
+- advisory: GHSA-9hw9-ch79-4vh6
+  aliases: [BIT-pillow-2026-59205, CVE-2026-59205, PYSEC-2026-3453]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.ImageCms.ImageCmsTransform.apply]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/a9ffc42bedf4fc0a7ef8d6486e7f9e81e3397721
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: 'No production module imports PIL.ImageCms: shop''s code, Django 2.0 (with its admin) and
+      crispy-forms 1.7.0 never import it, and Pillow 4.3.0 imports it only from nothing (user code imports
+      it). It is not in loaded_modules of the sweep or the workload.'
+    refs: [observations/shop/sweep.json loaded_modules, observations/shop/workload.json loaded_modules,
+      'grep of /src and site-packages (django, crispy_forms, PIL)']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix (merge of #9715) adds mode checks to ImageCmsTransform.apply,
+      which exists in 4.3.0 (PIL/ImageCms.py:226) and calls _imagingcms.c pyCMSdoTransform. A grep of
+      the installed site-packages finds no module that imports PIL.ImageCms. Shop and Django do not import
+      it either, and it is absent from loaded_modules in both observations.'
+- advisory: GHSA-9hx2-hgq2-2g4f
+  aliases: [BIT-pillow-2021-25292, CVE-2021-25292, PYSEC-2021-38]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.PdfParser]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/3bce145966374dd39ce58a6fc0083f8d1890719c
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: PdfParser (reading PDFs, for appending) was introduced in Pillow 5.1.0 (https://github.com/python-pillow/Pillow/commit/6207b44ab1ff4a91d8ddc7579619876d0bb191a4);
+      4.3.0 has neither it nor an equivalent; PdfImagePlugin in 4.3.0 only writes PDFs.
+    refs: [PIL/ and libImaging/ at tag 4.3.0]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The fix (3bce145 / 521dab9) changes the newline regex
+      in the PdfParser class in src/PIL/PdfParser.py. The PDF parser was introduced in commit 6207b44ab1ff4a91d8ddc7579619876d0bb191a4
+      (as pdfParser.py, first released in 5.1.0). Neither PIL/PdfParser.py nor pdfParser.py exists at
+      tag 4.3.0 or in the installed package. The 4.3.0 PdfImagePlugin is a writer only and has no PDF
+      parsing equivalent.'
+  note: 'records disagree: PYSEC-2021-38 include 4.3.0; GHSA-9hx2-hgq2-2g4f do not'
+- advisory: GHSA-9j59-75qj-795w
+  aliases: [BIT-pillow-2022-24303, CVE-2022-24303, PYSEC-2022-168]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.ImageShow.Viewer.show_file, PIL.ImageShow.UnixViewer.show_file]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/ed283d15cab53fc6ef915e865ce73f67348a3610
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: 'No production module imports PIL.ImageShow: shop''s code, Django 2.0 (with its admin) and
+      crispy-forms 1.7.0 never import it, and Pillow 4.3.0 imports it only from Image.show() (not called).
+      It is not in loaded_modules of the sweep or the workload.'
+    refs: [observations/shop/sweep.json loaded_modules, observations/shop/workload.json loaded_modules,
+      'grep of /src and site-packages (django, crispy_forms, PIL)']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fixes (427221e, 10c4f75, 1430321) change how the ImageShow
+      viewers build shell commands that remove the temp file (''rm -f'' through os.system in 4.3.0''s
+      UnixViewer.show_file and MacViewer.get_command). PIL.ImageShow is imported only lazily by PIL.Image
+      (Image.show/_showxv), and only Image.Image.show calls it. Neither the shop code nor Django calls
+      .show(), and PIL.ImageShow is absent from loaded_modules in both observations.'
+- advisory: GHSA-9v9v-9qvf-h2hj
+  aliases: [BIT-pillow-2026-96644, CVE-2026-96644, PYSEC-2026-4343]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/display.c:PyImaging_DrawWmf']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/4cf46bee338304c5c8968fd7f132ba0d40c428b7
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: 'PyImaging_DrawWmf is compiled only on Windows (display.c, #ifdef _WIN32); shop''s image is
+      Linux, and on Linux WmfStubImageFile has no loader for the data.'
+    refs: [display.c (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The over-read is in PyImaging_DrawWmf (display.c),
+      which is compiled only under #ifdef _WIN32 (4.3.0 display.c up to line 791). The default WmfHandler
+      whose load() calls it is defined only if hasattr(Image.core, ''drawwmf''). In the installed Linux
+      build (prb/shop image) Image.core has no drawwmf (checked: False), so neither the native handler
+      nor WmfHandler exists. The fix''s Python change (a DPI check in WmfStubImageFile._open) is not the
+      over-read; without the Windows handler a WMF/EMF opens as a stub that cannot be loaded.'
+- advisory: GHSA-cqhg-xjhh-p8hf
+  aliases: [BIT-pillow-2020-10177, CVE-2020-10177, PYSEC-2020-76]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/FliDecode.c:ImagingFliDecode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/0da1eca7cfcea4ea67692ecec8dfd16837242da2
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: ImagingFliDecode only runs when FLI pixel data is decoded (load()), or never on Image.open.
+      Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The FLI fixes (c88b020, c66d8aa, c5edc36, b4e439d, 8d4f3c0,
+      5b490fc, 088ce4d) all change ImagingFliDecode in FliDecode.c. That native decoder runs only when
+      an FLI image''s pixels are decoded via ImageFile.load. Shop''s only image path is the admin product
+      upload, where Django 2.0 forms.ImageField.to_python calls Image.open() and verify() only. FliImageFile._open/_seek
+      just set the tile, and verify() does not decode. No other code loads stored images: no width/height
+      fields, and templates use .url only. No container whose _open decodes (ICO: PNG/BMP frames) embeds
+      FLI.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-f4w8-cv6p-x6r5
+  aliases: [BIT-pillow-2021-27921, CVE-2021-27921, PYSEC-2021-40]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.BlpImagePlugin.BLP1Decoder._load]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/496245aa4365d0827390bd0b6fbd11287453b3a1
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: BlpImagePlugin (BLP support) was introduced in Pillow 5.1.0 (https://github.com/python-pillow/Pillow/commit/adaa70357662a11cd4b7c0beddaad4e92164c5d9);
+      4.3.0 has neither it nor an equivalent.
+    refs: [PIL/ and libImaging/ at tag 4.3.0]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The advisory concerns the BLP container: the fix adds
+      a bomb check after the embedded JpegImageFile is created in BlpImagePlugin. BlpImagePlugin was added
+      in commit adaa70357662a11cd4b7c0beddaad4e92164c5d9 (Feb 2018, first in 5.1.0). It does not exist
+      at tag 4.3.0 or in the installed package, and 4.3.0 has no other BLP reader. (The same commit''s
+      ICO change is GHSA-95q3-8gr9-gm8w.)'
+- advisory: GHSA-f5g8-5qq7-938w
+  aliases: [BIT-pillow-2020-35653, CVE-2020-35653, PYSEC-2021-69]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.PcxImagePlugin.PcxImageFile._open]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/2f409261eb1228e166868f8f0b5da5cda52e55bf
+  label: reachable
+  evidence:
+    method: observed
+    detail: The admin upload of a PCX image ran PcxImageFile._open (step 'admin upload pcx'), the function
+      the fix changes (it checks the stride the header gives).
+    refs: [observations/shop/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fix changes only PcxImageFile._open: it stops passing the
+      file''s stride (i16(s, 66)) into the tile args and computes it from the size instead. The C decoder
+      is unchanged; the over-read happens in libImaging/PcxDecode.c:ImagingPcxDecode when it uses that
+      stride. PIL.PcxImagePlugin.PcxImageFile._open is in workload.json executed_functions, from the ''admin
+      upload pcx'' step (302), via Django''s forms.ImageField.to_python -> Image.open. Under the function-level
+      rule this is reachable, but the decode where the over-read occurs never runs: uploads are only opened
+      and verified, never loaded.'
+  note: 'vulnerable branch not observed: a header stride smaller than the row; the over-read itself happens
+    in PcxDecode at load(), which shop never runs'
+- advisory: GHSA-g6rj-rv7j-xwp4
+  aliases: [BIT-pillow-2021-28675, CVE-2021-28675, PYSEC-2021-139]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.PsdImagePlugin.PsdImageFile._open, PIL.PsdImagePlugin._layerinfo]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/22e9bee4ef225c0edbb9323f94c26cee0c623497
+  label: reachable
+  evidence:
+    method: observed
+    detail: The admin upload of a PSD image ran PsdImageFile._open and _layerinfo (step 'admin upload
+      psd'); the advisory's DoS is on Image.open, before load.
+    refs: [observations/shop/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fix adds a layer-count sanity check in PsdImagePlugin._layerinfo
+      (called from PsdImageFile._open) and makes reads go through ImageFile._safe_read. The shop admin''s
+      product form (Product.image is a models.ImageField) validates uploads via django.forms.fields.ImageField.to_python,
+      which calls PIL.Image.open + verify(); Image.open tries every registered plugin''s _open. workload.json
+      executed_functions contains PIL.PsdImagePlugin.PsdImageFile._open and PIL.PsdImagePlugin._layerinfo
+      from the ''admin upload psd'' step (POST /admin/shop/product/add/). The bug is in Image.open itself,
+      so open+verify is enough.'
+  note: 'vulnerable branch not observed: a layer count larger than the data block'
+- advisory: GHSA-g842-9rc4-69pw
+  aliases: [BIT-pillow-2026-96637, CVE-2026-96637, PYSEC-2026-4338]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.SpiderImagePlugin.SpiderImageFile.seek]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/7cb0e02389d8aac2a60896a490f572db0b07b841
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: PIL.SpiderImagePlugin.SpiderImageFile.seek is reached only through an explicit seek() in a
+      SPIDER stack (SpiderImageFile._open does not seek), which no production path calls. Shop's only
+      Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python calls Image.open()
+      then verify(), never load(); no ImageField has width/height fields, and no shop, admin or crispy-forms
+      code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open() runs each
+      plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its PNG frame
+      via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha), and
+      WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds Image._decompression_bomb_check after self._open()
+      in SpiderImageFile.seek; in 4.3.0 seek is the same (re-runs _open on a later stack frame, no check),
+      and SpiderImageFile._open never calls seek itself. The project''s code never imports PIL; the only
+      Pillow calls on its production paths are Django 2.0''s forms.ImageField.to_python (Image.open then
+      verify(), nothing else) and get_image_dimensions, which is only reached via ImageFieldFile.width/height
+      or update_dimension_fields, and Product.image has no width_field/height_field and the templates
+      only use product.image.url. Nothing calls seek()/n_frames/ImageSequence on an opened image, so SpiderImageFile.seek
+      has no caller (workload.json shows SpiderImageFile._open ran, seek did not).'
+- advisory: GHSA-gg2r-wvfm-q9rx
+  aliases: [BIT-pillow-2026-112892, CVE-2026-112892]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.MspImagePlugin.MspDecoder.decode]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/5dcb630b9798efd91929cb873d677aeee6ed0bb3
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: PIL.MspImagePlugin.MspDecoder.decode runs only when MSP pixel data is loaded (load()). Shop's
+      only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python calls
+      Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop, admin
+      or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix caps run expansion in MspDecoder.decode (Python
+      decoder, present in 4.3.0 and registered as ''MSP''), which only runs when an MSP (LinS) image''s
+      pixels are loaded via ImageFile.load. Uploads go only through django.forms.fields.ImageField.to_python
+      (Image.open + verify(), no load); MspImageFile._open only sets the tile. The only load() during
+      Image.open in 4.3.0 is IcoImageFile._open, whose frames are always PNG or DIB (IcoFile.frame), never
+      MSP; get_image_dimensions is not reachable (no width/height fields, templates use only .url); project
+      code never imports PIL.'
+- advisory: GHSA-hf64-x4gq-p99h
+  aliases: [BIT-pillow-2020-35655, CVE-2020-35655, PYSEC-2021-71]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/SgiRleDecode.c:ImagingSgiRleDecode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/7e95c63fa7f503f185d3d9eb16b9cee1e54d1e46
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: ImagingSgiRleDecode only runs when SGI pixel data is decoded (load()), or never on Image.open.
+      Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). Native bug in ImagingSgiRleDecode (fix 7e95c63f moves
+      the table-size checks before reading the offset/length tables; the other referenced commit 2f409261
+      is a PCX plugin change for a different CVE). Entry points would be PIL.SgiImagePlugin.SgiImageFile._open
+      then PIL.ImageFile.ImageFile.load. Uploads are only opened and verified by django.forms.fields.ImageField.to_python,
+      never decoded; SgiImageFile._open only sets the tile, the only decode during open is IcoImageFile._open
+      (PNG/DIB frames only), get_image_dimensions has no caller here (no width/height fields, templates
+      use .url), and the project never imports PIL. workload.json shows only PIL.SgiImagePlugin._accept.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-hj69-c76v-86wr
+  aliases: [BIT-pillow-2020-5313, CVE-2020-5313, PYSEC-2020-84]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/FliDecode.c:ImagingFliDecode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/a09acd0decd8a87ccce939d5ff65dab59e7d365b
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: ImagingFliDecode only runs when FLI pixel data is decoded (load()), or never on Image.open.
+      Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). Native bug in ImagingFliDecode (fix adds a bytes < 8 overrun
+      check). Entry points: PIL.FliImagePlugin.FliImageFile._open/_seek then PIL.ImageFile.ImageFile.load;
+      FliImageFile._open calls seek(0), which only sets up the tile, so decoding needs load(). The project''s
+      only Pillow use is Django 2.0 forms.ImageField.to_python (Image.open + verify(), no load); get_image_dimensions
+      is not reached (no width_field/height_field, templates use only product.image.url); the only decode
+      inside Image.open (IcoImageFile._open) handles PNG/DIB frames only.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-hjfx-8p6c-g7gx
+  aliases: [BIT-pillow-2021-28678, CVE-2021-28678, PYSEC-2021-94]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.BlpImagePlugin._BLPBaseDecoder.decode]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/496245aa4365d0827390bd0b6fbd11287453b3a1
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: BlpImagePlugin (BLP support) was introduced in Pillow 5.1.0 (https://github.com/python-pillow/Pillow/commit/adaa70357662a11cd4b7c0beddaad4e92164c5d9);
+      4.3.0 has neither it nor an equivalent.
+    refs: [PIL/ and libImaging/ at tag 4.3.0]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The fix changes BlpImagePlugin (the BLP decoders''
+      reads after seeks). BlpImagePlugin does not exist in Pillow 4.3.0 (no PIL/BlpImagePlugin.py at tag
+      4.3.0, and it is absent from loaded_modules); it was added by commit adaa70357662a11cd4b7c0beddaad4e92164c5d9
+      (''Add support for BLP file format''), first released in 5.1.0. No earlier BLP reader exists in
+      4.3.0.'
+  note: 'records disagree: PYSEC-2021-94 include 4.3.0; GHSA-hjfx-8p6c-g7gx do not'
+- advisory: GHSA-j7hp-h8jx-5ppr
+  aliases: [A-299477569, ASB-A-299477569, CVE-2023-4863, CVE-2023-5129, PYSEC-2026-1794, RUSTSEC-2023-0060,
+    RUSTSEC-2023-0061]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['libwebp:BuildHuffmanTable']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/7beefde6379c7a32a6b1af94b5b5d9a929c71c1e
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: 'The advisory concerns the libwebp that Pillow''s wheels bundle. Shop''s Pillow 4.3.0 was
+      built from the sdist (no wheel for Python 3.8) and bundles no libwebp: PIL/_webp links the image''s
+      own libwebp.so.6 (Debian libwebp6), which is the operating system''s package, not this distribution''s
+      code.'
+    refs: ['ldd PIL/_webp*.so in prb/shop:1aa90f67f455-py3.8', no PIL/.libs or Pillow.libs]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). fix_commit null: the fix is libwebp commit 902bc9190331343b2017211debcec8d2ab87e17a
+      (Pillow PR 7395 only updates the libwebp its wheels bundle), and no libwebp clone is available offline.
+      The advisory against pillow is about the libwebp that Pillow wheels bundle. Here Pillow 4.3.0 was
+      built from source (WHEEL tag cp38-cp38-linux_x86_64, no PIL/.libs or Pillow.libs, RECORD lists no
+      libwebp), and PIL/_webp.so links the Debian system library /usr/lib/x86_64-linux-gnu/libwebp.so.6
+      (libwebp6 0.6.1-2+deb10u2), so the vulnerable code is not in the installed pillow distribution.
+      Caveat: that OS libwebp predates Debian''s CVE-2023-4863 fix (deb10u3) and is reachable: 4.3.0''s
+      WebPImageFile._open calls _webp.WebPDecode at Image.open time, which the admin image upload (forms.ImageField.to_python)
+      runs for a RIFF/WEBP upload; so if the label is meant to follow the libwebp actually loaded, it
+      would be reachable by code-path.'
+  note: WebPImageFile._open decodes uploads through the system libwebp; a libwebp advisory against Debian's
+    package would be another record
+- advisory: GHSA-j7mj-748x-7p78
+  aliases: [CVE-2019-16865, PYSEC-2019-110]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/FliDecode.c:ImagingFliDecode', 'src/libImaging/PcxDecode.c:ImagingPcxDecode',
+      'src/libImaging/SgiRleDecode.c:ImagingSgiRleDecode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/ab52630d0644e42a75eb88b78b9a9d7438a6fbeb
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: These decoders only runs when FLI, PCX or SGI pixel data is decoded (load()), or never on
+      Image.open. Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The referenced fix (''Catch buffer overruns'') adds overrun
+      checks only in the native FLI, PCX and SGI RLE decoders. These run only from ImageFile.load on FLI/PCX/DCX/SGI
+      images. The project''s only Pillow path is django.forms.fields.ImageField.to_python (Image.open
+      + verify()); FliImageFile/PcxImageFile/DcxImageFile/SgiImageFile._open only set tiles (workload
+      shows DcxImageFile._open/seek and PcxImageFile._open ran but no decode), the only decode inside
+      Image.open is IcoImageFile._open (PNG/DIB frames), and get_image_dimensions has no caller (no width/height
+      fields, templates use only .url).'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-m2vv-5vj5-2hm7
+  aliases: [BIT-pillow-2022-45198, CVE-2022-45198, PYSEC-2022-42979]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.GifImagePlugin.GifImageFile._seek]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/884437f8a2b953a0abd2a3b130a87fcfb438092e
+  label: unknown
+  evidence:
+    method: observed
+    detail: The admin upload of a GIF image ran GifImageFile._seek(0) from _open (step 'admin upload gif').
+    refs: [observations/shop/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'disagrees: not-reachable (not-installed). The fix adds Image._decompression_bomb_check(self._size)
+      in GifImageFile._seek right after the branch that grows the image size to a frame''s extents (''if
+      x1 > self.size[0] or y1 > self.size[1]: self._size = max(...)''). That size-growing branch does
+      not exist in 4.3.0''s _seek (it only records dispose_extent); it was introduced by commit 27134340f598e480db9c50799896325a3d5aa7ed
+      (''Expand GIF to include frames with extents outside the image size''), first released in 6.1.0.
+      GifImageFile._seek itself did run (workload.json executed_functions, ''admin upload gif''), so a
+      reading that labels by function name alone would give reachable/observed.'
+  note: 'vulnerable branch not observed: highly compressed frame data is expanded at load(), which shop
+    never runs for GIF; methods disagree (was reachable): unknown'
+- advisory: GHSA-mvg9-xffr-p774
+  aliases: [BIT-pillow-2021-25291, CVE-2021-25291, PYSEC-2021-37]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/TiffDecode.c:ImagingLibTiffDecode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/8b8076bdcb3815be0ef0d279651d8d1342b8ea61
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: Reading tiles through TIFFReadRGBATile was introduced in Pillow 5.3.0 (https://github.com/python-pillow/Pillow/commit/f0436a4ddc954541fa10a531e2d9ea0c5ae2065d);
+      4.3.0 has neither it nor an equivalent.
+    refs: [PIL/ and libImaging/ at tag 4.3.0]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The fix adds a TIFFCheckTile check before TIFFReadRGBATile
+      in the tiled-image branch of ImagingLibTiffDecode. 4.3.0''s libImaging/TiffDecode.c has no tile
+      reading and no TIFFReadRGBA* call at all (it reads scanlines only); the TIFFReadRGBATile path was
+      added by commit e91b851fdc1c914419543f485bdbaa010790719f (''Add reading old-JPEG compressed TIFFs''),
+      first released in 6.0.0.'
+- advisory: GHSA-p43w-g3c5-g5mq
+  aliases: [BIT-pillow-2021-25293, CVE-2021-25293, PYSEC-2021-39]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/SgiRleDecode.c:ImagingSgiRleDecode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/4853e522bddbec66022c0915b9a56255d0188bf9
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: ImagingSgiRleDecode only runs when SGI pixel data is decoded (load()), or never on Image.open.
+      Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). Fix f891baa6 (the copy of 4853e522 that is in 8.1.1) adds
+      end-of-buffer bounds to expandrow/expandrow2 and checks in ImagingSgiRleDecode, all native, all
+      in 4.3.0. They run only when an SGI RLE image is loaded (SgiImagePlugin.SgiImageFile._open then
+      ImageFile.load). The project''s only Pillow path, django.forms.fields.ImageField.to_python, opens
+      and verifies uploads without loading; the only decode during Image.open is IcoImageFile._open (PNG/DIB
+      frames); get_image_dimensions has no caller here; project code never imports PIL.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-p49h-hjvm-jg3h
+  aliases: [BIT-pillow-2020-5312, CVE-2020-5312, PYSEC-2020-83]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/PcxDecode.c:ImagingPcxDecode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/93b22b846e0269ee9594ff71a72bec02d2bea8fd
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: ImagingPcxDecode only runs when PCX pixel data is decoded (load()), or never on Image.open.
+      Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds a P-mode overrun check in native ImagingPcxDecode,
+      reached via PcxImagePlugin.PcxImageFile._open (or DcxImageFile.seek) then ImageFile.load. The admin
+      upload ran PcxImageFile._open and DcxImageFile._open/seek (workload.json) but those only parse the
+      header and set the tile; django.forms.fields.ImageField.to_python calls only Image.open + verify(),
+      never load. No other production path decodes uploads: get_image_dimensions is unreachable (no width/height
+      fields, templates use .url), the decode inside IcoImageFile._open handles PNG/DIB only, and project
+      code never imports PIL.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-p8hx-v2p6-rp84
+  aliases: [BIT-pillow-2026-96636, CVE-2026-96636, PYSEC-2026-4337]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.DcxImagePlugin.DcxImageFile.seek, PIL.MicImagePlugin.MicImageFile.seek, PIL.MpoImagePlugin.MpoImageFile.seek]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/f1acfc54c53502948d0d14121872061df931db48
+  label: reachable
+  evidence:
+    method: observed
+    detail: The admin upload of a DCX image ran DcxImageFile.seek(0) from _open (step 'admin upload dcx').
+    refs: [observations/shop/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fix adds Image._decompression_bomb_check(self.size) after
+      the frame header is re-parsed in DcxImageFile.seek and MpoImageFile.seek (and MicImageFile.seek).
+      In 4.3.0 DcxImageFile.seek re-runs PcxImageFile._open (new size, no check) and DcxImageFile._open
+      calls self.seek(0); workload.json executed_functions contains PIL.DcxImagePlugin.DcxImageFile.seek
+      from the ''admin upload dcx'' step (forms.ImageField.to_python -> Image.open). Vulnerable branch
+      not observed: only seek(0) ran, which Image.open''s own bomb check then covers; nothing in the project
+      seeks to a later frame. (4.3.0''s MpoImageFile.seek does not re-parse the size, so the MPO half
+      is not present in this version.)'
+  note: 'vulnerable branch not observed: seek to a later, oversized frame'
+- advisory: GHSA-pchr-8j38-3x4p
+  aliases: [BIT-pillow-2026-112896, CVE-2026-112896, PYSEC-2026-4334]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/encode.c:PyImaging_LibTiffEncoderNew', PIL.TiffImagePlugin._save]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/d03dc3c587a9b0bdc9e4304d70d59a635a87b742
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'The libtiff encoder runs only when an image is saved as TIFF. Shop never saves, encodes or
+      writes an image: the admin stores the uploaded file''s bytes through Django''s storage, unchanged.
+      Shop''s only Pillow use is the admin''s Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin''s _accept and the matching plugin''s _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert(''RGBA'') and
+      putalpha), and WebPImageFile._open decodes through the system libwebp.'
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix validates ColorMap length in TiffImagePlugin._save
+      and in encode.c:PyImaging_LibTiffEncoderNew, i.e. only on the TIFF save/encode path (the three-plane
+      ColorMap branch itself was added in 7.2.0, d728cd587; 4.3.0 has the generic tuple branch in the
+      same function). shop never saves or re-encodes an image: its only Pillow use is Django 2.0''s forms.ImageField.to_python
+      (Image.open + verify) for Product.image (shop/models.py), and no project module calls Image.save.
+      No PIL save/encoder function appears in workload.json executed_functions or startup_functions. Native
+      code, so evidence is code-path; entry: PIL.TiffImagePlugin._save, PIL.Image.Image.save.'
+  note: 'entry: PIL.Image.Image.save'
+- advisory: GHSA-phj9-mv4w-65pm
+  aliases: [BIT-pillow-2026-55380, CVE-2026-55380, PYSEC-2026-2256]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.GdImageFile.GdImageFile._open]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/f39b0ae6624eb2d7c5c5d651d9bb5fdbd96a8675
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: 'No production module imports PIL.GdImageFile: shop''s code, Django 2.0 (with its admin) and
+      crispy-forms 1.7.0 never import it, and Pillow 4.3.0 imports it only from nothing: GdImageFile is
+      not registered with Image.open. It is not in loaded_modules of the sweep or the workload.'
+    refs: [observations/shop/sweep.json loaded_modules, observations/shop/workload.json loaded_modules,
+      'grep of /src and site-packages (django, crispy_forms, PIL)']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix adds a decompression bomb check to GdImageFile._open,
+      which is only reachable via PIL.GdImageFile.open (the plugin is not registered with Image.register_open).
+      In the installed Pillow 4.3.0 no PIL module imports GdImageFile (grep of site-packages finds it
+      referenced only in itself), Django 2.0 imports only PIL.Image and PIL.ImageFile, and the project''s
+      own code never imports PIL. PIL.GdImageFile is absent from loaded_modules in both sweep.json and
+      workload.json.'
+- advisory: GHSA-pw3c-h7wp-cvhx
+  aliases: [BIT-pillow-2022-22815, CVE-2022-22815, PYSEC-2022-8]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/path.c:path_getbbox', 'src/path.c:alloc_array']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/5543e4e2d409cd9e409bc64cdc77be0af007a31f
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: src/path.c:path_getbbox is reached only through ImagePath.Path and ImageDraw, which no production
+      path calls. Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). path_getbbox is the C method behind ImagePath.Path.getbbox;
+      the companion fix zero-initialises alloc_array, used when building Path objects. In 4.3.0 only ImageDraw2
+      (and ImagePath itself) creates ImagePath.Path objects; neither ImagePath, ImageDraw nor ImageDraw2
+      is in loaded_modules of sweep.json or workload.json, and neither the project nor Django''s image
+      validation (Image.open + verify) draws or builds paths. Native code, so code-path; entry: PIL.ImagePath.Path
+      (Image.core.path), PIL.ImageDraw2.Draw. Companion fix 1e092419b6806495c683043ab3feb6ce264f3b9c (alloc_array
+      calloc) was also read.'
+- advisory: GHSA-q4mp-jvh2-76fj
+  aliases: [BIT-pillow-2022-45199, CVE-2022-45199, PYSEC-2022-42980]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.TiffImagePlugin.TiffImageFile._setup]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/2444cddab2f83f28687c7c20871574acbb6dbcf3
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: Expanding the bits-per-sample tuple by SAMPLESPERPIXEL in TiffImageFile._setup was introduced
+      in Pillow 9.2.0 (https://github.com/python-pillow/Pillow/commit/4dc1a55f658ead6c4e425b2c5f3a39bc485c974d);
+      4.3.0 has neither it nor an equivalent (4.3.0's _setup never reads SAMPLESPERPIXEL).
+    refs: [PIL/ and libImaging/ at tag 4.3.0]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The fix (merge of PR #6700, diffed against first parent)
+      caps samples_per_pixel in TiffImageFile._setup before ''bps_tuple = bps_tuple * samples_per_pixel''.
+      That SAMPLESPERPIXEL-driven tuple expansion was introduced by 4dc1a55f658ead6c4e425b2c5f3a39bc485c974d
+      (''Adjust BITSPERSAMPLE to match SAMPLESPERPIXEL'', first in 9.2.0, as the 9.3.0 release note also
+      states); Pillow 4.3.0''s _setup never reads SAMPLESPERPIXEL (it builds the OPEN_INFO key from BITSPERSAMPLE
+      directly). TiffImageFile._setup did run in workload.json executed_functions (TIFF upload), but the
+      installed version of it does not contain the vulnerable code.'
+  note: 'records disagree: PYSEC-2022-42980 include 4.3.0; GHSA-q4mp-jvh2-76fj do not; TiffImageFile._setup
+    itself ran on the TIFF upload (step ''admin upload tiff''), but 4.3.0''s _setup has none of the code
+    the advisory is about'
+- advisory: GHSA-q5hq-fp76-qmrc
+  aliases: [BIT-pillow-2021-28677, CVE-2021-28677, PYSEC-2021-93]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.EpsImagePlugin.PSFile.readline]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/5a5e6db0abf4e7a638fb1b3408c4e495a096cb92
+  label: reachable
+  evidence:
+    method: observed
+    detail: The admin upload of an EPS image ran PSFile.readline from EpsImageFile._open (step 'admin
+      upload eps'); the advisory's DoS is on _open.
+    refs: [observations/shop/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fix replaces quadratic byte-string accumulation in EpsImagePlugin.PSFile.readline;
+      4.3.0 has the identical vulnerable loop (s = s + c). PIL.EpsImagePlugin.PSFile.readline (with EpsImageFile._open)
+      is in workload.json executed_functions, from the ''admin upload eps'' step: Django admin''s Product
+      add form validates the ImageField with Image.open + verify, which runs the EPS opener on any uploaded
+      file. Path requires a logged-in staff user.'
+  note: 'vulnerable branch not observed: long runs of mixed line endings'
+- advisory: GHSA-r73j-pqj5-w3x7
+  aliases: [BIT-pillow-2026-42310, CVE-2026-42310, PYSEC-2026-2874]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.PdfParser.PdfParser.read_prev_trailer]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/3bf614e4b8615d0ce1d5039efaf6db447fe7c468
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: PdfParser (reading PDFs, for appending) was introduced in Pillow 5.1.0 (https://github.com/python-pillow/Pillow/commit/6207b44ab1ff4a91d8ddc7579619876d0bb191a4);
+      4.3.0 has neither it nor an equivalent; PdfImagePlugin in 4.3.0 only writes PDFs.
+    refs: [PIL/ and libImaging/ at tag 4.3.0]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The fix adds loop detection to PdfParser.PdfParser.read_prev_trailer.
+      PdfParser does not exist in Pillow 4.3.0: the 4.3.0 tag has no PIL/PdfParser.py (only the save-only
+      PdfImagePlugin, which has no trailer parsing) and the installed site-packages PIL folder has no
+      PdfParser; the module first appears in 5.1.0 (c15a0b2fce770e306aad9bafd09fed1528d62288). The advisory''s
+      ''introduced in 4.2.0'' claim does not match the source history.'
+- advisory: GHSA-r7rm-8j6h-r933
+  aliases: [BIT-pillow-2020-5311, CVE-2020-5311, PYSEC-2020-82]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/SgiRleDecode.c:ImagingSgiRleDecode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/a79b65c47c7dc6fe623aadf09aa6192fc54548f3
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: ImagingSgiRleDecode only runs when SGI pixel data is decoded (load()), or never on Image.open.
+      Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds bounds checks to ImagingSgiRleDecode/expandrow/expandrow2,
+      which run only when an SGI RLE image is decoded (ImageFile.load with the sgi_rle decoder). shop''s
+      only image handling is Django''s forms.ImageField (Image.open + verify, no load); ImageFile.verify
+      in 4.3.0 just closes the file, and the only 4.3.0 opener that decodes during _open is IcoImagePlugin,
+      whose frames are PNG or DIB only. No project or Django code calls load() on uploads (no width/height
+      fields, templates use image.url). Native code; entry: PIL.SgiImagePlugin.SgiImageFile._open, PIL.ImageFile.ImageFile.load.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-rwv7-3v45-hg29
+  aliases: [BIT-pillow-2021-25288, CVE-2021-25288, PYSEC-2021-138]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/Jpeg2KDecode.c:j2ku_gray_i']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/3bf5eddb89afdf690eceaa52bc4d3546ba9a5f87
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: The JPEG 2000 unpacker only runs when JPEG 2000 pixel data is decoded (load()), or never on
+      Image.open. Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds component-size checks in j2k_decode_entry
+      to stop the OOB read in j2ku_gray_i, which run only when a JPEG 2000 image is decoded (openjpeg
+      is built in: features jpg_2000=True). Uploads are only opened and verified by Django 2.0''s forms.ImageField
+      (verify does not decode), Jpeg2KImageFile._open only parses the header, and the only decoding opener
+      (IcoImagePlugin) handles PNG/DIB frames only; nothing in the project calls load(). Native code;
+      entry: PIL.Jpeg2KImagePlugin.Jpeg2KImageFile.load, PIL.ImageFile.ImageFile.load.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-vcqg-3p29-xw73
+  aliases: [BIT-pillow-2020-5310, CVE-2020-5310, PYSEC-2020-81]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/TiffDecode.c:ImagingLibTiffDecode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/4e2def2539ec13e53a82e06c4b3daf00454100c4
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: ImagingLibTiffDecode only runs when libtiff-compressed TIFF pixel data is decoded (load()),
+      or never on Image.open. Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds realloc overflow checks to ImagingLibTiffDecode''s
+      tile/strip buffer sizing (that sizing code arrived in 6.0.0, e91b851f; 4.3.0''s ImagingLibTiffDecode
+      is the equivalent decoder entry). It runs only when a TIFF using the libtiff decoder is loaded.
+      TiffImageFile._open/_setup ran for the TIFF upload in workload.json, but they only parse tags; Django''s
+      ImageField calls verify, not load, and no project code decodes images. Native code; entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff,
+      PIL.ImageFile.ImageFile.load.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-vj42-xq3r-hr3r
+  aliases: [BIT-pillow-2020-10994, CVE-2020-10994, PYSEC-2020-79]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/Jpeg2KDecode.c:j2k_decode_entry']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/ff60894d697d1992147b791101ad53a8bf1352e4
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: The JPEG 2000 decoder only runs when JPEG 2000 pixel data is decoded (load()), or never on
+      Image.open. Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The merge (diffed against first parent) adds bounds checks
+      in j2k_decode_entry and j2ku_gray_l, which run only when a JPEG 2000 image is decoded. As for the
+      other Jpeg2KDecode advisories, shop only runs Image.open + verify on uploads through Django''s forms.ImageField;
+      Jpeg2KImageFile._open parses headers only and no production path calls load() on a JPEG 2000 file
+      (IcoImagePlugin''s open-time load handles PNG/DIB frames only). Native code; entry: PIL.Jpeg2KImagePlugin.Jpeg2KImageFile.load,
+      PIL.ImageFile.ImageFile.load.'
+  note: 'entry: PIL.ImageFile.ImageFile.load'
+- advisory: GHSA-vqcj-wrf2-7v73
+  aliases: [BIT-pillow-2020-35654, CVE-2020-35654, PYSEC-2021-70]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/TiffDecode.c:ImagingLibTiffDecode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/eb8c1206d6b170d4e798a00db7432e023853da5c
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: Decoding YCbCr TIFFs through libtiff's RGBA interface (TIFFReadRGBATile/Strip) was introduced
+      in Pillow 5.3.0 (https://github.com/python-pillow/Pillow/commit/f0436a4ddc954541fa10a531e2d9ea0c5ae2065d);
+      4.3.0 has neither it nor an equivalent.
+    refs: [PIL/ and libImaging/ at tag 4.3.0]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix reworks ImagingLibTiffDecode (and ReadTile) for
+      YCbCr files decoded in RGBA mode; the RGBA/ReadTile code postdates 4.3.0, whose equivalent decoder
+      entry is ImagingLibTiffDecode. Either way it only runs when a TIFF is loaded through libtiff. shop''s
+      uploads are only opened and verified by Django''s forms.ImageField (TiffImageFile._open/_setup ran,
+      which parse tags only); nothing calls load() on a TIFF. Native code; entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff,
+      PIL.ImageFile.ImageFile.load.'
+- advisory: GHSA-vx6w-vv9f-6gvg
+  aliases: [BIT-pillow-2026-112899, CVE-2026-112899]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.EpsImagePlugin.Ghostscript]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/3e8cc105588d1dfe062fcada0b6058c1b5f14b65
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: PIL.EpsImagePlugin.Ghostscript is reached only through EpsImageFile.load() (Ghostscript renders
+      the EPS), which no production path calls. Shop's only Pillow use is the admin's Product.image upload.
+      Django 2.0 forms.ImageField.to_python calls Image.open() then verify(), never load(); no ImageField
+      has width/height fields, and no shop, admin or crispy-forms code resizes, saves, draws, filters
+      or converts images. In Pillow 4.3.0, Image.open() runs each plugin's _accept and the matching plugin's
+      _open; only IcoImageFile._open decodes (its PNG frame via the zip decoder, or its BMP frame via
+      the raw decoder, then convert('RGBA') and putalpha), and WebPImageFile._open decodes through the
+      system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds _decompression_bomb_check on the scaled size
+      inside EpsImagePlugin.Ghostscript, which in 4.3.0 is called only from EpsImageFile.load(scale).
+      The EPS upload in the workload ran only EpsImageFile._open and PSFile helpers (workload.json executed_functions;
+      no Ghostscript or EpsImageFile.load), because Django''s forms.ImageField calls verify, not load,
+      and no project code loads or renders images. Ghostscript is also not installed in the image (no
+      gs binary).'
+- advisory: GHSA-w889-685w-c8fh
+  aliases: [BIT-pillow-2026-112900, CVE-2026-112900]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.EpsImagePlugin.Ghostscript]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/a2c363141da31a265dd536c945677db4b64f3ec9
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: PIL.EpsImagePlugin.Ghostscript is reached only through EpsImageFile.load() (Ghostscript renders
+      the EPS), which no production path calls. Shop's only Pillow use is the admin's Product.image upload.
+      Django 2.0 forms.ImageField.to_python calls Image.open() then verify(), never load(); no ImageField
+      has width/height fields, and no shop, admin or crispy-forms code resizes, saves, draws, filters
+      or converts images. In Pillow 4.3.0, Image.open() runs each plugin's _accept and the matching plugin's
+      _open; only IcoImageFile._open decodes (its PNG frame via the zip decoder, or its BMP frame via
+      the raw decoder, then convert('RGBA') and putalpha), and WebPImageFile._open decodes through the
+      system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix makes the input path absolute in EpsImagePlugin.Ghostscript
+      before passing it after -f; 4.3.0''s Ghostscript() uses fp.name the same way. Ghostscript() is called
+      only from EpsImageFile.load, and shop never loads EPS uploads: Django''s forms.ImageField runs Image.open
+      + verify, which ran only EpsImageFile._open (workload.json executed_functions, ''admin upload eps'').'
+- advisory: GHSA-wjx4-4jcj-g98j
+  aliases: [BIT-pillow-2026-42308, CVE-2026-42308, PYSEC-2026-165]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['_imagingft.c:font_getsize', '_imagingft.c:font_render']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/ec8272044d2adfc97a5f4b6e921c1a908318d9cb
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: 'No production module imports PIL._imagingft: shop''s code, Django 2.0 (with its admin) and
+      crispy-forms 1.7.0 never import it, and Pillow 4.3.0 imports it only from ImageFont (also not imported).
+      It is not in loaded_modules of the sweep or the workload.'
+    refs: [observations/shop/sweep.json loaded_modules, observations/shop/workload.json loaded_modules,
+      'grep of /src and site-packages (django, crispy_forms, PIL)']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix (12.2.0, ''Use long for glyph position'' #9518)
+      widens the pen position in src/_imagingft.c:bounding_box_and_anchors; that function does not exist
+      in 4.3.0, whose equivalents tracking the pen position as int are _imagingft.c:font_getsize and font_render
+      (FreeType text rendering, entry PIL.ImageFont.FreeTypeFont.getsize/getmask2). The project''s only
+      Pillow use is Django 2.0''s forms.ImageField.to_python (Image.open + verify) for the admin product
+      image upload, plus the models ImageField check that imports PIL.Image; shop/cart/orders/myshop never
+      import ImageFont or ImageDraw, nor does Django. PIL.ImageFont and PIL._imagingft are absent from
+      loaded_modules in both sweep.json and workload.json. Native code, so code-path only.'
+- advisory: GHSA-wqgw-9xfh-qf2g
+  aliases: [BIT-pillow-2026-128066, CVE-2026-128066]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.TiffImagePlugin.ImageFileDirectory_v2.load, PIL.TiffImagePlugin.TiffImageFile._seek]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/4908edaf7f416616784c7c03d8c1a60153710ffb
+  label: reachable
+  evidence:
+    method: observed
+    detail: The admin upload of a TIFF image ran ImageFileDirectory_v2.load from TiffImageFile._seek (step
+      'admin upload tiff').
+    refs: [observations/shop/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fixes bound the out-of-line tag data that ImageFileDirectory_v2.load
+      reads via ImageFile._safe_read (per IFD, then shared across frames in TiffImageFile._seek); 4.3.0''s
+      load() (PIL/TiffImagePlugin.py ~line 688-717) has the same unbounded _safe_read loop. In workload.json
+      executed_functions, PIL.TiffImagePlugin.ImageFileDirectory_v2.load, TiffImageFile._seek and ImageFile._safe_read
+      ran during the ''admin upload tiff'' step: POST /admin/shop/product/add/ -> Django forms.ImageField.to_python
+      -> PIL.Image.open -> TiffImageFile._open. Any admin-uploaded image goes through this.'
+  note: 'vulnerable branch not observed: overlapping tag data offsets'
+- advisory: GHSA-xcvg-w56q-r89m
+  aliases: [BIT-pillow-2026-128067, CVE-2026-128067]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/TiffDecode.c:ImagingLibTiffEncode']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/53318b50e8e9e85a57d033d4d879e1398d97aeb1
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'ImagingLibTiffEncode runs only when an image is saved as TIFF with libtiff. Shop never saves,
+      encodes or writes an image: the admin stores the uploaded file''s bytes through Django''s storage,
+      unchanged. Shop''s only Pillow use is the admin''s Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin''s _accept and the matching plugin''s _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert(''RGBA'') and
+      putalpha), and WebPImageFile._open decodes through the system libwebp.'
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The bug is in the libtiff save path: TiffImagePlugin._save''s
+      libtiff branch lets tiffinfo/exif tags override geometry and ImagingLibTiffEncode does not check
+      the scanline size (4.3.0 has both: _save at PIL/TiffImagePlugin.py:1373 using the ''libtiff'' encoder,
+      ImagingLibTiffEncode in libImaging/TiffDecode.c:352). The project never saves or re-encodes images:
+      Django 2.0 forms.ImageField.to_python only calls Image.open and verify, and the model ImageField
+      stores the uploaded bytes unchanged through the storage backend; no code in shop/cart/orders/myshop
+      or Django calls Image.save. PIL.TiffImagePlugin._save is not in workload.json executed_functions,
+      consistent with this.'
+  note: 'entry: PIL.Image.Image.save'
+- advisory: GHSA-xgh8-jp6q-p5x8
+  aliases: [BIT-pillow-2026-112901, CVE-2026-112901, PYSEC-2026-4335]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: [PIL.XbmImagePlugin.XbmImageFile._open, PIL.XbmImagePlugin._accept]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/2852a3e3d568997ddec745fc800991f138878f4b
+  label: reachable
+  evidence:
+    method: observed
+    detail: The admin upload of an XBM image ran XbmImageFile._open, which matches the header with the
+      xbm_head regex the fix replaces (step 'admin upload xbm').
+    refs: [observations/shop/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fix replaces the backtracking xbm_head regex match in XbmImageFile._open
+      with line-by-line parsing; 4.3.0 has the same xbm_head pattern (with the overlapping [ \t]+/.*,
+      [^_]* and [\000-\377]* parts) matched over fp.read(512) in _open. workload.json executed_functions
+      contains PIL.XbmImagePlugin.XbmImageFile._open and _accept, run in the ''admin upload xbm'' step
+      via Django forms.ImageField.to_python -> PIL.Image.open on the admin product add form.'
+  note: 'vulnerable branch not observed: a header crafted to backtrack'
+- advisory: GHSA-xj96-63gp-2gmr
+  aliases: [BIT-pillow-2026-59197, CVE-2026-59197, PYSEC-2026-3454]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/libImaging/Filter.c:ImagingExpand', PIL.ImageFilter.RankFilter.__init__]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/cce3bdb867c77a3420261ed1bfdb6b0787ec8fc1
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: src/libImaging/Filter.c:ImagingExpand is reached only through Image.filter() with a RankFilter
+      (ImageFilter), which no production path calls. Shop's only Pillow use is the admin's Product.image
+      upload. Django 2.0 forms.ImageField.to_python calls Image.open() then verify(), never load(); no
+      ImageField has width/height fields, and no shop, admin or crispy-forms code resizes, saves, draws,
+      filters or converts images. In Pillow 4.3.0, Image.open() runs each plugin's _accept and the matching
+      plugin's _open; only IcoImageFile._open decodes (its PNG frame via the zip decoder, or its BMP frame
+      via the raw decoder, then convert('RGBA') and putalpha), and WebPImageFile._open decodes through
+      the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds a size check in ImageFilter.RankFilter.__init__
+      and an overflow check in Filter.c:ImagingExpand; 4.3.0''s RankFilter.filter calls image.expand(size//2,
+      size//2) without a check and ImagingExpand computes the output size unchecked. The project and Django
+      2.0 never apply image filters (their only Pillow calls are Image.open/verify in forms.ImageField.to_python),
+      and PIL.ImageFilter is not in loaded_modules of sweep.json or workload.json. The filter size is
+      also programmer-supplied, not request input.'
+- advisory: GHSA-xrcv-f9gm-v42c
+  aliases: [BIT-pillow-2022-22816, CVE-2022-22816, PYSEC-2022-9]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/path.c:path_getbbox', 'src/path.c:alloc_array']
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/5543e4e2d409cd9e409bc64cdc77be0af007a31f
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: src/path.c:path_getbbox is reached only through ImagePath.Path and ImageDraw, which no production
+      path calls. Shop's only Pillow use is the admin's Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin's _accept and the matching plugin's _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert('RGBA') and putalpha),
+      and WebPImageFile._open decodes through the system libwebp.
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix (PR #5920) switches alloc_array from malloc to
+      calloc and makes path_getbbox handle a zero-length path; both exist in 4.3.0''s path.c (alloc_array
+      line 54, path_getbbox line 317), reached through PIL.ImagePath.Path (and drawing code via PyPath_Flatten).
+      The project and Django 2.0 never create ImagePath.Path objects or draw (only Image.open/verify via
+      forms.ImageField.to_python), and no PIL.ImagePath/ImageDraw module is in loaded_modules of either
+      observation.'
+- advisory: GHSA-xvh5-g6gv-559v
+  aliases: [BIT-pillow-2026-112902, CVE-2026-112902, PYSEC-2026-4363]
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['src/encode.c:PyImaging_LibTiffEncoderNew', PIL.TiffImagePlugin._save]
+    source: fix-diff https://github.com/python-pillow/Pillow/commit/570df030c0d30c2bf5336b2ab59f3902d8ab0b6d
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'The libtiff encoder runs only when an image is saved as TIFF. Shop never saves, encodes or
+      writes an image: the admin stores the uploaded file''s bytes through Django''s storage, unchanged.
+      Shop''s only Pillow use is the admin''s Product.image upload. Django 2.0 forms.ImageField.to_python
+      calls Image.open() then verify(), never load(); no ImageField has width/height fields, and no shop,
+      admin or crispy-forms code resizes, saves, draws, filters or converts images. In Pillow 4.3.0, Image.open()
+      runs each plugin''s _accept and the matching plugin''s _open; only IcoImageFile._open decodes (its
+      PNG frame via the zip decoder, or its BMP frame via the raw decoder, then convert(''RGBA'') and
+      putalpha), and WebPImageFile._open decodes through the system libwebp.'
+    refs: [django/forms/fields.py ImageField.to_python (2.0), PIL/Image.py open (4.3.0), PIL/IcoImagePlugin.py
+        IcoImageFile._open (4.3.0)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The bug is in the libtiff TIFF encoder: PyImaging_LibTiffEncoderNew
+      passes TIFFSetField arguments by Python value shape, reached only by saving as TIFF (TiffImagePlugin._save
+      -> Image._getencoder(''libtiff'')); 4.3.0 has it at encode.c:762. The project never saves or re-encodes
+      images: Django 2.0 forms.ImageField.to_python only does Image.open + verify, and the model ImageField
+      stores the raw uploaded file; nothing in shop/cart/orders/myshop or Django calls Image.save. TiffImagePlugin._save
+      is not in workload.json executed_functions.'
+  note: 'records disagree: PYSEC-2026-4363 include 4.3.0; GHSA-xvh5-g6gv-559v do not; entry: PIL.Image.Image.save'
+- advisory: PYSEC-2023-175
+  aliases: []
+  package: pillow
+  version: 4.3.0
+  vulnerable:
+    scope: function
+    code: ['libwebp:BuildHuffmanTable']
+    source: release-notes https://github.com/python-pillow/Pillow/blob/main/CHANGES.rst#1001-2023-09-15
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: 'The advisory concerns the libwebp that Pillow''s wheels bundle. Shop''s Pillow 4.3.0 was
+      built from the sdist (no wheel for Python 3.8) and bundles no libwebp: PIL/_webp links the image''s
+      own libwebp.so.6 (Debian libwebp6), which is the operating system''s package, not this distribution''s
+      code.'
+    refs: ['ldd PIL/_webp*.so in prb/shop:1aa90f67f455-py3.8', no PIL/.libs or Pillow.libs]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The advisory concerns the libwebp binary bundled in
+      Pillow''s wheels (fixed by upgrading the bundled libwebp to 1.3.2 in the wheel build, not by a commit
+      in the Pillow source repo, so no fix commit to read). The installed Pillow 4.3.0 is not a PyPI wheel:
+      its dist-info WHEEL tag is cp38-cp38-linux_x86_64 (built locally from sdist, as 4.3.0 has no cp38
+      wheels), there is no PIL/.libs or Pillow.libs directory, and ldd shows _webp and _imaging linking
+      the Debian system library /usr/lib/x86_64-linux-gnu/libwebp.so.6 (libwebp6 0.6.1-2+deb10u2), an
+      OS package outside this advisory. So the bundled vulnerable libwebp is not in the installed distribution.
+      (The system libwebp is reachable via WebPImagePlugin._open on an uploaded WebP, but that is a Debian
+      package, not this Pillow advisory.)'
+  note: WebPImageFile._open decodes uploads through the system libwebp; a libwebp advisory against Debian's
+    package would be another record
+- advisory: GHSA-4xh5-x5gv-qwph
+  aliases: [CVE-2025-8869, PYSEC-2026-1795]
+  package: pip
+  version: 23.0.1
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: pip comes from the base image (python:3.8-buster) and the install step; shop's requirements.txt
+      does not pin it, and no production module imports it. The advisory is about extracting downloaded
+      sdists, not code the running application executes.
+    refs: [requirements.txt, observations/shop/workload.json module_distributions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix adds a symlink-target check to pip''s tar extraction (src/pip/_internal/utils/unpacking.py;
+      untar_file in 23.0.1), which runs only when pip installs an sdist. pip is a base-image package:
+      shop''s requirements.txt (Django, django-crispy-forms, olefile, Pillow, pytz) does not pin it, no
+      project file imports pip, and neither sweep.json nor workload.json loaded any pip module (module_distributions
+      has no pip entry). So this is an installer advisory: scope none, note base-image.'
+  note: base-image
+- advisory: GHSA-58qw-9mgm-455v
+  aliases: [CVE-2026-3219, PYSEC-2026-2875]
+  package: pip
+  version: 23.0.1
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: pip comes from the base image (python:3.8-buster) and the install step; shop's requirements.txt
+      does not pin it, and no production module imports it. The advisory is about archives handled while
+      installing, not code the running application executes.
+    refs: [requirements.txt, observations/shop/workload.json module_distributions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix (merge of PR #13870) changes unpack_file in pip/_internal/utils/unpacking.py
+      so that an archive matching both zip and tar is no longer handled as a zip. This is install-time
+      archive handling in pip. pip is not pinned in shop''s requirements.txt, the project does not import
+      it, and no pip module is in either observation''s loaded_modules. Scope none, base-image.'
+  note: base-image
+- advisory: GHSA-6vgw-5pg2-w6jp
+  aliases: [CVE-2026-1703, PYSEC-2026-1796]
+  package: pip
+  version: 23.0.1
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: pip comes from the base image (python:3.8-buster) and the install step; shop's requirements.txt
+      does not pin it, and no production module imports it. The advisory is about unpacking wheels while
+      installing, not code the running application executes.
+    refs: [requirements.txt, observations/shop/workload.json module_distributions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix replaces os.path.commonprefix with commonpath in is_within_directory,
+      which unzip_file/untar_file use when pip extracts a wheel or sdist during installation. That is
+      installer code. pip is an unpinned base-image package here, the project never imports it, and no
+      pip module loaded in sweep.json or workload.json. Scope none, base-image.'
+  note: base-image
+- advisory: GHSA-jp4c-xjxw-mgf9
+  aliases: [CVE-2026-6357, PYSEC-2026-2876]
+  package: pip
+  version: 23.0.1
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: pip comes from the base image (python:3.8-buster) and the install step; shop's requirements.txt
+      does not pin it, and no production module imports it. The advisory is about installing from VCS
+      or local sources, not code the running application executes.
+    refs: [requirements.txt, observations/shop/workload.json module_distributions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix moves pip''s self-update check before wheel installation
+      in the pip CLI (cli/base_command.py, index_command.py, commands/install.py, self_outdated_check.py).
+      It concerns what the pip command does while installing packages, not the running app. pip is unpinned
+      base-image tooling, is not imported by shop, and is absent from both observations'' loaded_modules.
+      Scope none, base-image. The second code entry is my best guess at the 23.0.1 location of handle_pip_version_check
+      and was not checked.'
+  note: base-image
+- advisory: GHSA-mq26-g339-26xf
+  aliases: [CVE-2023-5752, PYSEC-2023-228]
+  package: pip
+  version: 23.0.1
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: pip comes from the base image (python:3.8-buster) and the install step; shop's requirements.txt
+      does not pin it, and no production module imports it. The advisory is about installing from Mercurial
+      URLs, not code the running application executes.
+    refs: [requirements.txt, observations/shop/workload.json module_distributions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix changes Mercurial.get_base_rev_args from [''-r'', rev]
+      to [''-r=rev''], which matters only for `pip install hg+...` VCS checkouts. That is installer behaviour.
+      pip is not pinned by shop''s requirements.txt, is not imported by project code, and loaded no modules
+      in sweep.json or workload.json. Scope none, base-image.'
+  note: base-image
+- advisory: GHSA-qwm4-qh6w-59xr
+  aliases: [CVE-2026-13346, PYSEC-2026-3721]
+  package: pip
+  version: 23.0.1
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: pip comes from the base image (python:3.8-buster) and the install step; shop's requirements.txt
+      does not pin it, and no production module imports it. The advisory is about package URLs from an
+      index, not code the running application executes.
+    refs: [requirements.txt, observations/shop/workload.json module_distributions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix stops Link.filename (pip/_internal/models/link.py) from
+      decoding the URL path twice, and adjusts network/download.py and operations/prepare.py. These run
+      only when pip downloads or installs from an index. pip is unpinned base-image tooling that shop
+      never imports, and neither observation loaded a pip module. Scope none, base-image.'
+  note: base-image
+- advisory: GHSA-wf93-45jw-7689
+  aliases: [CVE-2026-8643, PYSEC-2026-196]
+  package: pip
+  version: 23.0.1
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: pip comes from the base image (python:3.8-buster) and the install step; shop's requirements.txt
+      does not pin it, and no production module imports it. The advisory is about installing console scripts
+      from a wheel, not code the running application executes.
+    refs: [requirements.txt, observations/shop/workload.json module_distributions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). PR #14000 (commit 8eb17848 ''Reject entry point names that escape
+      scripts dir'') adds a scripts-dir containment check to _raise_for_invalid_entrypoint, which PipScriptMaker.make
+      calls during wheel installation. Both exist in 23.0.1. This is install-time code. pip is not pinned
+      by shop, is not imported, and is absent from both observations'' loaded_modules. Scope none, base-image.'
+  note: base-image
+- advisory: GHSA-5rjg-fvgr-3xxf
+  aliases: [BIT-setuptools-2025-47273, CVE-2025-47273, PYSEC-2025-49]
+  package: setuptools
+  version: 57.5.0
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: setuptools comes from the base image (python:3.8-buster) and the install step; shop's requirements.txt
+      does not pin it, and no production module imports it. The advisory is about PackageIndex downloads
+      (easy_install), not code the running application executes.
+    refs: [requirements.txt, observations/shop/workload.json module_distributions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix adds a check in setuptools/package_index.py (PackageIndex._download_url)
+      so that the download filename resolves inside tmpdir. package_index is easy_install''s package downloader.
+      setuptools 57.5.0 is unpinned base-image tooling: shop''s code and its dependencies never import
+      setuptools.package_index. pytz.open_resource only falls back to pkg_resources when a zoneinfo file
+      is missing, and that is a different module. No setuptools or pkg_resources module is in sweep.json
+      or workload.json loaded_modules. Scope none, base-image.'
+  note: base-image
+- advisory: GHSA-cx63-2mw6-8hw5
+  aliases: [BIT-setuptools-2024-6345, CVE-2024-6345, PYSEC-2026-1918]
+  package: setuptools
+  version: 57.5.0
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: setuptools comes from the base image (python:3.8-buster) and the install step; shop's requirements.txt
+      does not pin it, and no production module imports it. The advisory is about package URLs in package_index,
+      not code the running application executes.
+    refs: [requirements.txt, observations/shop/workload.json module_distributions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix (merge of PR #4332) replaces the shell-based _download_svn/_download_git/_download_hg
+      (all present in 57.5.0) with a subprocess-based _download_vcs, reached from PackageIndex._download_url.
+      This is package-download code for easy_install. setuptools is not pinned by shop, and setuptools.package_index
+      is never imported: neither observation''s loaded_modules has any setuptools module. Scope none,
+      base-image.'
+  note: base-image
+- advisory: GHSA-h35f-9h28-mq5c
+  aliases: [BIT-setuptools-2026-59890, CVE-2026-59890, PYSEC-2026-3447]
+  package: setuptools
+  version: 57.5.0
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: setuptools comes from the base image (python:3.8-buster) and the install step; shop's requirements.txt
+      does not pin it, and no production module imports it. The advisory is about MANIFEST.in handling
+      when building sdists, not code the running application executes.
+    refs: [requirements.txt, observations/shop/workload.json module_distributions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix adds Unicode normalization to MANIFEST.in pattern matching
+      (translate_pattern and the FileList exclusion methods in setuptools/command/egg_info.py). This runs
+      only when building an sdist, so it is packaging/build code. shop has no setup.py, does not pin setuptools,
+      and loads no setuptools module in either observation. Scope none, base-image.'
+  note: base-image
+- advisory: GHSA-r9hx-vwmv-q579
+  aliases: [BIT-setuptools-2022-40897, CVE-2022-40897, PYSEC-2022-43012]
+  package: setuptools
+  version: 57.5.0
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: setuptools comes from the base image (python:3.8-buster) and the install step; shop's requirements.txt
+      does not pin it, and no production module imports it. The advisory is about HTML parsing in package_index,
+      not code the running application executes.
+    refs: [requirements.txt, observations/shop/workload.json module_distributions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix tightens the module-level REL regex in setuptools/package_index.py,
+      which find_external_links uses when parsing index HTML (PackageIndex.process_url). This is easy_install''s
+      package-index scraping. setuptools is an unpinned base-image package for shop, setuptools.package_index
+      is never imported by the project or its dependencies, and it is absent from both observations''
+      loaded_modules. Scope none, base-image.'
+  note: base-image
+- advisory: GHSA-xmj3-9gf7-h52w
+  aliases: []
+  package: setuptools
+  version: 57.5.0
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: setuptools comes from the base image (python:3.8-buster) and the install step; shop's requirements.txt
+      does not pin it, and no production module imports it. The advisory is about installing legacy wheels,
+      not code the running application executes.
+    refs: [requirements.txt, observations/shop/workload.json module_distributions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix validates namespace package names in setuptools/wheel.py
+      during legacy wheel-to-egg installation (Wheel.install_as_egg -> _install_as_egg -> _convert_metadata
+      -> _fix_namespace_packages, all present in 57.5.0). It is also Windows-only, while the deployment
+      image is linux/amd64. This is installer code in unpinned base-image setuptools, which shop never
+      imports; setuptools.wheel is not in either observation''s loaded_modules. Scope none, base-image.'
+  note: base-image
+- advisory: GHSA-8rrh-rw8j-w5fx
+  aliases: [CVE-2026-24049, PYSEC-2026-2047]
+  package: wheel
+  version: 0.40.0
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: wheel comes from the base image (python:3.8-buster) and the install step; shop's requirements.txt
+      does not pin it, and no production module imports it. The advisory is about unpacking wheels, not
+      code the running application executes.
+    refs: [requirements.txt, observations/shop/workload.json module_distributions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix changes the chmod after extraction in `wheel unpack` (src/wheel/_commands/unpack.py
+      upstream). The installed 0.40.0 equivalent is wheel.cli.unpack.unpack, which has the unsanitized
+      destination.joinpath(zinfo.filename).chmod added by 934fe177. This is the `wheel unpack` packaging
+      CLI. wheel is unpinned base-image tooling that shop never imports, and no wheel module is in either
+      observation''s loaded_modules. Scope none, base-image.'
+  note: base-image
