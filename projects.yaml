@@ -85,6 +85,9 @@ projects:
     requirements: [requirements.txt]
     settings: hc.settings
     why_tuning: django-compressor rule written against its import sweep
+    also_installs: {packages: [uwsgi], source: "docker/Dockerfile: pip install uwsgi (unpinned), after requirements.txt"}
+    run:
+      server: {command: [uwsgi, --master, --die-on-term, --http-socket, "127.0.0.1:8000", --harakiri, "10", --post-buffering, "4096", --processes, "4", --enable-threads, --threads, "1", --module, "hc.wsgi:application", --thunder-lock, --disable-write-exception, --master-fifo, /tmp/hc-uwsgi.fifo], port: 8000, stop: [sh, -c, "echo q > /tmp/hc-uwsgi.fifo"], source: "docker/uwsgi.ini, which the Dockerfile's CMD starts. Its static-map is set by the workload (UWSGI_STATIC_MAP: the collected files are in its scratch folder); hook-pre-app's migrate runs in the workload's startup(), and the attach-daemon commands (sendalerts, sendreports) in its run(). The master FIFO is added for the graceful stop."}
 
   - name: babybuddy
     repo: https://github.com/babybuddy/babybuddy

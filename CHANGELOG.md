@@ -4,6 +4,10 @@
 
 ### Added
 
+- `projects.yaml`, healthchecks: uWSGI in `also_installs` (its Dockerfile installs it with its
+  own `pip install`, unpinned) and `run.server` from `docker/uwsgi.ini`, stopped with `q` on a
+  master FIFO. The workload ends with `bench_server.serve()`, and both observations are rerun on
+  the new image.
 - `labels/justdjango.yaml`: labels for all 154 advisory targets of the tuning project
   justdjango (Django 2.2, Pillow 6.2.2, sqlparse, requests, urllib3, certifi, idna, oauthlib,
   django-allauth, django-debug-toolbar, and the base image's pip, setuptools and wheel), each with
@@ -112,6 +116,11 @@
 
 ### Fixed
 
+- `workloads/healthchecks.py`: the admin pages failed with `NoReverseMatch` in some runs and not
+  others. Offline `compress`, run in the workload's own process, edits the cached templates it
+  walks (a shallow copy of an `{% if %}` node, then an assignment into its shared conditions
+  list), and which ones depends on the walk order. The Dockerfile runs it in a build step, so the
+  server starts with a fresh cache; the workload now empties the template cache after it.
 - `harness/test_pypi_asof.py` runs with `uv run`, like the other harness tests: it had no
   script header and no main, so `uv run` gave `ModuleNotFoundError: pytest` and ran no test.
 - `harness/site/sitecustomize.py`: a process that ends with `os._exit` records what it loaded.
