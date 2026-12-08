@@ -117,12 +117,12 @@ confirms the scope.
 
 - `observed`: a `vulnerable.code` entry is in a production-shaped observation's
   `executed_functions` (or `loaded_modules` for scope `module`). Only for `reachable`. A call
-  made while the app starts (settings, `django.setup()`, `AppConfig.ready()`, the WSGI import,
-  `migrate`, and import-time calls of what they load) is in `setup_functions` instead, as the
-  workload's `setup()` runs the start-up; cite it there when `detail` names the start-up step
-  that made the call. `setup_functions` also holds the calls setup makes to build fixtures,
-  which are not production paths and are never cited. Scope stays `function` for these: scope
-  `module` is for a bug whose own module-level code is the vulnerable code.
+  made while the app starts (settings, `django.setup()`, `AppConfig.ready()`, `migrate`, the
+  WSGI import, and import-time calls of what they load) is in `startup_functions`, as the
+  workload's `startup()` runs the documented start-up; it is cited like `executed_functions`.
+  `setup_functions` holds the calls that build test data and is never cited. Scope stays
+  `function` for start-up calls: scope `module` is for a bug whose own module-level code is the
+  vulnerable code.
   Processes other than the workload's own, such as the `run.server` server, are recorded by the
   modules they loaded (`processes`, `module_distributions`), not by function. So a
   function-scope label in server code needs `code-path` or `poc-request` evidence.

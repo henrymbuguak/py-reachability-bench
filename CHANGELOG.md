@@ -9,6 +9,11 @@
   is not a build step; a `none` label is `unknown` with evidence `none`. `not-installed` covers
   code introduced after the installed version, cited, once no equivalent is found under another
   name. Configuration-dependent labels say `config: <setting>=<value>` in `note`.
+- Workloads may define `startup()`, the app's documented start-up, run before `setup()`; its
+  calls are recorded in `startup_functions`. `setup()` is left with test data, whose calls stay
+  in `setup_functions` and are never cited by a label, so the two no longer depend on the
+  labeller's judgement. The import sweep and the six tuning workloads are split this way, and
+  their observations rerun.
 - `harness/observe.py`: `setup_functions`, every function called during a workload's `setup()`.
   The profile used to start only with `run()`, so the app's start-up (settings,
   `django.setup()`, `AppConfig.ready()`, the WSGI import, `migrate`) and the import-time calls

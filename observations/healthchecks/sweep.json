@@ -19,7 +19,7 @@
   "repo": "https://github.com/healthchecks/healthchecks",
   "services": [],
   "settings": "hc.settings",
-  "workload_sha256": "276fc95f634ed2979bf29a12798032ae5fa1bc2a64481af591e905926684086c"
+  "workload_sha256": "d7383e1ada3e73480e5ed106c526a280fb068718721042a61822d15abc5ec903"
  },
  "coverage": {
   "files": {
@@ -2897,8 +2897,9 @@
  "processes": [],
  "project": "src",
  "python": "3.9.17",
- "seconds": 1.0,
- "setup_functions": [
+ "seconds": 0.9,
+ "setup_functions": [],
+ "startup_functions": [
   "appconf.base.AppConf.__getattr__",
   "appconf.base.AppConf.__init__",
   "appconf.base.AppConf.configured_data",

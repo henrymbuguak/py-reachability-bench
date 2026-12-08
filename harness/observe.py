@@ -7,15 +7,18 @@ Python 3.5+, so each project runs on the interpreter it was written for.
     python observe.py --project /src --settings myshop.settings \
         --workload /workloads/shop.py --out /out/workload.json
 
-A workload file defines `setup()` (start-up, database, users, fixtures) and `run()` (what
-users do). Every call in both is recorded, each phase in its own field. The output holds:
+A workload file defines `run()` (what users do), `setup()` (test data: users, fixtures) and,
+optionally, `startup()` (the app's documented start-up: settings, django.setup(), migrate,
+collectstatic, the WSGI import), called in the order startup, setup, run. Every call in each is
+recorded, each phase in its own field, so a call made only to build test data is never mistaken
+for start-up. The output holds:
 
 - loaded_modules: every module in sys.modules at the end, setup included, since a module that
   setup loads is loaded in production too, plus what every other Python process loaded.
 - executed_functions: every function called during run(), named `module.Class.function`.
-- setup_functions: every function called during setup(), named the same way: the app's start-up
-  (settings, django.setup(), AppConfig.ready(), the WSGI import, migrate) and import-time calls
-  of what it loads, together with whatever setup does to make fixtures.
+- startup_functions: every function called during startup(), named the same way, import-time
+  calls of what it loads included. Empty if the workload defines no startup().
+- setup_functions: every function called during setup(): test data, never a production path.
 - processes: the other Python processes the run started (a server's master and workers),
   whose loaded modules are included above (harness/site/sitecustomize.py).
 - module_distributions: for each installed distribution, the loaded modules whose files it
@@ -42,9 +45,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench_production as production  # noqa: E402
 
-_SETUP_CALLS = set()  # (filename, firstlineno) of calls during setup()
-_CALLS = set()  # (filename, firstlineno) of calls during run()
-_PHASE = [_SETUP_CALLS]  # where _profile records; switched to _CALLS when run() starts
+_STARTUP_CALLS = set()  # (filename, firstlineno) of calls during startup()
+_SETUP_CALLS = set()  # ... during setup()
+_CALLS = set()  # ... during run()
+_PHASE = [_STARTUP_CALLS]  # where _profile records; switched as each phase starts
 _LINES = {}  # filename -> set of line numbers, project files only
 _PREFIX = [None]  # the project's folder with a trailing separator, set in main()
 
@@ -272,10 +276,14 @@ def main():
     sys.path.insert(0, str(project))
     os.chdir(str(scratch))
     started = time.time()
-    # The profile is on from setup(): a thread started there records into the phase of the call.
+    # The profile is on from startup(): a thread started in one phase records into the current one.
     sys.setprofile(_profile)
     threading.setprofile(_profile)
     try:
+        startup = getattr(workload, "startup", None)
+        if startup is not None:
+            startup(project=project, settings=args.settings, scratch=scratch)
+        _PHASE[0] = _SETUP_CALLS
         state = workload.setup(project=project, settings=args.settings, scratch=scratch)
     except BaseException:
         sys.setprofile(None)
@@ -312,6 +320,7 @@ def main():
         "steps": steps,
         "loaded_modules": loaded,
         "executed_functions": executed_functions(project, _CALLS),
+        "startup_functions": executed_functions(project, _STARTUP_CALLS),
         "setup_functions": executed_functions(project, _SETUP_CALLS),
         "coverage": coverage(project, loaded),
         "module_distributions": module_distributions(files),
