@@ -114,6 +114,10 @@ wheel bundles), the trace cannot see it: observations name Python functions only
 - `poc-request` and `fix-test-trace` for native code run in their own observation whose `run()`
   sends only the one input (or runs only the one test), so every entry point recorded is
   attributable to it; `result` names the entry points seen.
+- Prefer a second method that shows the vulnerable behaviour itself over entry points seen: a
+  `fix-test-trace` whose regression test fails on the installed version (the crash, overread or
+  hang the fix prevents), with `result` giving the failure. Entry points seen show the path, not
+  the bug.
 
 ## Evidence
 
