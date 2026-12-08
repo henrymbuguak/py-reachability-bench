@@ -4,6 +4,11 @@
 
 ### Added
 
+- `labels/README.md`: base-image packages (pip, setuptools, wheel when unpinned) get scope `none`
+  for packaging advisories, noted `base-image`, and the build-step rule says installing packages
+  is not a build step; a `none` label is `unknown` with evidence `none`. `not-installed` covers
+  code introduced after the installed version, cited, once no equivalent is found under another
+  name. Configuration-dependent labels say `config: <setting>=<value>` in `note`.
 - `labels/README.md`, "Native code": a bug in compiled code is named `path.c:function` (or
   `<library>:function` for a bundled library), its Python entry points go in `note`, and its
   evidence is `code-path` or `poc-request`, never `observed`, since the trace sees Python only.

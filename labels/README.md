@@ -82,7 +82,22 @@ production path.
 **Build and release steps** the documented deployment runs are production paths too: a
 Dockerfile `RUN` step (`collectstatic`, `compress`), a release phase, an entrypoint's `migrate`.
 That code runs as part of every deployment. A label that rests on such a step says so in `note`
-(`build-time: <step>`), so results can be reported with and without them.
+(`build-time: <step>`), so results can be reported with and without them. Installing the
+project's packages is not such a step: the build-step rule covers the project's own commands
+and the code they run, not the installer that puts packages in place (next paragraph).
+
+**Base-image packages.** pip, setuptools and wheel come with the base image (and other
+installer tooling with the install step) whether or not the project names them. When a project
+does not pin such a package in its requirements, an advisory about installing or building
+packages with it (a downloaded archive, an index URL, a VCS checkout, sdist or wheel handling)
+gets scope `none`, with `note: base-image`. If the project pins the package, or a production
+module imports the vulnerable module (an app that imports `pkg_resources` at run time, say), the
+advisory is labelled like any other.
+
+**Configuration.** A label that holds only under the project's documented configuration (`DEBUG`,
+an optional setting, a feature flag, the database backend) says so in `note`, as
+`config: <setting>=<value>` (for example `config: DEBUG=True`), so it can be revisited if the
+configuration changes.
 
 **Function level.** A label says whether `vulnerable.code` runs, not whether the bug can be
 exploited. If a function in `code` ran, the label is `reachable` even when the branch the fix
@@ -93,7 +108,9 @@ Whether the branch can be reached is a different question, and the label does no
 `vulnerable.scope` is `module` when the bug runs at import time (then `code` lists modules,
 read against `loaded_modules`), and `none` when the advisory is not about code a running
 application executes (packaging, a build script); `none` labels are reported separately and
-count neither way.
+count neither way. A `none` label has `label: unknown` and `evidence.method: none`, with `detail`
+saying why the advisory is not about code the running application executes; its second method
+confirms the scope.
 
 **Native code.** When the bug is in compiled code (a C extension's source, or a native library a
 wheel bundles), the trace cannot see it: observations name Python functions only. Then:
@@ -134,8 +151,13 @@ wheel bundles), the trace cannot see it: observations name Python functions only
   Processes other than the workload's own, such as the `run.server` server, are recorded by the
   modules they loaded (`processes`, `module_distributions`), not by function. So a
   function-scope label in server code needs `code-path` or `poc-request` evidence.
-- `not-installed`: the vulnerable module is not in the installed distribution (an optional
-  extra, another platform's file). Only for `not-reachable`.
+- `not-installed`: the vulnerable code is not in the installed distribution: an optional extra,
+  another platform's file, or code introduced after the installed version. For the last,
+  `detail` cites where it was introduced (the commit or release that added it). A fixed
+  function's name missing from the installed version is not enough on its own: first look for
+  the installed version's equivalent (code that did the same job under another name or in
+  another place, before a refactor), and if there is one, label against it, naming it in
+  `code` and saying so in `note`. Only for `not-reachable`.
 - `not-importable`: nothing in the project's production modules, nor any package they import,
   can import the vulnerable module; `detail` gives the search. Only for `not-reachable`.
 - `code-path`: reading the project's code at the commit shows a path from an entry point to the
