@@ -846,12 +846,12 @@ labels:
     source: fix-diff https://github.com/python-pillow/Pillow/commit/392ee6f0d19a4adb766a63e9a99f3c28193b8d31
   label: unknown
   evidence:
-    method: code-path
-    detail: 'An admin upload of an ICO whose frame is a BMP reaches it: IcoImageFile._open calls load(),
-      IcoFile.frame opens the frame as DibImageFile (tile ''raw'', decoded by ImagingRawDecode), builds
-      the AND/alpha mask with Image.frombuffer(..., ''raw'', ...), converts the frame with convert(''RGBA'')
-      and applies putalpha. Django''s ImageField.to_python runs Image.open() on every upload. The raw
-      decoder is ImagingRawDecode.'
+    method: none
+    detail: 'First reader: reachable (code-path). An admin upload of an ICO whose frame is a BMP reaches
+      it: IcoImageFile._open calls load(), IcoFile.frame opens the frame as DibImageFile (tile ''raw'',
+      decoded by ImagingRawDecode), builds the AND/alpha mask with Image.frombuffer(..., ''raw'', ...),
+      converts the frame with convert(''RGBA'') and applies putalpha. Django''s ImageField.to_python runs
+      Image.open() on every upload. The raw decoder is ImagingRawDecode.'
     refs: ['PIL/IcoImagePlugin.py IcoImageFile._open, IcoFile.frame (4.3.0)', django/forms/fields.py ImageField.to_python
         (2.0)]
   second_method:
@@ -865,7 +865,7 @@ labels:
       ICO frames (PNG or DIB with fixed BMP rawmodes). Entry: PIL.Image.frombytes / PIL.Image.Image.frombytes
       with rawmode P;2L or P;4L.'
   note: 'entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.ImageFile.ImageFile.load; vulnerable branch not
-    reached: the P;2L and P;4L rawmodes, which BMP frames do not use; methods disagree (was reachable):
+    observed: the P;2L and P;4L rawmodes, which BMP frames do not use; methods disagree (was reachable):
     unknown'
 - advisory: GHSA-45hq-cxwh-f6vc
   aliases: [BIT-pillow-2026-55379, CVE-2026-55379, PYSEC-2026-2255]
@@ -1130,7 +1130,7 @@ labels:
       this path passes stride 0, and the McIdas mmap path (ImageFile.load from a filename with a small
       positive stride) is never called because uploads are only opened and verified. entry: PIL.IcoImagePlugin.IcoFile.frame,
       PIL.Image.frombuffer.'
-  note: 'entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.frombuffer; vulnerable branch not reached:
+  note: 'entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.frombuffer; vulnerable branch not observed:
     a stride smaller than a row (ICO passes stride 0, which is computed)'
 - advisory: GHSA-6r8x-57c9-28j4
   aliases: [BIT-pillow-2026-59199, CVE-2026-59199, PYSEC-2026-3451]
@@ -1193,7 +1193,7 @@ labels:
       alpha.convert(''L'') in putalpha). Vulnerable branch not reached: the ''conversion not supported''
       message with an attacker-sized mode string, since the target modes here are fixed (''RGBA'', ''L'').
       Not observed: the workload''s ICO used a PNG frame. entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.Image.convert.'
-  note: 'entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.Image.convert; vulnerable branch not reached:
+  note: 'entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.Image.convert; vulnerable branch not observed:
     the overflow needs mode strings the caller controls; ICO passes fixed modes'
 - advisory: GHSA-77gc-v2xv-rvvh
   aliases: [BIT-pillow-2021-25287, CVE-2021-25287, PYSEC-2021-137]
@@ -1880,8 +1880,8 @@ labels:
       WebPImageFile._open calls _webp.WebPDecode at Image.open time, which the admin image upload (forms.ImageField.to_python)
       runs for a RIFF/WEBP upload; so if the label is meant to follow the libwebp actually loaded, it
       would be reachable by code-path.'
-  note: WebPImageFile._open decodes uploads through the system libwebp; a libwebp advisory against Debian's
-    package would be another record
+  note: 'system-library: libwebp6 0.6.1-2+deb10u2 (Debian); WebPImageFile._open decodes uploads through
+    it'
 - advisory: GHSA-j7mj-748x-7p78
   aliases: [CVE-2019-16865, PYSEC-2019-110]
   package: pillow
@@ -1924,8 +1924,9 @@ labels:
     source: fix-diff https://github.com/python-pillow/Pillow/commit/884437f8a2b953a0abd2a3b130a87fcfb438092e
   label: unknown
   evidence:
-    method: observed
-    detail: The admin upload of a GIF image ran GifImageFile._seek(0) from _open (step 'admin upload gif').
+    method: none
+    detail: 'First reader: reachable (observed). The admin upload of a GIF image ran GifImageFile._seek(0)
+      from _open (step ''admin upload gif'').'
     refs: [observations/shop/workload.json executed_functions]
   second_method:
     method: second-reader
@@ -2634,8 +2635,8 @@ labels:
       OS package outside this advisory. So the bundled vulnerable libwebp is not in the installed distribution.
       (The system libwebp is reachable via WebPImagePlugin._open on an uploaded WebP, but that is a Debian
       package, not this Pillow advisory.)'
-  note: WebPImageFile._open decodes uploads through the system libwebp; a libwebp advisory against Debian's
-    package would be another record
+  note: 'system-library: libwebp6 0.6.1-2+deb10u2 (Debian); WebPImageFile._open decodes uploads through
+    it'
 - advisory: GHSA-4xh5-x5gv-qwph
   aliases: [CVE-2025-8869, PYSEC-2026-1795]
   package: pip

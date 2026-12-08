@@ -136,6 +136,14 @@ wheel bundles), the trace cannot see it: observations name Python functions only
   hang the fix prevents), with `result` giving the failure. Entry points seen show the path, not
   the bug.
 
+**Operating-system libraries.** An advisory about a native library that the package's wheels
+bundle is about that bundled copy. When the installed package bundles no copy (built from the
+sdist, or a wheel without it) and links the operating system's library instead, the label is
+`not-reachable` with evidence `not-installed`: the vulnerable copy is not installed, and the
+system library belongs to the OS package, which has its own advisories. `note` says
+`system-library: <package> <version> (Debian)`, the OS package and version the extension links,
+so the library's own advisories can be checked against it.
+
 ## Evidence
 
 `evidence.method` is one of:
