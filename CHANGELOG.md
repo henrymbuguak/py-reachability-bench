@@ -4,6 +4,11 @@
 
 ### Added
 
+- `labels/healthchecks.yaml`: labels for all 93 advisory targets of the tuning project
+  healthchecks (Django 3.2, cryptography, sqlparse, requests, urllib3, certifi, idna, future,
+  uWSGI, and the base image's pip, setuptools and wheel), each with a second method (an
+  independent second reader). 26 reachable, 45 not-reachable, 22 unknown; nine labels are
+  unknown because the two methods disagree.
 - `projects.yaml` and `workloads/healthchecks.py`: healthchecks runs on PostgreSQL, as its
   Docker deployment does (`docker/.env` sets `DB=postgres`; docker-compose starts `postgres:12`),
   with a `postgres:12.7` service; the workload used to override the database to SQLite. The
