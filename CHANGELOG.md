@@ -9,6 +9,10 @@
   is not a build step; a `none` label is `unknown` with evidence `none`. `not-installed` covers
   code introduced after the installed version, cited, once no equivalent is found under another
   name. Configuration-dependent labels say `config: <setting>=<value>` in `note`.
+- `labels/README.md`, "Native code": a bug in compiled code is named `path.c:function` (or
+  `<library>:function` for a bundled library), its Python entry points go in `note`, and its
+  evidence is `code-path` or `poc-request`, never `observed`, since the trace sees Python only.
+  A native-code `poc-request` or `fix-test-trace` runs alone in its own observation.
 - Workloads may define `startup()`, the app's documented start-up, run before `setup()`; its
   calls are recorded in `startup_functions`. `setup()` is left with test data, whose calls stay
   in `setup_functions` and are never cited by a label, so the two no longer depend on the
