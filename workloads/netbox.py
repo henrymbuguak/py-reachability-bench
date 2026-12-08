@@ -22,8 +22,7 @@ from bench_images import FORMATS, make_images  # observe.py puts this folder on 
 APPS = ("circuits", "dcim", "extras", "ipam", "tenancy", "users", "virtualization")
 
 
-def setup(project, settings, scratch):
-    images = make_images(scratch)
+def startup(project, settings, scratch):
     (scratch / "eval_settings.py").write_text(
         "from {} import *  # noqa\n"
         "MEDIA_ROOT = {!r}\n"
@@ -42,6 +41,11 @@ def setup(project, settings, scratch):
 
     call_command("migrate", verbosity=0)
     import netbox.wsgi  # noqa: F401 - gunicorn netbox.wsgi
+
+
+def setup(project, settings, scratch):
+    """Before observation, after start-up: test data."""
+    images = make_images(scratch)
     from django.contrib.auth.models import User
     from users.models import Token
 

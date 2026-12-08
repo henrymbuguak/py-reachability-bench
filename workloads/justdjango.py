@@ -15,8 +15,7 @@ from pathlib import Path
 from bench_images import FORMATS, make_images  # observe.py puts this folder on sys.path
 
 
-def setup(project, settings, scratch):
-    images = make_images(scratch)
+def startup(project, settings, scratch):
     # python-decouple reads these from the environment; the values are placeholders
     os.environ.update(
         SECRET_KEY="eval-only-not-secret",
@@ -42,6 +41,11 @@ def setup(project, settings, scratch):
     from django.core.management import call_command  # noqa: PLC0415
 
     call_command("migrate", verbosity=0)
+
+
+def setup(project, settings, scratch):
+    """Before observation, after start-up: test data."""
+    images = make_images(scratch)
     from django.contrib.auth import get_user_model  # noqa: PLC0415
     from core.models import Coupon, Item  # noqa: PLC0415
 

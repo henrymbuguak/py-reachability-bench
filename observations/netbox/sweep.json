@@ -19,7 +19,7 @@
   "repo": "https://github.com/netbox-community/netbox",
   "services": [],
   "settings": "netbox.settings",
-  "workload_sha256": "276fc95f634ed2979bf29a12798032ae5fa1bc2a64481af591e905926684086c"
+  "workload_sha256": "d7383e1ada3e73480e5ed106c526a280fb068718721042a61822d15abc5ec903"
  },
  "coverage": {
   "files": {
@@ -6409,8 +6409,9 @@
  "processes": [],
  "project": "netbox",
  "python": "3.6.15",
- "seconds": 4.2,
- "setup_functions": [
+ "seconds": 3.9,
+ "setup_functions": [],
+ "startup_functions": [
   "Crypto.Cipher._mode_ccm.enum",
   "Crypto.Cipher._mode_gcm._build_impl",
   "Crypto.Cipher._mode_gcm._get_ghash_clmul",

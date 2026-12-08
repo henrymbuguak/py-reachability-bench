@@ -20,7 +20,7 @@ import re
 import sys
 
 
-def setup(project, settings, scratch):
+def startup(project, settings, scratch):
     (scratch / "eval_settings.py").write_text(
         "from {} import *  # noqa\n"
         "DEBUG = False\n"
@@ -62,6 +62,9 @@ def setup(project, settings, scratch):
     call_command("compress", verbosity=0)
     import hc.wsgi  # noqa: F401 - uwsgi.ini: module = hc.wsgi:application
 
+
+def setup(project, settings, scratch):
+    """Before observation, after start-up: test data."""
     from django.contrib.auth.models import User
     from hc.accounts.models import Profile, Project
 
