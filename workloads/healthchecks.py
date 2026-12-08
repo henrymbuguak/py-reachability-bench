@@ -66,6 +66,8 @@ def startup(project, settings, scratch):
     # edits the cached templates it walks (it copies an {% if %} node shallowly, then assigns
     # into its conditions list); which templates depends on the walk order, so pages such as
     # the admin's failed some runs and not others. Empty the cache, as a new process would.
+    # This reset is the harness's, not the app's: the Loader.reset calls it records in
+    # startup_functions are never cited by a label.
     from django.template import engines
 
     for engine in engines.all():
