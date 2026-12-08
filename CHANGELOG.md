@@ -4,6 +4,11 @@
 
 ### Added
 
+- `labels/README.md`: base-image packages (pip, setuptools, wheel when unpinned) get scope `none`
+  for packaging advisories, noted `base-image`, and the build-step rule says installing packages
+  is not a build step; a `none` label is `unknown` with evidence `none`. `not-installed` covers
+  code introduced after the installed version, cited, once no equivalent is found under another
+  name. Configuration-dependent labels say `config: <setting>=<value>` in `note`.
 - `harness/observe.py`: `setup_functions`, every function called during a workload's `setup()`.
   The profile used to start only with `run()`, so the app's start-up (settings,
   `django.setup()`, `AppConfig.ready()`, the WSGI import, `migrate`) and the import-time calls
