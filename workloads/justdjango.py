@@ -1,9 +1,9 @@
 """Workload for justdjango/django-ecommerce at 260952e7 (Django 2.2, allauth, debug toolbar).
 
 A visitor browses, signs up, fills a cart, checks out, applies a coupon and asks for a refund;
-an admin logs in and uploads item images in every format. Payment is left out: it calls Stripe
-over the network. Settings are the project's own development settings (DEBUG on, debug toolbar
-on), so the most code loads.
+pays (the Stripe call runs through requests and urllib3 and fails at connect, as the network is
+off); an admin logs in and uploads item images in every format. Settings are the project's own
+development settings (DEBUG on, debug toolbar on), so the most code loads.
 """
 
 from __future__ import annotations
@@ -105,6 +105,10 @@ def run(project, settings, scratch, state):
              "payment_option": "S"},
         ),
     )
+    step("payment form", lambda: visitor.get("/payment/stripe/"))
+    # the network is off: the Stripe call goes through requests and urllib3 and fails at
+    # connect, which PaymentView reports as a network error
+    step("payment", lambda: visitor.post("/payment/stripe/", {"stripeToken": "tok_visa"}))
     step("coupon", lambda: visitor.post("/add-coupon/", {"code": "SAVE5"}))
     step("bad coupon", lambda: visitor.post("/add-coupon/", {"code": "NOPE"}))
     step("refund form", lambda: visitor.get("/request-refund/"))
@@ -115,7 +119,32 @@ def run(project, settings, scratch, state):
             {"ref_code": "abc", "message": "Too small", "email": "ann@example.com"},
         ),
     )
+    # an e-mail address whose domain is an IP literal, which EmailValidator checks as an address
+    step(
+        "refund ip-literal email",
+        lambda: visitor.post(
+            "/request-refund/",
+            {"ref_code": "abc", "message": "Too small", "email": "ann@[127.0.0.1]"},
+        ),
+    )
     step("remove from cart", lambda: visitor.get("/remove-from-cart/red-shirt/"))
+
+    # The development settings show the debug toolbar on every request (SHOW_TOOLBAR_CALLBACK
+    # returns True). Its SQL panel's select view, posted to as the panel does: the form's hash
+    # is HMAC(SECRET_KEY, sql + params), the value the toolbar puts in the page it renders.
+    def toolbar_select():
+        import hashlib  # noqa: PLC0415
+        import hmac  # noqa: PLC0415
+
+        from django.conf import settings as conf  # noqa: PLC0415
+
+        sql, params = 'SELECT "core_item"."title" FROM "core_item"', "[]"
+        mac = hmac.new(conf.SECRET_KEY.encode(), (sql + params).encode(), hashlib.sha1)
+        return visitor.post("/__debug__/sql_select/",
+                            {"sql": sql, "raw_sql": sql, "params": params, "alias": "default",
+                             "duration": "1.0", "hash": mac.hexdigest()})
+
+    step("debug toolbar sql select", toolbar_select)
 
     step("admin login form", lambda: admin.get("/admin/login/"))
     step(
@@ -136,4 +165,6 @@ def run(project, settings, scratch, state):
                      "slug": "up-" + fmt, "description": "x", "image": image},
                 ),
             )
+    # an uploaded image, served by static(MEDIA_URL) as the DEBUG urlconf adds it
+    step("media file", lambda: visitor.get("/media/upload.png"))
     return steps

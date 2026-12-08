@@ -4,6 +4,20 @@
 
 ### Added
 
+- `labels/justdjango.yaml`: labels for all 154 advisory targets of the tuning project
+  justdjango (Django 2.2, Pillow 6.2.2, sqlparse, requests, urllib3, certifi, idna, oauthlib,
+  django-allauth, django-debug-toolbar, and the base image's pip, setuptools and wheel), each with
+  a second method (an independent second reader). 36 reachable, 96 not-reachable, 22 unknown;
+  six labels are unknown because the two methods disagree.
+- `labels/README.md`, "Data a package ships": an advisory about data, such as a CA certificate in
+  certifi's bundle, names the file and entry in `code` (`certifi/cacert.pem:<name>`) and is
+  `reachable` only when a production path verifies TLS against that file.
+- `labels/README.md`, "Documented settings": when a project ships production settings that no
+  documented command uses, the run uses the documented settings, and every label that depends on
+  a difference between the two carries a `config:` note for each setting it depends on.
+- `workloads/justdjango.py`: the Stripe payment (through requests and urllib3, failing at
+  connect with the network off), the debug toolbar's SQL select view, a refund with an IP-literal
+  e-mail domain, and an uploaded media file served by the DEBUG urlconf. Observation rerun.
 - `labels/shop.yaml`: labels for all 110 advisory targets of the tuning project shop (Django
   2.0, Pillow 4.3.0, and the base image's pip, setuptools and wheel), each with a second method
   (an independent second reader). 16 reachable, 78 not-reachable, 16 unknown; two labels are
