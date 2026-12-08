@@ -12,6 +12,9 @@
 - `labels/README.md`, "Data a package ships": an advisory about data, such as a CA certificate in
   certifi's bundle, names the file and entry in `code` (`certifi/cacert.pem:<name>`) and is
   `reachable` only when a production path verifies TLS against that file.
+- `labels/README.md`, "Documented settings": when a project ships production settings that no
+  documented command uses, the run uses the documented settings, and every label that depends on
+  a difference between the two carries a `config:` note for each setting it depends on.
 - `workloads/justdjango.py`: the Stripe payment (through requests and urllib3, failing at
   connect with the network off), the debug toolbar's SQL select view, a refund with an IP-literal
   e-mail domain, and an uploaded media file served by the DEBUG urlconf. Observation rerun.

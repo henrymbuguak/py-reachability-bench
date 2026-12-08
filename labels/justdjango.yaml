@@ -196,8 +196,7 @@ labels:
       runserver; manage.py defaults to djecommerce.settings.development, the harness''s settings) uses
       that config. Caveat: djecommerce/settings/production.py does list UserAttributeSimilarityValidator,
       so under those settings the signup path would reach validate (reachable by code-path).'
-  note: 'config: settings=djecommerce.settings.development (manage.py''s default, and the README''s runserver);
-    config: AUTH_PASSWORD_VALIDATORS unset (empty)'
+  note: 'config: AUTH_PASSWORD_VALIDATORS=[]'
 - advisory: GHSA-68w8-qjq3-2gfm
   aliases: [BIT-django-2021-33203, CVE-2021-33203, PYSEC-2021-98]
   package: django
@@ -319,8 +318,7 @@ labels:
       (the ''bad coupon'' step, response_for_exception executed) was rendered as the DEBUG technical 500
       page. Vulnerable branch not observed: the key is the fixed literal 0, not a crafted key; the project''s
       own templates do not use dictsort.'
-  note: 'config: settings=djecommerce.settings.development (manage.py''s default, and the README''s runserver);
-    config: DEBUG=True; vulnerable branch not observed: a sort key taken from the request'
+  note: 'config: DEBUG=True; vulnerable branch not observed: a sort key taken from the request'
 - advisory: GHSA-8cjm-8mp7-r2xf
   aliases: [BIT-django-2026-8404, CVE-2026-8404, PYSEC-2026-201]
   package: django
@@ -492,7 +490,7 @@ labels:
       Neither base.py nor development.py sets CACHES, so Django''s default LocMemCache is used. No project
       or installed-package code names the filebased backend or FileBasedCache; the only hit is its own
       class definition. The module is not in loaded_modules and _createdir is in neither observation.'
-  note: 'config: CACHES unset (LocMemCache)'
+  note: 'config: CACHES={} (the default, LocMemCache)'
 - advisory: GHSA-frmv-pr5f-9mcr
   aliases: [BIT-django-2025-64459, CVE-2025-64459, PYSEC-2025-108]
   package: django
@@ -773,7 +771,9 @@ labels:
   label: reachable
   evidence:
     method: observed
-    detail: URL resolution ran RegexPattern.match and _route_to_regex on every request.
+    detail: URL resolution ran RegexPattern.match and _route_to_regex. RegexPattern.match runs for allauth
+      0.39.1's routes, which are url(r'^signup/$', ...) patterns ending in $ and included under accounts/
+      whatever DEBUG is (the signup and login steps); _route_to_regex runs for every path() route.
     refs: [observations/justdjango/workload.json executed_functions]
   second_method:
     method: second-reader
@@ -948,8 +948,7 @@ labels:
       SQLSelectForm.clean_hash, make_hash and clean_raw_sql are in workload.json executed_functions (step
       ''debug toolbar sql select'', status 200). The project''s settings module djecommerce.settings.development
       installs the toolbar, mounts /__debug__/ when DEBUG, and SHOW_TOOLBAR_CALLBACK always returns True.'
-  note: 'config: settings=djecommerce.settings.development (manage.py''s default, and the README''s runserver);
-    config: DEBUG=True'
+  note: 'config: DEBUG=True; config: INSTALLED_APPS+=debug_toolbar'
 - advisory: GHSA-65pc-fj4g-8rjx
   aliases: [CVE-2026-45409, PYSEC-2026-215]
   package: idna
@@ -3637,8 +3636,8 @@ labels:
       (django.db.backends.sqlite3.introspection get_constraints -> sqlparse.parse during some migrate
       schema operations; BaseDatabaseOperations.prepare_sql_script for RunSQL), so there is no positive
       argument for absence either.'
-  note: 'config: settings=djecommerce.settings.development (manage.py''s default, and the README''s runserver);
-    methods disagree (was not-reachable): unknown'
+  note: 'config: DATABASES.default.ENGINE=django.db.backends.sqlite3; methods disagree (was not-reachable):
+    unknown'
 - advisory: GHSA-2m57-hf25-phgg
   aliases: [CVE-2024-4340, PYSEC-2026-1940]
   package: sqlparse
@@ -3666,8 +3665,7 @@ labels:
       -> TokenList.__init__/__str__ (SQL panel on every request and the /__debug__/sql_select/ step, status
       200). The deeply nested-group branch is not observed: reformat_sql does not enable grouping, so
       nesting depth stays shallow.'
-  note: 'config: settings=djecommerce.settings.development (manage.py''s default, and the README''s runserver);
-    vulnerable branch not observed: a heavily nested statement'
+  note: 'config: INSTALLED_APPS+=debug_toolbar; vulnerable branch not observed: a heavily nested statement'
 - advisory: GHSA-3496-9g83-7v6x
   aliases: [CVE-2026-59894, PYSEC-2026-3696]
   package: sqlparse
@@ -3697,7 +3695,6 @@ labels:
       the project''s code finds no caller passing output_format or using these filters; Django uses sqlparse.format(strip_comments=True)/split/parse
       and debug_toolbar uses a custom FilterStack and format(reindent=True). Neither filter is in any
       observation''s executed_functions.'
-  note: 'config: settings=djecommerce.settings.development (manage.py''s default, and the README''s runserver)'
 - advisory: GHSA-cfqr-cjx5-5jcm
   aliases: [CVE-2026-84305, PYSEC-2026-3923]
   package: sqlparse
@@ -3727,7 +3724,6 @@ labels:
       debug_toolbar.panels.sql.utils.reformat_sql does not reindent, and Django never passes reindent.
       No ReindentFilter function is in any observation''s executed_functions. Uncertain: if debugsqlshell
       were counted as a production command this would be unknown.'
-  note: 'config: settings=djecommerce.settings.development (manage.py''s default, and the README''s runserver)'
 - advisory: GHSA-f2ff-p2ww-7p4p
   aliases: [CVE-2026-71491, PYSEC-2026-3697]
   package: sqlparse
@@ -3756,8 +3752,8 @@ labels:
       because debug_toolbar''s reformat_sql does not enable grouping. Django''s sqlite introspection (sqlparse.parse)
       and prepare_sql_script (format strip_comments) can call it during migrate operations, so absence
       cannot be shown.'
-  note: 'config: settings=djecommerce.settings.development (manage.py''s default, and the README''s runserver);
-    methods disagree (was not-reachable): unknown'
+  note: 'config: DATABASES.default.ENGINE=django.db.backends.sqlite3; methods disagree (was not-reachable):
+    unknown'
 - advisory: GHSA-prg7-hcfm-mfcr
   aliases: [CVE-2026-59893, PYSEC-2026-3698]
   package: sqlparse
@@ -3784,8 +3780,8 @@ labels:
       is applied by sqlparse.lexer.Lexer.get_tokens. Lexer.get_tokens is in workload.json executed_functions,
       via debug_toolbar.panels.sql.utils.reformat_sql -> FilterStack.run (SQL panel and the sql_select
       step). Dollar-quoted input itself is not observed (vulnerable branch not observed).'
-  note: 'config: settings=djecommerce.settings.development (manage.py''s default, and the README''s runserver);
-    vulnerable branch not observed: a dollar-quoted literal crafted to backtrack'
+  note: 'config: INSTALLED_APPS+=debug_toolbar; vulnerable branch not observed: a dollar-quoted literal
+    crafted to backtrack'
 - advisory: GHSA-pwgv-4x5q-6m9f
   aliases: [CVE-2026-54284, PYSEC-2026-3699]
   package: sqlparse
@@ -3812,8 +3808,8 @@ labels:
       (text_type(self), text_type(start)). sqlparse.sql.TokenList.__init__ is in workload.json executed_functions,
       via debug_toolbar reformat_sql -> FilterStack.run -> StatementSplitter.process building sql.Statement.
       group_tokens (grouping) was not observed (vulnerable branch not observed: deep nested grouping).'
-  note: 'config: settings=djecommerce.settings.development (manage.py''s default, and the README''s runserver);
-    vulnerable branch not observed: deep grouping (this filter stack does not group)'
+  note: 'config: INSTALLED_APPS+=debug_toolbar; vulnerable branch not observed: deep grouping (this filter
+    stack does not group)'
 - advisory: GHSA-rrm6-wvj7-cwh2
   aliases: [CVE-2023-30608, PYSEC-2023-87]
   package: sqlparse
@@ -3839,8 +3835,7 @@ labels:
       in sqlparse/keywords.py SQL_REGEX, which is present at line 65 in 0.2.4 and is applied by sqlparse.lexer.Lexer.get_tokens.
       Lexer.get_tokens is in workload.json executed_functions via debug_toolbar.panels.sql.utils.reformat_sql
       (SQL panel on each request, sql_select step 200). The pathological backslash input is not observed.'
-  note: 'config: settings=djecommerce.settings.development (manage.py''s default, and the README''s runserver);
-    vulnerable branch not observed: a string crafted to backtrack'
+  note: 'config: INSTALLED_APPS+=debug_toolbar; vulnerable branch not observed: a string crafted to backtrack'
 - advisory: GHSA-2xpw-w6gg-jr37
   aliases: [CVE-2025-66471, PYSEC-2026-1994]
   package: urllib3

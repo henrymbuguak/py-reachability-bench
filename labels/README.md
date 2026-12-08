@@ -99,6 +99,13 @@ an optional setting, a feature flag, the database backend) says so in `note`, as
 `config: <setting>=<value>` (for example `config: DEBUG=True`), so it can be revisited if the
 configuration changes.
 
+**Documented settings.** When a project ships production settings that no documented command
+uses (a `production.py` that neither `manage.py`, `wsgi.py` nor the project's instructions
+select), the run uses the documented settings, `settings` in `projects.yaml`. Every label that
+depends on a difference between the two carries a config note for each differing setting it
+depends on (`config: DEBUG=True`, `config: AUTH_PASSWORD_VALIDATORS=[]`,
+`config: INSTALLED_APPS+=debug_toolbar`), so the label can be read under either settings.
+
 **Function level.** A label says whether `vulnerable.code` runs, not whether the bug can be
 exploited. If a function in `code` ran, the label is `reachable` even when the branch the fix
 changed did not run (a default argument, an unused option); `note` then says which branch was
