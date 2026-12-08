@@ -19,7 +19,7 @@
   "repo": "https://github.com/healthchecks/healthchecks",
   "services": [],
   "settings": "hc.settings",
-  "workload_sha256": "2dce87bfea28cbffdd276db69cd2c43327637442d9d3d2422403177c9c3b7c69"
+  "workload_sha256": "a3e98e99b53d270f33e7a0be1c214b56ced455fda9bbce6c573141cc1e02d5bb"
  },
  "coverage": {
   "files": {
@@ -5181,7 +5181,7 @@
  ],
  "project": "src",
  "python": "3.9.17",
- "seconds": 13.2,
+ "seconds": 13.0,
  "setup_functions": [
   "asgiref.local.Local.__getattr__",
   "asgiref.local.Local._get_context_id",
@@ -7415,19 +7415,19 @@
   },
   {
    "status": 250,
-   "step": "email ping 1969791f"
+   "step": "email ping eff66c59"
   },
   {
    "status": 250,
-   "step": "email ping 1969791f"
+   "step": "email ping eff66c59"
   },
   {
    "status": 250,
-   "step": "email ping 1969791f"
+   "step": "email ping eff66c59"
   },
   {
    "status": 250,
-   "step": "email ping 5a2f7096"
+   "step": "email ping 3e6fd108"
   },
   {
    "status": 250,
@@ -7567,7 +7567,7 @@
   },
   {
    "status": 200,
-   "step": "via server GET /ping/1969791f-be43-4883-b96d-1264601a39ca"
+   "step": "via server GET /ping/eff66c59-4e59-4c7e-a656-848b75ba6938"
   },
   {
    "status": 200,
