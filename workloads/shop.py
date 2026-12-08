@@ -14,9 +14,8 @@ from pathlib import Path
 from bench_images import FORMATS, make_images  # observe.py puts this folder on sys.path
 
 
-def setup(project, settings, scratch):
-    """Before observation: a throwaway database, an admin user and one product."""
-    images = make_images(scratch)
+def startup(project, settings, scratch):
+    """The app's start-up: settings on a throwaway database, django.setup(), migrate."""
     (scratch / "eval_settings.py").write_text(
         "from {} import *  # noqa\n"
         "DATABASES = {{'default': {{'ENGINE': 'django.db.backends.sqlite3', "
@@ -43,6 +42,11 @@ def setup(project, settings, scratch):
     )
 
     call_command("migrate", run_syncdb=True, verbosity=0)  # the repo ships no migrations
+
+
+def setup(project, settings, scratch):
+    """Before observation, after start-up: an admin user, one product, test images."""
+    images = make_images(scratch)
     from django.contrib.auth import get_user_model  # noqa: PLC0415
     from shop.models import Category, Product  # noqa: PLC0415
 

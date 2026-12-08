@@ -45,8 +45,7 @@ def _fix_clock():
     timezone.now = now
 
 
-def setup(project, settings, scratch):
-    images = make_images(scratch)
+def startup(project, settings, scratch):
     (scratch / "eval_settings.py").write_text(
         "from {} import *  # noqa\n"
         "DEBUG = False\n"
@@ -69,6 +68,11 @@ def setup(project, settings, scratch):
     call_command("migrate", verbosity=0)
     call_command("createcachetable", verbosity=0)
     import babybuddy.wsgi  # noqa: F401 - Procfile: gunicorn babybuddy.wsgi:application
+
+
+def setup(project, settings, scratch):
+    """Before observation, after start-up: test data."""
+    images = make_images(scratch)
     from django.utils import timezone
 
     from core import models
