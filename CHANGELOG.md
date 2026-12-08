@@ -4,6 +4,13 @@
 
 ### Added
 
+- `labels/shop.yaml`: labels for all 110 advisory targets of the tuning project shop (Django
+  2.0, Pillow 4.3.0, and the base image's pip, setuptools and wheel), each with a second method
+  (an independent second reader). 16 reachable, 78 not-reachable, 16 unknown; two labels are
+  unknown because the two methods disagree.
+- `labels/README.md`, "Operating-system libraries": an advisory about a native library the
+  package's wheels bundle is `not-installed` when the installed package bundles no copy and links
+  the OS library instead; `note` names it as `system-library: <package> <version> (Debian)`.
 - `labels/README.md`: base-image packages (pip, setuptools, wheel when unpinned) get scope `none`
   for packaging advisories, noted `base-image`, and the build-step rule says installing packages
   is not a build step; a `none` label is `unknown` with evidence `none`. `not-installed` covers
