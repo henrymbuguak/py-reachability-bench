@@ -1,0 +1,2461 @@
+# Labels for healthchecks (labels/README.md). Targets from scripts/label_targets.py.
+project: healthchecks
+commit: a0cd2c63e97d97064a856983a8f1fa579ead140d
+osv_snapshot: '2026-12-02'
+observations:
+  sweep:
+    image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+    workload_sha256: d7383e1ada3e73480e5ed106c526a280fb068718721042a61822d15abc5ec903
+  workload:
+    image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+    workload_sha256: c538619aff81b7b1667df2eab9393a0e95cab78c9a4676b1ed7a09818e9430bd
+labels:
+- advisory: GHSA-248v-346w-9cwc
+  aliases: [CVE-2024-39689, PYSEC-2024-230]
+  package: certifi
+  version: 2020.12.5
+  vulnerable:
+    scope: function
+    code: ['certifi/cacert.pem:GLOBALTRUST']
+    source: fix-diff https://github.com/certifi/python-certifi/commit/bd8153872e9c6fc98f4023df9c2deaffea2fa463
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: 'The installed cacert.pem (2020.12.5) has no GLOBALTRUST entry: certifi added it in 2021.05.30,
+      after this version.'
+    refs: [certifi/cacert.pem (2020.12.5)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The fix bd81538 removes the entry labelled "GLOBALTRUST
+      2020" from certifi/cacert.pem. The installed certifi 2020.12.5 cacert.pem in prb/healthchecks:a0cd2c63e97d-py3.9
+      has no GLOBALTRUST entry (case-insensitive grep finds 0 matches), which agrees with PYSEC-2024-230''s
+      statement that the entry was added in 2021.05.30. So the vulnerable data is not in the installed
+      file.'
+  note: 'records disagree: PYSEC-2024-230 include 2020.12.5; GHSA-248v-346w-9cwc do not'
+- advisory: GHSA-43fp-rhv2-5gv8
+  aliases: [CVE-2022-23491, PYSEC-2022-42986]
+  package: certifi
+  version: 2020.12.5
+  vulnerable:
+    scope: function
+    code: ['certifi/cacert.pem:TrustCor']
+    source: fix-diff https://github.com/certifi/python-certifi/commit/9e9e840925d7b8e76c76fdac1fab7e6e88c1c3b8
+  label: reachable
+  evidence:
+    method: code-path
+    detail: 'healthchecks sends notifications with requests (hc/api/transports.py HttpTransport._request:
+      requests.request(method, url, timeout=5, headers=...), allow_redirects and verify left at their
+      defaults) from sendalerts and the ''test notification'' view; the URLs are user-supplied (webhooks)
+      or fixed service APIs. With verify left True, requests verifies TLS against requests.utils.DEFAULT_CA_BUNDLE_PATH,
+      which is certifi.where() (HTTPAdapter.cert_verify and extract_zipped_paths ran with it); the notification
+      services'' URLs are https. The installed cacert.pem has the TrustCor root.'
+    refs: [hc/api/transports.py, requests/utils.py (2.25.1), certifi/cacert.pem (2020.12.5), observations/healthchecks/workload.json
+        executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (code-path). The installed cacert.pem (certifi 2020.12.5) contains all
+      three TrustCor roots that fix 9e9e840 removes. hc/api/transports.py HttpTransport._request calls
+      requests.request() with the default verify=True and no custom bundle, so requests.adapters.HTTPAdapter.cert_verify
+      sets ca_certs to DEFAULT_CA_BUNDLE_PATH = certifi.where(), and urllib3''s HTTPSConnection.connect
+      loads that file to verify TLS for webhook and integration URLs (Pushover, Opsgenie, Telegram, etc.)
+      sent by sendalerts. In workload.json executed_functions, HTTPAdapter.cert_verify, HTTPSConnection.set_cert
+      and HTTPSConnection.connect ran; the TLS handshake (where the file is loaded) did not, because the
+      network is off and the connection fails. That is why the method is code-path. docker/.env sets no
+      REQUESTS_CA_BUNDLE.'
+- advisory: GHSA-6q48-6c7w-9gw2
+  aliases: [PYSEC-2026-4320]
+  package: certifi
+  version: 2020.12.5
+  vulnerable:
+    scope: function
+    code: ['certifi/cacert.pem:emSign ECC Root CA - G3']
+    source: advisory https://github.com/certifi/python-certifi/security/advisories/GHSA-6q48-6c7w-9gw2
+      (removed in 2026.10.18)
+  label: reachable
+  evidence:
+    method: code-path
+    detail: 'healthchecks sends notifications with requests (hc/api/transports.py HttpTransport._request:
+      requests.request(method, url, timeout=5, headers=...), allow_redirects and verify left at their
+      defaults) from sendalerts and the ''test notification'' view; the URLs are user-supplied (webhooks)
+      or fixed service APIs. With verify left True, requests verifies TLS against requests.utils.DEFAULT_CA_BUNDLE_PATH,
+      which is certifi.where() (HTTPAdapter.cert_verify and extract_zipped_paths ran with it); the notification
+      services'' URLs are https. The installed cacert.pem has the emSign ECC Root CA - G3 root.'
+    refs: [hc/api/transports.py, requests/utils.py (2.25.1), certifi/cacert.pem (2020.12.5), observations/healthchecks/workload.json
+        executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (code-path). The advisory references name no fix commit, and the certifi
+      clone was not searched for the 2026.10.18 removal. The advisory text itself names the entry, and
+      the installed cacert.pem has "emSign ECC Root CA - G3" (line ~3912). The verification path is the
+      same as for the other certifi advisories: hc/api/transports.py HttpTransport._request -> requests.request
+      (verify=True by default) -> HTTPAdapter.cert_verify (ca_certs = certifi.where()) -> urllib3 HTTPSConnection.connect,
+      which loads the bundle for TLS verification. In workload.json executed_functions, cert_verify and
+      HTTPSConnection.connect ran, but the handshake did not because the network is off. So the method
+      is code-path.'
+- advisory: GHSA-xqr8-7jwr-rhp7
+  aliases: [CVE-2023-37920, PYSEC-2023-135]
+  package: certifi
+  version: 2020.12.5
+  vulnerable:
+    scope: function
+    code: ['certifi/cacert.pem:E-Tugra']
+    source: fix-diff https://github.com/certifi/python-certifi/commit/8fb96ed81f71e7097ed11bc4d9b19afd7ea5c909
+  label: reachable
+  evidence:
+    method: code-path
+    detail: 'healthchecks sends notifications with requests (hc/api/transports.py HttpTransport._request:
+      requests.request(method, url, timeout=5, headers=...), allow_redirects and verify left at their
+      defaults) from sendalerts and the ''test notification'' view; the URLs are user-supplied (webhooks)
+      or fixed service APIs. With verify left True, requests verifies TLS against requests.utils.DEFAULT_CA_BUNDLE_PATH,
+      which is certifi.where() (HTTPAdapter.cert_verify and extract_zipped_paths ran with it); the notification
+      services'' URLs are https. The installed cacert.pem has the E-Tugra root.'
+    refs: [hc/api/transports.py, requests/utils.py (2.25.1), certifi/cacert.pem (2020.12.5), observations/healthchecks/workload.json
+        executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (code-path). Fix 8fb96ed removes three E-Tugra roots. The installed certifi
+      2020.12.5 cacert.pem has only "E-Tugra Certification Authority"; the two v3 roots are absent. HTTPS
+      requests from hc/api/transports.py HttpTransport._request use requests'' default verification against
+      certifi.where() (HTTPAdapter.cert_verify -> urllib3 HTTPSConnection.connect), so the bundle containing
+      this root is used for every HTTPS notification. In workload.json executed_functions, cert_verify
+      and HTTPSConnection.connect ran, but the handshake did not because the network is off. So the method
+      is code-path.'
+- advisory: GHSA-3ww4-gg4f-jr7f
+  aliases: [CVE-2023-50782, PYSEC-2026-1283]
+  package: cryptography
+  version: 3.4.7
+  vulnerable:
+    scope: function
+    code: [cryptography.hazmat.backends.openssl.rsa._enc_dec_rsa_pkey_ctx]
+    source: advisory https://github.com/pyca/cryptography/security/advisories/GHSA-3ww4-gg4f-jr7f
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'cryptography is imported only by fido2 (WebAuthn two-factor login), which hc/accounts/views.py
+      uses only when RP_ID is set: every WebAuthn view returns early without it, and docker/.env leaves
+      RP_ID empty. At import fido2 only builds its Fido2Server; no cryptography function beyond import-time
+      helpers ran. fido2''s server side verifies signatures and parses attestation certificates; it never
+      decrypts with RSA, encrypts with Cipher, or loads PKCS#7, and even its verification runs only with
+      RP_ID set.'
+    refs: [hc/accounts/views.py, docker/.env, observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The advisory cites no fix commit, only issue #9785. The
+      cryptography clone has no commit for CVE-2023-50782, and the project''s own changelog says PKCS#1v1.5
+      decryption timing cannot be fully mitigated through its API. The vulnerable path is RSA PKCS#1v1.5
+      private-key decryption: _RSAPrivateKey.decrypt -> _enc_dec_rsa -> _enc_dec_rsa_pkey_ctx in 3.4.7.
+      healthchecks never imports cryptography itself. Its only user is fido2 0.9.1, whose server code
+      (Fido2Server.authenticate_complete -> CoseKey.verify) only verifies signatures with public keys
+      and never decrypts with a private key. No TLS server uses cryptography: uWSGI serves plain http-socket,
+      stdlib ssl links the system OpenSSL, and pyOpenSSL is not installed. Neither observation loaded
+      cryptography.hazmat.backends.openssl.rsa.'
+  note: 'config: RP_ID='''''
+- advisory: GHSA-537c-gmf6-5ccf
+  aliases: []
+  package: cryptography
+  version: 3.4.7
+  vulnerable:
+    scope: function
+    code: ['libcrypto:EVP_CipherInit_ex2']
+    source: advisory https://github.com/pyca/cryptography/security/advisories/GHSA-537c-gmf6-5ccf
+  label: unknown
+  evidence:
+    method: none
+    detail: 'First reader: not-reachable (not-installed). The advisory is for OpenSSL 3.0/3.1''s key and
+      IV length handling (CVE-2023-5363). The installed wheel bundles OpenSSL 1.1.1k, which has neither
+      the 3.x code nor EVP_CipherInit_ex2.'
+    refs: [cryptography/hazmat/bindings/_openssl.abi3.so (OpenSSL 1.1.1k)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'disagrees: unknown (none). The installed wheel (cp36-abi3-manylinux2014_x86_64) statically
+      bundles OpenSSL 1.1.1k: ldd shows no libssl/libcrypto, and backend.openssl_version_text() returns
+      ''OpenSSL 1.1.1k  25 Mar 2021''. The fix commit (48.0.1) only rebuilds the wheels against OpenSSL
+      4.0.1 and its changelog does not name the issue. The OpenSSL advisory 20260609 cannot be read offline,
+      so I could not identify the vulnerable OpenSSL function or confirm that 1.1.1k is affected. Because
+      of that, neither a path to the function nor its absence can be shown. The bundled library is loaded
+      on a production path: WebAuthn login (fido2 CoseKey.verify calls default_backend()).'
+  note: 'methods disagree (was not-reachable): unknown'
+- advisory: GHSA-5cpq-8wj7-hf2v
+  aliases: []
+  package: cryptography
+  version: 3.4.7
+  vulnerable:
+    scope: function
+    code: ['libcrypto:OBJ_obj2txt']
+    source: advisory https://github.com/pyca/cryptography/security/advisories/GHSA-5cpq-8wj7-hf2v
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'cryptography is imported only by fido2 (WebAuthn two-factor login), which hc/accounts/views.py
+      uses only when RP_ID is set: every WebAuthn view returns early without it, and docker/.env leaves
+      RP_ID empty. At import fido2 only builds its Fido2Server; no cryptography function beyond import-time
+      helpers ran. The cryptography 3.4.7 wheel (manylinux2014) links its own OpenSSL 1.1.1k, which only
+      cryptography''s own calls reach; Python''s ssl module (TLS for notifications and SMTP) and psycopg2
+      link Debian''s OpenSSL 1.1.1n. So nothing in production calls the bundled OpenSSL beyond its initialisation.'
+    refs: [hc/accounts/views.py, docker/.env, observations/healthchecks/workload.json executed_functions,
+      cryptography/hazmat/bindings/_openssl.abi3.so (OpenSSL 1.1.1k)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). OpenSSL secadv 20230530 is CVE-2023-2650 (slow OBJ_obj2txt
+      on crafted OIDs), and it affects 1.1.1k as bundled in the installed wheel. The fix commit only bumps
+      OpenSSL in CI and the wheels (1.1.1t->1.1.1u, 3.1.0->3.1.1). In cryptography 3.4.7 the only entry
+      to it is backends/openssl/decode_asn1.py:_obj2txt, used when X.509 certificate/CSR/CRL/OCSP objects
+      are parsed (decode_asn1.py, x509.py, ocsp.py). healthchecks parses no certificates. hc/accounts/views.py
+      builds Fido2Server(PublicKeyCredentialRpEntity(...)) without an attestation preference, so register_complete
+      skips _verify_attestation and the attestation x5c certificates are never loaded. authenticate_complete
+      only builds public keys from COSE numbers and verifies signatures. The x509 backend module (cryptography.hazmat.backends.openssl.x509)
+      is not in either observation''s loaded_modules.'
+  note: 'config: RP_ID=''''; entry: cryptography''s openssl backend (fido2 attestation and signature verification)'
+- advisory: GHSA-9v9h-cgj8-h64p
+  aliases: [CVE-2024-0727, PYSEC-2026-1285]
+  package: cryptography
+  version: 3.4.7
+  vulnerable:
+    scope: function
+    code: ['libcrypto:PKCS12_parse']
+    source: advisory https://github.com/pyca/cryptography/security/advisories/GHSA-9v9h-cgj8-h64p
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'cryptography is imported only by fido2 (WebAuthn two-factor login), which hc/accounts/views.py
+      uses only when RP_ID is set: every WebAuthn view returns early without it, and docker/.env leaves
+      RP_ID empty. At import fido2 only builds its Fido2Server; no cryptography function beyond import-time
+      helpers ran. The cryptography 3.4.7 wheel (manylinux2014) links its own OpenSSL 1.1.1k, which only
+      cryptography''s own calls reach; Python''s ssl module (TLS for notifications and SMTP) and psycopg2
+      link Debian''s OpenSSL 1.1.1n. So nothing in production calls the bundled OpenSSL beyond its initialisation.'
+    refs: [hc/accounts/views.py, docker/.env, observations/healthchecks/workload.json executed_functions,
+      cryptography/hazmat/bindings/_openssl.abi3.so (OpenSSL 1.1.1k)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). CVE-2024-0727 is a NULL dereference in the PKCS12 parsing
+      functions of the OpenSSL that the wheel bundles (1.1.1k). The fix commit only bumps OpenSSL in CI
+      and the wheels. In cryptography 3.4.7 the only Python entry is Backend.load_key_and_certificates_from_pkcs12
+      (calls PKCS12_parse), reached from cryptography.hazmat.primitives.serialization.pkcs12.load_key_and_certificates.
+      No healthchecks module and no installed package other than cryptography (fido2 included) references
+      pkcs12. The pkcs12 module is not in loaded_modules of sweep.json or workload.json.'
+  note: 'config: RP_ID=''''; entry: cryptography''s openssl backend (fido2 attestation and signature verification)'
+- advisory: GHSA-jfhm-5ghh-2f97
+  aliases: [CVE-2023-49083, PYSEC-2023-254]
+  package: cryptography
+  version: 3.4.7
+  vulnerable:
+    scope: function
+    code: [cryptography.hazmat.backends.openssl.backend.Backend._load_pkcs7_certificates]
+    source: fix-diff https://github.com/pyca/cryptography/commit/1e7b4d074e14c4e694d3ce69ad6754a6039fd6ff
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'cryptography is imported only by fido2 (WebAuthn two-factor login), which hc/accounts/views.py
+      uses only when RP_ID is set: every WebAuthn view returns early without it, and docker/.env leaves
+      RP_ID empty. At import fido2 only builds its Fido2Server; no cryptography function beyond import-time
+      helpers ran. fido2''s server side verifies signatures and parses attestation certificates; it never
+      decrypts with RSA, encrypts with Cipher, or loads PKCS#7, and even its verification runs only with
+      RP_ID set.'
+    refs: [hc/accounts/views.py, docker/.env, observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds a p7.d.sign == NULL check in Backend._load_pkcs7_certificates.
+      The 3.4.7 version has the same code without the check: it dereferences p7.d.sign.cert. That method
+      is reached only from load_pem_pkcs7_certificates/load_der_pkcs7_certificates, which cryptography.hazmat.primitives.serialization.pkcs7
+      calls. No healthchecks code or other installed package, fido2 included (grep pkcs7 found nothing),
+      calls these, and the pkcs7 module is in neither observation''s loaded_modules. fido2''s server path
+      never parses PKCS7.'
+  note: 'config: RP_ID='''''
+- advisory: GHSA-jm77-qphf-c4w8
+  aliases: []
+  package: cryptography
+  version: 3.4.7
+  vulnerable:
+    scope: function
+    code: ['libcrypto:DH_check']
+    source: advisory https://github.com/pyca/cryptography/security/advisories/GHSA-jm77-qphf-c4w8
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'cryptography is imported only by fido2 (WebAuthn two-factor login), which hc/accounts/views.py
+      uses only when RP_ID is set: every WebAuthn view returns early without it, and docker/.env leaves
+      RP_ID empty. At import fido2 only builds its Fido2Server; no cryptography function beyond import-time
+      helpers ran. The cryptography 3.4.7 wheel (manylinux2014) links its own OpenSSL 1.1.1k, which only
+      cryptography''s own calls reach; Python''s ssl module (TLS for notifications and SMTP) and psycopg2
+      link Debian''s OpenSSL 1.1.1n. So nothing in production calls the bundled OpenSSL beyond its initialisation.'
+    refs: [hc/accounts/views.py, docker/.env, observations/healthchecks/workload.json executed_functions,
+      cryptography/hazmat/bindings/_openssl.abi3.so (OpenSSL 1.1.1k)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix (41.0.3, b22271c plus changelog bfa4d95) rebuilds
+      the wheels with OpenSSL 3.1.2. Of the three advisories, CVE-2023-2975 (AES-SIV) is 3.x-only and
+      does not apply to the bundled 1.1.1k. CVE-2023-3446 and CVE-2023-3817 (slow DH_check) do apply.
+      In cryptography 3.4.7, DH_check is called only via Cryptography_DH_check in Backend.load_dh_private_numbers
+      and Backend.dh_parameters_supported, which are reached through DH key and parameter APIs. healthchecks
+      and fido2''s server code use no DH: fido2''s ECDH in ctap2/pin.py is client-side and is not called
+      by the server. stdlib ssl uses the system OpenSSL, not this copy.'
+  note: 'config: RP_ID=''''; entry: cryptography''s openssl backend (fido2 attestation and signature verification)'
+- advisory: GHSA-jwv3-5hgf-82ww
+  aliases: [CVE-2026-69249, PYSEC-2026-3553]
+  package: cryptography
+  version: 3.4.7
+  vulnerable:
+    scope: function
+    code: [cryptography.x509.verification.PolicyBuilder.build_server_verifier]
+    source: fix-diff https://github.com/pyca/cryptography/commit/3763aa79b6d05e245973ee273f9a04cbab6eaab6
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: The bug is in X.509 path building in cryptography.x509.verification, which cryptography added
+      in 42.0.0 (3763aa79b6, 'add initial X.509 path validation implementation'); 3.4.7 has no X.509 verifier.
+    refs: [cryptography 3.4.7 (no cryptography/x509/verification.py)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The bug is in the Rust X.509 path builder (build_chain_inner)
+      behind cryptography.x509.verification. Commit 3763aa79b6d05e245973ee273f9a04cbab6eaab6 (''add initial
+      X.509 path validation implementation'', Dec 2023) introduced it, and it first shipped in 42.0.0.
+      git merge-base shows that commit is an ancestor of 42.0.0 but not of 3.4.7. The installed 3.4.7
+      RECORD has no x509/verification.py, and its _rust.abi3.so contains no build_chain symbol. 3.4.7
+      had no path-validation API, so there is no earlier equivalent to label against.'
+  note: 'records disagree: PYSEC-2026-3553 include 3.4.7; GHSA-jwv3-5hgf-82ww do not'
+- advisory: GHSA-m2h6-j472-rp4c
+  aliases: [CVE-2026-69248, PYSEC-2026-3554]
+  package: cryptography
+  version: 3.4.7
+  vulnerable:
+    scope: function
+    code: [cryptography.x509.verification.PolicyBuilder.build_server_verifier]
+    source: fix-diff https://github.com/pyca/cryptography/commit/286c89128896fc043c68d9061891badbdfa25dd2
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: The bug is in X.509 name-constraint checks in cryptography.x509.verification, which cryptography
+      added in 42.0.0 (3763aa79b6, 'add initial X.509 path validation implementation'); 3.4.7 has no X.509
+      verifier.
+    refs: [cryptography 3.4.7 (no cryptography/x509/verification.py)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The fix changes the Rust X.509 path verifier (cryptography-x509-verification
+      crate, exposed as cryptography.x509.verification). That verifier first appears in cryptography 42.0.0
+      (src/cryptography/x509/verification.py added at 42.0.0~676; the crate at 42.0.0~169). The installed
+      3.4.7 wheel has no x509/verification.py: its cryptography/x509 holds only base, certificate_transparency,
+      extensions, general_name, name, ocsp and oid. 3.4.7 has no chain verification at all, so there is
+      nothing equivalent to label against.'
+  note: 'records disagree: PYSEC-2026-3554 include 3.4.7; GHSA-m2h6-j472-rp4c do not'
+- advisory: GHSA-m959-cc7f-wv43
+  aliases: [CVE-2026-34073, PYSEC-2026-35]
+  package: cryptography
+  version: 3.4.7
+  vulnerable:
+    scope: function
+    code: [cryptography.x509.verification.PolicyBuilder.build_server_verifier]
+    source: fix-diff https://github.com/pyca/cryptography/commit/3763aa79b6d05e245973ee273f9a04cbab6eaab6
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: The bug is in X.509 name-constraint checks in cryptography.x509.verification, which cryptography
+      added in 42.0.0 (3763aa79b6, 'add initial X.509 path validation implementation'); 3.4.7 has no X.509
+      verifier.
+    refs: [cryptography 3.4.7 (no cryptography/x509/verification.py)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The advisory concerns how the X.509 path verifier
+      (cryptography.x509.verification, the Rust cryptography-x509-verification crate) applies DNS name
+      constraints to the peer name. That verifier was added in 42.0.0. Installed 3.4.7 has no x509/verification.py
+      and no verifier crate (site-packages cryptography/x509 lists none), and 3.4.7 never performs chain
+      verification, so no equivalent code exists.'
+- advisory: GHSA-r6ph-v2qm-q3c2
+  aliases: [CVE-2026-26007, PYSEC-2026-2141]
+  package: cryptography
+  version: 3.4.7
+  vulnerable:
+    scope: function
+    code: [cryptography.hazmat.primitives.asymmetric.ec.get_curve_for_oid]
+    source: fix-diff https://github.com/pyca/cryptography/commit/0eebb9dbb6343d9bc1d91e5a2482ed4e054a6d8c
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'cryptography is imported only by fido2 (WebAuthn two-factor login), which hc/accounts/views.py
+      uses only when RP_ID is set: every WebAuthn view returns early without it, and docker/.env leaves
+      RP_ID empty. At import fido2 only builds its Fido2Server; no cryptography function beyond import-time
+      helpers ran. fido2''s server side verifies signatures and parses attestation certificates; it never
+      decrypts with RSA, encrypts with Cipher, or loads PKCS#7, and even its verification runs only with
+      RP_ID set.'
+    refs: [hc/accounts/views.py, docker/.env, observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds a cofactor/subgroup check to ECPublicKey
+      construction in src/rust/src/backend/ec.rs. The installed 3.4.7 equivalents are the Python OpenSSL
+      backend loaders listed in vulnerable_code. In this project, the only caller of cryptography''s EC/public-key
+      loading is fido2: cose.ES256.verify calls EllipticCurvePublicNumbers.public_key, reached through
+      Fido2Server.authenticate_complete in hc.accounts.views._check_credential (login_webauthn). Attestation
+      parsing in register_complete is skipped because Fido2Server is built with attestation=None. Both
+      login_webauthn and add_credential return 500/404 when settings.RP_ID is empty, and docker/.env sets
+      RP_ID= (empty), so no credential can be registered or checked. Neither observation loads cryptography.hazmat.backends.openssl
+      (only startup-time utils/oid calls appear). Requests'' pyOpenSSL path is inactive because pyOpenSSL
+      is not installed.'
+  note: 'config: RP_ID='''''
+- advisory: GHSA-v8gr-m533-ghj9
+  aliases: []
+  package: cryptography
+  version: 3.4.7
+  vulnerable:
+    scope: function
+    code: ['libcrypto:Poly1305 (x86_64 AVX512IFMA, Windows)']
+    source: advisory https://github.com/pyca/cryptography/security/advisories/GHSA-v8gr-m533-ghj9
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: The advisory's OpenSSL bug (CVE-2023-4807) is in the POLY1305 assembly on Windows x64 only;
+      the installed wheel is manylinux2014_x86_64.
+    refs: ['cryptography-3.4.7.dist-info/WHEEL (Tag: cp36-abi3-manylinux2014_x86_64)']
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). Commit fc11bce (41.0.4) rebuilds the wheels against
+      fixed OpenSSL. The OpenSSL advisory it cites, secadv/20230908, is CVE-2023-4807: the AVX512-IFMA
+      POLY1305 code corrupts XMM registers only on Windows 64-bit, where the Win64 ABI makes XMM6-15 callee-saved.
+      The installed wheel is cp36-abi3-manylinux2014_x86_64, with OpenSSL 1.1.1k statically linked (backend.openssl_version_text();
+      ldd shows no libssl). The Linux (ELF) build of that perlasm does not contain the Win64-only code.
+      Separately, healthchecks never uses ChaCha20-Poly1305.'
+- advisory: GHSA-w7pp-m8wf-vj6r
+  aliases: [CVE-2023-23931, PYSEC-2023-11]
+  package: cryptography
+  version: 3.4.7
+  vulnerable:
+    scope: function
+    code: [cryptography.hazmat.backends.openssl.ciphers._CipherContext.update_into]
+    source: fix-diff https://github.com/pyca/cryptography/commit/9fbf84efc861668755ab645530ec7be9cf3c6696
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'cryptography is imported only by fido2 (WebAuthn two-factor login), which hc/accounts/views.py
+      uses only when RP_ID is set: every WebAuthn view returns early without it, and docker/.env leaves
+      RP_ID empty. At import fido2 only builds its Fido2Server; no cryptography function beyond import-time
+      helpers ran. fido2''s server side verifies signatures and parses attestation certificates; it never
+      decrypts with RSA, encrypts with Cipher, or loads PKCS#7, and even its verification runs only with
+      RP_ID set.'
+    refs: [hc/accounts/views.py, docker/.env, observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds require_writable=True to ffi.from_buffer(buf)
+      in backends/openssl/ciphers.py _CipherContext.update_into. That function exists in 3.4.7 (line 126),
+      and every _CipherContext.update calls it, so any Cipher use reaches it. In site-packages, only these
+      construct a Cipher: cryptography''s own fernet, keywrap and serialization.ssh private-key decryption,
+      and fido2.ctap2.pin/blob (the client-side authenticator PIN and large-blob protocols). Healthchecks
+      does not use cryptography directly. Its only cryptography consumer is fido2''s Fido2Server (cose
+      verify, hashes), which does not use ciphers, and Django, requests (no pyOpenSSL) and psycopg2 never
+      use them either. The OpenSSL backend modules are not loaded in either observation.'
+  note: 'config: RP_ID='''''
+- advisory: GHSA-x4qr-2fvf-3mr5
+  aliases: [CVE-2023-0286, PYSEC-2026-800, RUSTSEC-2023-0006]
+  package: cryptography
+  version: 3.4.7
+  vulnerable:
+    scope: function
+    code: ['libcrypto:GENERAL_NAME_cmp', 'libcrypto:PEM_read_bio_ex', 'libcrypto:BIO_new_NDEF']
+    source: advisory https://github.com/pyca/cryptography/security/advisories/GHSA-x4qr-2fvf-3mr5
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'cryptography is imported only by fido2 (WebAuthn two-factor login), which hc/accounts/views.py
+      uses only when RP_ID is set: every WebAuthn view returns early without it, and docker/.env leaves
+      RP_ID empty. At import fido2 only builds its Fido2Server; no cryptography function beyond import-time
+      helpers ran. The cryptography 3.4.7 wheel (manylinux2014) links its own OpenSSL 1.1.1k, which only
+      cryptography''s own calls reach; Python''s ssl module (TLS for notifications and SMTP) and psycopg2
+      link Debian''s OpenSSL 1.1.1n. So nothing in production calls the bundled OpenSSL beyond its initialisation.'
+    refs: [hc/accounts/views.py, docker/.env, observations/healthchecks/workload.json executed_functions,
+      cryptography/hazmat/bindings/_openssl.abi3.so (OpenSSL 1.1.1k)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The installed manylinux wheel statically bundles OpenSSL
+      1.1.1k. CVE-2023-0286 is a type confusion in GENERAL_NAME_cmp. OpenSSL reaches that function from
+      X509_verify_cert CRL distribution-point checks and from TS verification. cryptography 3.4.7''s Python
+      layer never calls X509_verify_cert, X509_STORE_CTX_init, TS_* or GENERAL_NAME_cmp (git grep of the
+      3.4.7 tag). pyOpenSSL, the other route to those bindings, is not installed. Python''s ssl module
+      (requests) links Debian''s system OpenSSL 1.1.1n, not this copy. The project''s only cryptography
+      consumer is fido2, which is gated off by RP_ID being empty and only does DER/ECDSA/RSA-verify work
+      in any case. So no production path reaches the bundled GENERAL_NAME_cmp. The other 1.1.1 CVEs in
+      the cited secadvs are also off any path: PEM_read_bio_ex (load_pem_*), BIO_new_NDEF (PKCS7 stream
+      output) and RSA decryption timing.'
+  note: 'config: RP_ID=''''; entry: cryptography''s openssl backend (fido2 attestation and signature verification)'
+- advisory: GHSA-2gwj-7jmv-h26r
+  aliases: [BIT-django-2022-28346, CVE-2022-28346, PYSEC-2022-190]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.db.models.sql.query.Query.add_annotation, django.db.models.sql.query.Query.add_extra]
+    source: fix-diff https://github.com/django/django/commit/2044dac5c6968441be6f534c4139bcf48c5c7e48
+  label: reachable
+  evidence:
+    method: observed
+    detail: Query.add_annotation and Query.add_extra ran on the dashboard's, the API's and the admin's
+      querysets (annotate() of counts and the admin's extra()).
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The 3.2.x fix adds Query.check_alias and calls it at the top
+      of Query.add_annotation and in Query.add_extra''s select loop (aggregate() reaches add_annotation
+      too). Both django.db.models.sql.query.Query.add_annotation and Query.add_extra are in workload.json
+      executed_functions, along with QuerySet.annotate, QuerySet.extra and Query.get_aggregation. The
+      project calls annotate()/aggregate() in production code, e.g. hc/accounts/models.py Profile.annotated_projects
+      (annotate n_down) and checks.aggregate(Max(''last_ping'')). Vulnerable branch not observed: an alias
+      with forbidden characters; healthchecks'' aliases are fixed literals.'
+  note: 'vulnerable branch not observed: a dict from the request expanded as **kwargs into annotate(),
+    aggregate() or extra(); healthchecks passes fixed names'
+- advisory: GHSA-2hrw-hx67-34x6
+  aliases: [BIT-django-2023-24580, CVE-2023-24580, PYSEC-2023-13]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.http.multipartparser.MultiPartParser.parse]
+    source: fix-diff https://github.com/django/django/commit/a665ed5179f5bbd3db95ce67286d0192eff041d8
+  label: reachable
+  evidence:
+    method: observed
+    detail: MultiPartParser.parse ran on every multipart POST (the dashboard's and integration forms).
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The 3.2.x fix splits MultiPartParser.parse into parse/_parse,
+      closing open files on error and adding a DATA_UPLOAD_MAX_NUMBER_FILES count plus counting RAW parts
+      against DATA_UPLOAD_MAX_NUMBER_FIELDS. django.http.multipartparser.MultiPartParser.parse is in workload.json
+      executed_functions (called from HttpRequest._load_post_and_files / parse_file_upload, both also
+      executed), so multipart POST bodies to the project''s form views are parsed. Vulnerable branch not
+      observed: a request with an excessive number of file parts.'
+  note: 'vulnerable branch not observed: a body with very many file parts'
+- advisory: GHSA-3h9f-r86x-qvjx
+  aliases: [BIT-django-2026-48588, CVE-2026-48588, PYSEC-2026-2090]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.middleware.cache.UpdateCacheMiddleware.process_response]
+    source: fix-diff https://github.com/django/django/commit/6e365f8d01f2ba0bbd90968d76a42600fb8bc4b1
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: UpdateCacheMiddleware is not in MIDDLEWARE and nothing in healthchecks uses cache_page or
+      the cache middleware (grep of hc/ and site-packages' callers).
+    refs: [hc/settings.py, grep of hc/]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix (5.2.x backport; no 3.2 fix exists, but 3.2.2
+      has the same guard ''if not request.COOKIES and response.cookies and has_vary_header(...)'') changes
+      UpdateCacheMiddleware.process_response. It only runs when UpdateCacheMiddleware/CacheMiddleware
+      is in MIDDLEWARE or a view uses cache_page/cache_middleware. hc/settings.py MIDDLEWARE is a fixed
+      tuple without any cache middleware, and grep of the healthchecks repo and of site-packages (outside
+      django''s own cache modules) finds no cache_page, CacheMiddleware or decorator_from_middleware use.
+      django.middleware.cache is loaded (imported by django.views.decorators.cache) but no UpdateCacheMiddleware
+      function appears in executed_functions.'
+  note: 'records disagree: GHSA-3h9f-r86x-qvjx include 3.2.2; PYSEC-2026-2090 do not'
+- advisory: GHSA-53qw-q765-4fww
+  aliases: [BIT-django-2021-45115, CVE-2021-45115, PYSEC-2022-1]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.contrib.auth.password_validation.UserAttributeSimilarityValidator.validate]
+    source: fix-diff https://github.com/django/django/commit/a8b32fe13bcaed1c0b772fdc53de84abc224fb20
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'AUTH_PASSWORD_VALIDATORS is not set, so the list is empty, and healthchecks never calls validate_password:
+      its SetPasswordForm (hc/accounts/forms.py) checks length only.'
+    refs: [hc/settings.py, hc/accounts/forms.py]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds exceeds_maximum_length_ratio and changes
+      UserAttributeSimilarityValidator.validate. Validators run only via password_validation.validate_password/get_default_password_validators,
+      which instantiate AUTH_PASSWORD_VALIDATORS; hc/settings.py does not set it, so Django''s default
+      [] applies and no validator is ever constructed (admin password forms and createsuperuser get an
+      empty list). healthchecks'' own SetPasswordForm (hc/accounts/forms.py) is a plain CharField(min_length=8)
+      and never calls password validation, and no installed package outside django references UserAttributeSimilarityValidator.
+      No password_validation function is in either observation''s executed_functions.'
+  note: 'config: AUTH_PASSWORD_VALIDATORS=[]'
+- advisory: GHSA-68w8-qjq3-2gfm
+  aliases: [BIT-django-2021-33203, CVE-2021-33203, PYSEC-2021-98]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.contrib.admindocs.views.TemplateDetailView.get_context_data]
+    source: fix-diff https://github.com/django/django/commit/dfaba12cda060b8b292ae1d271b44bf810b1c5b9
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: django.contrib.admindocs is not in INSTALLED_APPS or the urls, and nothing imports it (grep
+      of hc/ and site-packages); it is not in loaded_modules.
+    refs: [hc/settings.py, observations/healthchecks/workload.json loaded_modules]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix replaces Path(directory) / template with
+      safe_join in admindocs'' TemplateDetailView.get_context_data. django.contrib.admindocs is not in
+      INSTALLED_APPS (hc/settings.py), hc/urls.py includes only admin.site.urls and the project''s apps,
+      and grep finds no ''admindocs'' reference in the healthchecks repo or in site-packages outside django/contrib/admindocs
+      itself. No admindocs module appears in loaded_modules of sweep.json or workload.json.'
+- advisory: GHSA-6cw3-g6wv-c2xv
+  aliases: [BIT-django-2022-23833, CVE-2022-23833, PYSEC-2022-20]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.http.multipartparser.MultiPartParser.parse]
+    source: fix-diff https://github.com/django/django/commit/d16133568ef9c9b42cb7a08bdf9ff3feec2e5468
+  label: reachable
+  evidence:
+    method: observed
+    detail: 'MultiPartParser.parse ran on every multipart POST: the dashboard''s forms and the integration
+      forms.'
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The 3.2.x fix adds ''if not over_chunk: break'' in the base64
+      re-alignment loop inside MultiPartParser.parse. MultiPartParser.parse is in workload.json executed_functions
+      (via HttpRequest._load_post_and_files and parse_file_upload), so production POST handling parses
+      multipart bodies. Vulnerable branch not observed: a file part with Content-Transfer-Encoding base64
+      whose stream ends mid-quantum.'
+  note: 'vulnerable branch not observed: a crafted base64 part that never ends'
+- advisory: GHSA-6w2r-r2m5-xq5w
+  aliases: [BIT-django-2025-57833, CVE-2025-57833, PYSEC-2025-105]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.db.models.sql.query.Query.add_filtered_relation]
+    source: fix-diff https://github.com/django/django/commit/102965ea93072fe3c39a30be437c683ec1106ef5
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: Query.add_filtered_relation runs only for a FilteredRelation annotation; nothing in healthchecks
+      or its packages builds one.
+    refs: [grep of hc/ and site-packages]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). No 3.2 fix exists; the 4.2.x backport adds check_alias(alias)
+      to Query.add_filtered_relation, which exists in 3.2.2 (query.py line 1443). Its only caller is QuerySet._annotate
+      when an annotation value is a FilteredRelation (django/db/models/query.py line 1128). Neither the
+      healthchecks repo nor any installed package outside django''s ORM uses FilteredRelation (grep),
+      so no production path passes one to annotate()/alias(). Neither observation contains add_filtered_relation.'
+  note: 'records disagree: GHSA-6w2r-r2m5-xq5w include 3.2.2; PYSEC-2025-105 do not'
+- advisory: GHSA-7h4p-27mh-hmrw
+  aliases: [BIT-django-2023-41164, CVE-2023-41164, PYSEC-2023-225]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.utils.encoding.repercent_broken_unicode, django.utils.encoding.uri_to_iri]
+    source: fix-diff https://github.com/django/django/commit/6f030b1149bd8fa4ba90452e77cb3edc095ce54e
+  label: reachable
+  evidence:
+    method: observed
+    detail: repercent_broken_unicode ran (through iri_to_uri's callers on the request path).
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The 3.2.x fix rewrites the loop in django.utils.encoding.repercent_broken_unicode
+      (which uri_to_iri calls) to collect changed parts instead of re-slicing the whole path each iteration.
+      repercent_broken_unicode is in workload.json executed_functions; Django calls it for every request''s
+      path (WSGIRequest/get_path_info via the WSGI handler that uWSGI also serves). Vulnerable branch
+      not observed: a path with many invalid UTF-8 sequences.'
+  note: 'vulnerable branch not observed: a long run of invalid UTF-8 in a URI'
+- advisory: GHSA-7xr5-9hcq-chf9
+  aliases: [BIT-django-2025-48432, CVE-2025-48432, PYSEC-2025-47]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.utils.log.log_response]
+    source: fix-diff https://github.com/django/django/commit/a07ebec5591e233d8bbb38b7d63f35c5479eef0e
+  label: reachable
+  evidence:
+    method: observed
+    detail: log_response logged the workload's 404s ('not found', 'ping unknown') and 4xx API responses.
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The advisory lists no commit; the 4.2.x fix found by ''git
+      log --grep CVE-2025-48432'' escapes the positional args in django.utils.log.log_response, which
+      exists unchanged in 3.2.2 (passes *args, e.g. request.path, straight to the logger). log_response
+      is in workload.json executed_functions (called for 4xx/5xx responses by the handler). Follow-up
+      commits (b597d46b, 10ba3f78) extend escaping to other response logging, but log_response is the
+      core fixed function. Vulnerable branch not observed: a path containing CR/LF.'
+  note: 'records disagree: GHSA-7xr5-9hcq-chf9 include 3.2.2; PYSEC-2025-47 do not; vulnerable branch
+    not observed: a request path containing CR/LF'
+- advisory: GHSA-8c5j-9r9f-c6w8
+  aliases: [BIT-django-2021-45116, CVE-2021-45116, PYSEC-2022-2]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.template.defaultfilters.dictsort, django.template.defaultfilters._property_resolver]
+    source: fix-diff https://github.com/django/django/commit/c7fe895bca06daf12cc1670b56eaf72a1ef27a16
+  label: reachable
+  evidence:
+    method: code-path
+    detail: 'hc/settings.py sets no LOGGING, so Django''s default applies: with DEBUG = False, the mail_admins
+      handler (AdminEmailHandler) handles every unhandled exception in a view. Its emit() renders the
+      plain-text exception report (ExceptionReporter.get_traceback_text, technical_500.txt), which sorts
+      with dictsort, before mail_admins checks ADMINS. Any request whose view raises reaches it.'
+    refs: [django/utils/log.py (3.2.2) AdminEmailHandler.emit, django/views/templates/technical_500.txt
+        (3.2.2), hc/settings.py]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (code-path). dictsort did not run in either observation, and no healthchecks
+      template or installed app template uses it (admindocs is not installed). But healthchecks sets no
+      LOGGING, so Django''s DEFAULT_LOGGING applies: with DEBUG=False, any ERROR on a ''django.*'' logger
+      reaches the mail_admins handler, django.utils.log.AdminEmailHandler.emit. emit always calls ExceptionReporter.get_traceback_text()
+      before mail_admins checks ADMINS, and that renders views/templates/technical_500.txt, which applies
+      `settings.items|dictsort:0` unconditionally. An unauthenticated request with a Host outside ALLOWED_HOSTS=localhost
+      raises DisallowedHost in CommonMiddleware''s get_host(). response_for_exception then logs it at
+      error level to django.security.DisallowedHost, so dictsort and _property_resolver run. Vulnerable
+      branch not reached: the arg is 0, which takes the itemgetter branch rather than Variable(arg).resolve.'
+  note: 'config: LOGGING unset; config: DEBUG=False; reached only on an unhandled exception; vulnerable
+    branch not observed: a sort key taken from the request'
+- advisory: GHSA-8cjm-8mp7-r2xf
+  aliases: [BIT-django-2026-8404, CVE-2026-8404, PYSEC-2026-201]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.middleware.cache.UpdateCacheMiddleware.process_response]
+    source: fix-diff https://github.com/django/django/commit/d618d7ae4fec727d5b582bd24f803c28d17bf7cd
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: UpdateCacheMiddleware is not in MIDDLEWARE and nothing in healthchecks uses cache_page or
+      the cache middleware.
+    refs: [hc/settings.py, grep of hc/]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix makes UpdateCacheMiddleware.process_response lower-case
+      the Cache-Control header before matching directives. In 3.2.2 the same function checks `''private''
+      in response.get(''Cache-Control'')`, also case-sensitively. That method runs only when UpdateCacheMiddleware
+      or CacheMiddleware is in MIDDLEWARE, or through cache_page/CacheMiddleware used as a decorator.
+      hc/settings.py MIDDLEWARE has neither. No healthchecks module uses cache_page or CacheMiddleware:
+      hc/api/views.py uses only never_cache, which calls patch_cache_control. No installed app (admin,
+      auth, sessions, messages, staticfiles, compressor) uses them either. django.middleware.cache is
+      loaded only because django.views.decorators.cache imports it, and no function from it is in executed_functions.'
+  note: 'records disagree: GHSA-8cjm-8mp7-r2xf include 3.2.2; PYSEC-2026-201 do not'
+- advisory: GHSA-8qcx-xf44-272x
+  aliases: [BIT-django-2026-53878, CVE-2026-53878, PYSEC-2026-2092]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.core.validators.DomainNameValidator.__init__]
+    source: fix-diff https://github.com/django/django/commit/3a720d0d8bf2529253b98968f10ca73daf6d693c
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: 'DomainNameValidator was added in Django 5.1 (4971a9afe5); 3.2.2 has no equivalent: its URL
+      and e-mail domain checks are the URLValidator and EmailValidator regexes.'
+    refs: [django/core/validators.py (3.2.2)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). The fix replaces the `$` anchor in DomainNameValidator.__init__''s
+      regex with `\Z`. DomainNameValidator was added in Django 5.1 by commit 4971a9afe5642569f3dcfcd3972ebb39e88dd457
+      (''Fixed #18119 -- Added a DomainNameValidator validator''); tag 5.0 has no such class, and neither
+      does installed 3.2.2. Its 3.2.2 counterparts, URLValidator.regex and EmailValidator.domain_regex,
+      already end in `\Z`, so 3.2.2 has no equivalent with the newline-accepting `$` anchor.'
+  note: 'records disagree: GHSA-8qcx-xf44-272x include 3.2.2; PYSEC-2026-2092 do not'
+- advisory: GHSA-8x94-hmjh-97hq
+  aliases: [BIT-django-2022-36359, CVE-2022-36359, PYSEC-2022-245]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.http.response.FileResponse.set_headers]
+    source: fix-diff https://github.com/django/django/commit/b3e4494d759202a3b6bf247fd34455bf13be5b80
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: Nothing in healthchecks returns a FileResponse, and django.views.static.serve is not routed
+      (DEBUG is off and urls.py adds no static()); uWSGI's static-map serves static files.
+    refs: [hc/urls.py, docker/uwsgi.ini, grep of hc/]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix escapes the filename in FileResponse.set_headers''
+      Content-Disposition. No healthchecks module creates a FileResponse; a grep of hc/ for FileResponse,
+      StreamingHttpResponse and views.static finds nothing. hc/urls.py does not mount django.views.static.serve
+      or staticfiles urls. In the installed packages, FileResponse is built only by django.views.static.serve.
+      The callers that reach serve are staticfiles'' runserver handler, test LiveServer and the DEBUG-only
+      static() urls, and none is in the production path. In production, docker/uwsgi.ini''s static-map
+      serves /static. No FileResponse function is in either observation''s executed_functions or startup_functions.'
+  note: 'config: DEBUG=False'
+- advisory: GHSA-923m-gv2p-w5qp
+  aliases: [BIT-django-2026-48587, CVE-2026-48587, PYSEC-2026-198]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.utils.cache.has_vary_header]
+    source: fix-diff https://github.com/django/django/commit/42aa0b3364d312e7c6472258d8b0e9c0277fbf22
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: has_vary_header's only callers are the cache middleware and cache_page's get_cache_key/learn_cache_key
+      path, which healthchecks never uses.
+    refs: [hc/settings.py, django/utils/cache.py (3.2.2), grep of hc/]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix strips whitespace in django.utils.cache.has_vary_header;
+      the 3.2.2 code is identical before the fix. Grepping installed site-packages, its only caller is
+      django/middleware/cache.py, in UpdateCacheMiddleware.process_response. That middleware is not in
+      hc/settings.py MIDDLEWARE, and cache_page/CacheMiddleware are not used by healthchecks or its installed
+      apps. healthchecks code never calls has_vary_header, and it is absent from all observation function
+      lists.'
+  note: 'records disagree: GHSA-923m-gv2p-w5qp include 3.2.2; PYSEC-2026-198 do not'
+- advisory: GHSA-95rw-fx8r-36v6
+  aliases: [BIT-django-2022-22818, CVE-2022-22818, PYSEC-2022-19]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.template.defaulttags.DebugNode.render]
+    source: fix-diff https://github.com/django/django/commit/1a1e8278c46418bde24c86a65443b0674bae65e2
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: No template in healthchecks or the installed apps uses {% debug %} (base.html's {% debug_warning
+      %} is healthchecks' own tag).
+    refs: [grep of templates/ and site-packages]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix escapes the output of DebugNode.render, the {%
+      debug %} tag. No template in healthchecks/templates or hc/ uses `{% debug %}`; base.html''s `{%
+      debug_warning %}` is a different, project-defined tag. No template in installed site-packages uses
+      it, and the project builds no templates from user input (no Template()/from_string calls), so no
+      production template can contain the tag. DebugNode is in no observation.'
+- advisory: GHSA-crhf-3pfg-w68w
+  aliases: [BIT-django-2026-53877, CVE-2026-53877, PYSEC-2026-2091]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.contrib.gis.gdal.raster.source.GDALRaster.__init__]
+    source: fix-diff https://github.com/django/django/commit/6ca2bbe2efce21010eff48f1f36a3f621d698ed8
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: GeoDjango (django.contrib.gis) is not in INSTALLED_APPS and nothing imports it (grep of hc/
+      and site-packages); no gis module is in loaded_modules.
+    refs: [hc/settings.py, observations/healthchecks/workload.json loaded_modules]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix changes sys.getsizeof(ds_input) to len(ds_input)
+      in GDALRaster.__init__; 3.2.2 has the same code at source.py line 92. django.contrib.gis is not
+      in INSTALLED_APPS. No hc module and no installed package outside django/contrib/gis imports django.contrib.gis;
+      a grep of site-packages and hc/ finds none. No gis module is in either observation''s loaded_modules.
+      libgdal is also absent from the image (ctypes.util.find_library(''gdal'') returns None), so django.contrib.gis.gdal
+      cannot load there anyway.'
+  note: 'records disagree: GHSA-crhf-3pfg-w68w include 3.2.2; PYSEC-2026-2091 do not'
+- advisory: GHSA-frmv-pr5f-9mcr
+  aliases: [BIT-django-2025-64459, CVE-2025-64459, PYSEC-2025-108]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.db.models.query_utils.Q.__init__]
+    source: fix-diff https://github.com/django/django/commit/06dd38324ac3d60d83d9f3adabf0dcdf423d2a85
+  label: reachable
+  evidence:
+    method: observed
+    detail: Q() ran on production paths (the dashboard's, the API's and the admin's querysets).
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The 4.2.x fix adds validation of _connector in Q.__init__.
+      In 3.2.2, Q.__init__ passes _connector straight to tree.Node. QuerySet.filter/exclude/get reach
+      it through _filter_or_exclude_inplace, which calls Q(*args, **kwargs). django.db.models.query_utils.Q.__init__
+      is in workload.json executed_functions, along with QuerySet.filter, QuerySet.get and QuerySet._filter_or_exclude_inplace,
+      and also in startup_functions. Vulnerable branch not observed: an attacker-controlled dict expanded
+      as **kwargs carrying _connector.'
+  note: 'records disagree: GHSA-frmv-pr5f-9mcr include 3.2.2; PYSEC-2025-108 do not; vulnerable branch
+    not observed: a _connector keyword taken from request data'
+- advisory: GHSA-h7pc-vwp9-298g
+  aliases: [BIT-django-2026-6873, CVE-2026-6873, PYSEC-2026-199]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.http.request.HttpRequest.get_signed_cookie, django.http.response.HttpResponseBase.set_signed_cookie]
+    source: fix-diff https://github.com/django/django/commit/70d36515b9cc71700105a14b275583070d48b689
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: get_signed_cookie and set_signed_cookie have no callers in healthchecks or its packages (sessions
+      use the database backend).
+    refs: [grep of hc/ and site-packages]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix replaces the `key + salt` signer salt in HttpRequest.get_signed_cookie
+      and HttpResponseBase.set_signed_cookie. No healthchecks module calls either function; a grep of
+      hc/ finds nothing. In installed site-packages they appear only where they are defined. workload.json
+      does show django.core.signing.get_cookie_signer executed, but that call comes from contrib.messages
+      CookieStorage with its own fixed key_salt, not from the vulnerable name+salt concatenation. Neither
+      vulnerable function appears in any observation.'
+  note: 'records disagree: GHSA-h7pc-vwp9-298g include 3.2.2; PYSEC-2026-199 do not'
+- advisory: GHSA-h8gc-pgj2-vjm3
+  aliases: [BIT-django-2023-43665, CVE-2023-43665, PYSEC-2023-226]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.utils.text.Truncator._truncate_html]
+    source: fix-diff https://github.com/django/django/commit/ccdade1a0262537868d7ca64374de3d957ca50c5
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: _truncate_html runs only for Truncator.chars/words with html=True (truncatechars_html, truncatewords_html).
+      healthchecks' templates use truncatechars, which calls Truncator.chars without html (it ran; _truncate_html
+      did not).
+    refs: [grep of templates/, observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The 3.2.x fix only changes Truncator._truncate_html (adds
+      MAX_LENGTH_HTML); it is called only from Truncator.chars/words when html=True, and in the installed
+      site-packages those html=True calls exist only in the truncatechars_html and truncatewords_html
+      filters (django/template/defaultfilters.py). No template or Python file of healthchecks (outside
+      hc/*/tests) nor any installed package uses those filters; the project only uses the plain truncatechars
+      filter (templates/front/log.html, details_events.html), which is why workload.json executed_functions
+      contains Truncator.chars and Truncator._text_chars but not _truncate_html. Uncertain point: if chars()/words()
+      themselves are taken as the vulnerable code (the advisory names them), Truncator.chars ran in workload.json
+      and the label would be reachable with ''vulnerable branch not observed: html=True''.'
+- advisory: GHSA-jh3w-4vvf-mjgr
+  aliases: [BIT-django-2023-36053, CVE-2023-36053, PYSEC-2023-100]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.core.validators.EmailValidator.__call__, django.core.validators.URLValidator.__call__,
+      django.forms.fields.EmailField.__init__]
+    source: fix-diff https://github.com/django/django/commit/454f2fb93437f98917283336201b4048293f7582
+  label: reachable
+  evidence:
+    method: observed
+    detail: EmailValidator.__call__ ran on the sign-up and e-mail integration forms, and URLValidator.__call__
+      on the webhook, Slack and Mattermost URLs.
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The 3.2.x fix adds length limits in URLValidator.__call__ (max_length
+      2048), EmailValidator.__call__ (320) and a default max_length in forms.EmailField.__init__. workload.json
+      executed_functions contains django.core.validators.EmailValidator.__call__, EmailValidator.validate_domain_part,
+      URLValidator.__call__ and django.forms.fields.EmailField.__init__ (sign-up/login e-mail forms and
+      webhook/integration URL forms). Vulnerable branch not observed: a value with a huge number of domain
+      labels.'
+  note: 'vulnerable branch not observed: a very long domain label'
+- advisory: GHSA-jrh2-hc4r-7jwx
+  aliases: [BIT-django-2021-45452, CVE-2021-45452, PYSEC-2022-3]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.core.files.storage.Storage.save, django.core.files.storage.Storage.get_available_name,
+      django.core.files.storage.Storage.generate_filename, django.core.files.storage.FileSystemStorage._save]
+    source: fix-diff https://github.com/django/django/commit/8d2f7cff76200cbd2337b2cf1707e383eb1fb54b
+  label: reachable
+  evidence:
+    method: observed
+    detail: Storage.save, get_available_name and FileSystemStorage._save ran while collectstatic and compress
+      wrote the static files at start-up (the Dockerfile's build steps).
+    refs: [observations/healthchecks/workload.json startup_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The 3.2.x fix changes Storage.save (validate_file_name on the
+      returned name), Storage.get_available_name and generate_filename (backslash normalisation) and FileSystemStorage._save
+      (relpath). workload.json startup_functions contains Storage.save, Storage.get_available_name and
+      FileSystemStorage._save, run by the Dockerfile''s build steps ''manage.py collectstatic'' and ''manage.py
+      compress'' (django-compressor writes its offline output through CompressorFileStorage). build-time:
+      collectstatic, compress; the request-time run() saves no files, and file names there come from static/compress
+      machinery, not users, so the traversal branch was not observed.'
+  note: 'build-time: collectstatic, compress; vulnerable branch not observed: a file name with path elements'
+- advisory: GHSA-p64x-8rxx-wf6q
+  aliases: [BIT-django-2022-34265, CVE-2022-34265, PYSEC-2022-213]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.db.models.functions.datetime.Extract.as_sql, django.db.models.functions.datetime.TruncBase.as_sql]
+    source: fix-diff https://github.com/django/django/commit/a9010fe5555e6086a9d9ae50069579400ef0685e
+  label: unknown
+  evidence:
+    method: none
+    detail: 'First reader: not-reachable (code-path). Neither healthchecks nor its packages use Trunc()
+      or Extract(), or the __date/__year lookups that build them (grep); the admin''s date_hierarchy is
+      not used.'
+    refs: [grep of hc/ and site-packages]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'disagrees: reachable (code-path). The 3.2.x fix adds a lookup_name/kind pattern check to
+      Extract.as_sql and TruncBase.as_sql; neither appears in sweep.json or workload.json, and hc/ never
+      uses Trunc/Extract, .dates()/.datetimes() or __year/__month-style lookups. However the admin is
+      mounted (hc/urls.py admin.site.urls) and ModelAdmin.lookup_allowed in 3.2.2 allows any local-field
+      lookup, so a staff user requesting e.g. /admin/api/check/?last_ping__month=5 makes ChangeList.get_queryset
+      call qs.filter(last_ping__month=''5''), compiling ExtractMonth via Extract.as_sql. That path runs
+      the function, but lookup_name always comes from Django''s fixed registered transforms, so the vulnerable
+      branch (untrusted kind/lookup_name) is not reachable; if the admin query-string path is not accepted
+      as a production path, the answer is unknown.'
+  note: 'config: DB=postgres; methods disagree (was not-reachable): unknown'
+- advisory: GHSA-p99v-5w3c-jqq9
+  aliases: [BIT-django-2021-33571, CVE-2021-33571, PYSEC-2021-99]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.core.validators.validate_ipv4_address]
+    source: fix-diff https://github.com/django/django/commit/9f75e2e562fa0c0482f3dde6fc7399a9070b4a3d
+  label: reachable
+  evidence:
+    method: code-path
+    detail: EmailValidator.validate_domain_part ran on the sign-up and e-mail integration forms (executed_functions).
+      For a domain that is an IP literal ('user@[127.0.0.1]') it calls validate_ipv46_address, which calls
+      validate_ipv4_address. Both forms take any address the user types.
+    refs: [observations/healthchecks/workload.json executed_functions, django/core/validators.py (3.2.2)
+        validate_domain_part, hc/accounts/forms.py, hc/front/forms.py]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The 3.2.x fix tightens URLValidator.ipv4_re (the regex URLValidator.__call__
+      matches against) and adds a leading-zero check to validate_ipv4_address. workload.json executed_functions
+      contains django.core.validators.URLValidator.__call__ (webhook/integration URL forms). validate_ipv4_address
+      did not run and is unaffected on the installed Python 3.9.17 (>= 3.9.5, ipaddress rejects leading
+      zeros). Vulnerable branch not observed: a URL with a leading-zero IPv4 host.'
+  note: 'vulnerable branch not observed: an IPv4 address with leading zeros'
+- advisory: GHSA-q238-5cxm-5c9h
+  aliases: [BIT-django-2026-15830, CVE-2026-15830, PYSEC-2026-3717]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.contrib.gis.geos.geometry.GEOSGeometry.__init__]
+    source: fix-diff https://github.com/django/django/commit/62ef9d40cf4ea75f16518436b44b8ab2515340df
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: GeoDjango (django.contrib.gis) is not in INSTALLED_APPS and nothing imports it (grep of hc/
+      and site-packages); no gis module is in loaded_modules.
+    refs: [hc/settings.py, observations/healthchecks/workload.json loaded_modules]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix (5.2.x backport ba80833f, with follow-up
+      1eafa1a8) limits nesting in GEOSGeometry and the WKT/WKB readers in django.contrib.gis before input
+      reaches GEOS. django.contrib.gis is not in INSTALLED_APPS (hc/settings.py), no django.contrib.gis
+      module is in sweep.json or workload.json loaded_modules, and grep of the healthchecks tree and of
+      the image''s site-packages finds no import of django.contrib.gis outside django/contrib/gis itself.
+      The image also has no libgeos in /usr/lib/x86_64-linux-gnu.'
+- advisory: GHSA-q2jf-h9jm-m7p4
+  aliases: [BIT-django-2023-23969, CVE-2023-23969, PYSEC-2023-12]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.utils.translation.trans_real.parse_accept_lang_header]
+    source: fix-diff https://github.com/django/django/commit/c7e0151fdf33e1b11d488b6f67b94fdf3a30614a
+  label: reachable
+  evidence:
+    method: observed
+    detail: LocaleMiddleware is in MIDDLEWARE; parse_accept_lang_header ran on requests.
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The 3.2.x fix turns the lru_cache-wrapped parse_accept_lang_header
+      into a length-limiting wrapper around _parse_accept_lang_header. workload.json executed_functions
+      contains django.utils.translation.trans_real.parse_accept_lang_header, reached from django.middleware.locale.LocaleMiddleware.process_request
+      -> get_language_from_request; LocaleMiddleware is in MIDDLEWARE in hc/settings.py, so every request
+      runs it. Vulnerable branch not observed: a very large Accept-Language value.'
+  note: 'vulnerable branch not observed: a very long Accept-Language header'
+- advisory: GHSA-qmf9-6jqf-j8fq
+  aliases: [BIT-django-2023-46695, CVE-2023-46695, PYSEC-2023-222]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.contrib.auth.forms.UsernameField.to_python]
+    source: fix-diff https://github.com/django/django/commit/f9a7fb8466a7ba4857eaf930099b5258f3eafb2b
+  label: unknown
+  evidence:
+    method: none
+    detail: 'First reader: not-reachable (code-path). UsernameField is used by Django''s AuthenticationForm
+      and UserCreationForm. hc/urls.py routes admin/login/ to healthchecks'' own login view, and healthchecks''
+      forms do not use them.'
+    refs: [hc/urls.py, hc/accounts/forms.py]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'disagrees: reachable (code-path). The 3.2.x fix changes only UsernameField.to_python (skip
+      NFKC normalisation when over max_length). It is not in either observation''s executed_functions
+      (only UsernameField.widget_attrs at start-up), and healthchecks'' own login uses its own forms.
+      But hc/accounts/admin.py registers HcUserAdmin(UserAdmin) without overriding form/add_form, so a
+      superuser saving or adding a user in the admin (/admin/auth/user/<id>/change/ POST) validates UserChangeForm/UserCreationForm,
+      whose username field is UsernameField, calling to_python. The DoS itself is Windows-only (slow NFKC);
+      the documented deployment is Linux (python:3.9 Docker image), which the function-level label does
+      not consider.'
+  note: 'methods disagree (was not-reachable): unknown'
+- advisory: GHSA-qrw5-5h28-6cmg
+  aliases: [BIT-django-2022-41323, CVE-2022-41323, PYSEC-2022-304]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.urls.resolvers.LocalePrefixPattern.regex]
+    source: fix-diff https://github.com/django/django/commit/5b6b257fa7ec37ff27965358800c67e2dd11c924
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: LocalePrefixPattern is built only by i18n_patterns(), which healthchecks' urls do not use.
+    refs: [hc/urls.py, grep of hc/]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The 3.2.x fix only re.escape()s the language prefix in
+      LocalePrefixPattern.regex. The only place in the installed site-packages that instantiates LocalePrefixPattern
+      is django.conf.urls.i18n.i18n_patterns, and neither healthchecks (hc/urls.py and every other .py)
+      nor any installed package calls i18n_patterns, so no LocalePrefixPattern exists in the URLconf.
+      workload.json shows LocaleMiddleware calling is_language_prefix_patterns_used, which only checks
+      isinstance on resolver patterns and never calls .regex.'
+- advisory: GHSA-qw25-v68c-qjf3
+  aliases: [BIT-django-2025-64458, CVE-2025-64458, PYSEC-2025-107]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.http.response.HttpResponseRedirectBase.__init__]
+    source: fix-diff https://github.com/django/django/commit/3790593781d26168e7306b5b2f8ea0309de16242
+  label: reachable
+  evidence:
+    method: observed
+    detail: HttpResponseRedirect ran for the login, check and integration redirects.
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The 4.2.x fix adds a MAX_URL_LENGTH check before urlparse()
+      in HttpResponseRedirectBase.__init__ (django/http/response.py); 3.2.2 has the same unguarded __init__.
+      django.http.response.HttpResponseRedirectBase.__init__ (and django.shortcuts.redirect) are in workload.json
+      executed_functions, from healthchecks'' many redirect() views (login, project settings, etc.). Function-level
+      label; the slow NFKC normalization the advisory describes is Windows-only, and the documented Docker
+      deployment runs on Linux, so the DoS behaviour itself is not expected there (vulnerable branch not
+      observed: over-long redirect URL).'
+  note: 'records disagree: GHSA-qw25-v68c-qjf3 include 3.2.2; PYSEC-2025-107 do not; vulnerable branch
+    not observed: the slow NFKC normalization is Windows-only'
+- advisory: GHSA-r3xc-prgr-mg9p
+  aliases: [BIT-django-2023-31047, CVE-2023-31047, PYSEC-2023-61]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.forms.widgets.FileInput.value_from_datadict]
+    source: fix-diff https://github.com/django/django/commit/eed53d0011622e70b936e203005f0e6f4ac48965
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: No form in healthchecks has a file field (no FileField, ImageField or FileInput in hc/ or
+      the admin's models).
+    refs: [grep of hc/]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The 3.2.x fix changes only django/forms/widgets.py FileInput
+      (adds allow_multiple_selected, an __init__ rejecting attrs multiple, and value_from_datadict using
+      getlist). FileInput/ClearableFileInput widgets are only used by forms.FileField/ImageField (and
+      the admin''s AdminFileWidget for model FileFields). grep of hc/ and templates/ finds no FileField,
+      ImageField, FileInput or request.FILES, no model of the project or of its INSTALLED_APPS (admin,
+      auth, contenttypes, sessions, messages, humanize, staticfiles, compressor) has a file field, so
+      no production form ever renders or reads a file widget; no FileInput function appears in sweep.json
+      or workload.json.'
+- advisory: GHSA-rrqc-c2jx-6jgv
+  aliases: [BIT-django-2024-45231, CVE-2024-45231, PYSEC-2026-1297]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.contrib.auth.forms.PasswordResetForm.send_mail]
+    source: fix-diff https://github.com/django/django/commit/3c733c78d6f8e50296d6e248968b6516c92a53ca
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: Django's password reset views are not routed; healthchecks logs users in by e-mailed link
+      with its own views (hc/accounts/views.py), so PasswordResetForm never runs.
+    refs: [hc/urls.py, hc/accounts/urls.py]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix wraps email_message.send() in PasswordResetForm.send_mail
+      in try/except. In Django 3.2.2 PasswordResetForm is used only by django.contrib.auth.views.PasswordResetView.
+      healthchecks never routes it: hc/urls.py includes admin.site.urls (whose AdminSite.get_urls has
+      password_change but no password reset), hc.accounts.urls (its own login-link/set_password views),
+      hc.api/front/payments urls; no project module references PasswordReset or django.contrib.auth.urls/views.
+      No PasswordResetForm function appears in the observations.'
+- advisory: GHSA-v6rh-hp5x-86rv
+  aliases: [BIT-django-2021-44420, CVE-2021-44420, PYSEC-2021-439]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.urls.resolvers.RegexPattern.match, django.urls.resolvers._route_to_regex]
+    source: fix-diff https://github.com/django/django/commit/d4dcd5b9dd9e462fec8220e33e3e6c822b7e88a6
+  label: reachable
+  evidence:
+    method: observed
+    detail: URL resolution ran RegexPattern.match (the admin's app_list route is a re_path) and _route_to_regex
+      for every path() route.
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fix (main d4dcd5b9; 3.2.x backport 333c65603032c377e682cdbd7388657a5463a05a)
+      makes RegexPattern.match use fullmatch for endpoints ending in ''$'' and makes _route_to_regex end
+      endpoint patterns with \Z instead of ''$''. Both django.urls.resolvers.RegexPattern.match and django.urls.resolvers._route_to_regex
+      are in workload.json executed_functions (_route_to_regex also in startup_functions and sweep executed_functions),
+      together with RoutePattern.match, since every request is resolved through healthchecks'' path()
+      routes.'
+  note: 'vulnerable branch not observed: a path ending in a newline, behind an upstream path-based access
+    control'
+- advisory: GHSA-vm8q-m57g-pff3
+  aliases: [BIT-django-2024-27351, CVE-2024-27351, PYSEC-2024-47]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.utils.text.Truncator._truncate_html]
+    source: fix-diff https://github.com/django/django/commit/072963e4c4d0b3a7a8c5412bc0c7d27d1a9c3521
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: The fix changes re_words, which only Truncator._truncate_html uses; that runs only for chars/words
+      with html=True (truncatechars_html, truncatewords_html). healthchecks' templates use truncatechars
+      (Truncator.chars, which ran without html), and the admin's raw-id widgets call Truncator.words with
+      html=False.
+    refs: [grep of templates/, django/contrib/admin/widgets.py (3.2.2), observations/healthchecks/workload.json
+        executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The 3.2.x fix replaces the module-level re_words regex
+      in django/utils/text.py with WordsRegex; re_words is used only in Truncator._truncate_html, which
+      runs only for Truncator.words(html=True)/truncatewords_html (and chars(html=True)/truncatechars_html,
+      which use re_chars). healthchecks templates use only truncatechars (non-HTML; workload shows Truncator.chars
+      and _text_chars, not _truncate_html), no project module uses Truncator, and the only other Django
+      callers in 3.2.2 are admin ForeignKeyRawIdWidget.label_and_url_for_value (Truncator(obj).words(14),
+      html=False, reachable through hc''s raw_id_fields but never calling _truncate_html) and migrate''s
+      Truncator.chars(40). No installed third-party package references Truncator or truncatewords_html.'
+- advisory: GHSA-w24h-v9qh-8gxj
+  aliases: [BIT-django-2022-28347, CVE-2022-28347, PYSEC-2022-191]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.db.models.sql.query.Query.explain]
+    source: fix-diff https://github.com/django/django/commit/9e19accb6e0a00ba77d5a95a91675bf18877c72d
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: Nothing in healthchecks or its packages calls QuerySet.explain().
+    refs: [grep of hc/ and site-packages]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The 3.2.x fix validates option names in Query.explain
+      and whitelists options in the PostgreSQL DatabaseOperations.explain_query_prefix. Query.explain
+      is called only from QuerySet.explain, and the compiler calls explain_query_prefix only when query.explain_query
+      is set, which only Query.explain does. grep finds no .explain( call in hc/ and none in installed
+      site-packages outside Django itself (the only other hits are pip''s vendored pyparsing). No explain
+      function appears in the observations.'
+- advisory: GHSA-wvqv-fj8w-qmhm
+  aliases: [BIT-django-2026-15307, CVE-2026-15307, PYSEC-2026-4035]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.contrib.gis.db.models.fields.BaseSpatialField.get_raster_prep_value, django.contrib.gis.gdal.raster.source.GDALRaster.__init__]
+    source: fix-diff https://github.com/django/django/commit/f1949c1f9758947ade984c895ff16bef46f56520
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: GeoDjango (django.contrib.gis) is not in INSTALLED_APPS and nothing imports it (grep of hc/
+      and site-packages); no gis module is in loaded_modules.
+    refs: [hc/settings.py, observations/healthchecks/workload.json loaded_modules]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). The fix (5.2.x backport; same code exists in 3.2.2
+      at fields.py get_raster_prep_value/get_prep_value and gdal/raster/source.py GDALRaster.__init__)
+      blocks dict/str raster lookup values in GeoDjango. django.contrib.gis is not in INSTALLED_APPS,
+      no file in hc/ or docker/ references contrib.gis/postgis/GDAL, and no installed package outside
+      django/contrib/gis imports django.contrib.gis; no django.contrib.gis module is in sweep.json or
+      workload.json loaded_modules. Additionally the image has no libgdal, so django.contrib.gis.gdal
+      cannot load, and the documented DB backend is plain PostgreSQL (docker/.env DB=postgres), so no
+      GeometryField/RasterField or spatial lookup exists.'
+- advisory: GHSA-xpfp-f569-q3p2
+  aliases: [BIT-django-2021-35042, CVE-2021-35042, PYSEC-2021-109]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.db.models.sql.query.Query.add_ordering]
+    source: fix-diff https://github.com/django/django/commit/a34a5f724c5d5adb2109374ba3989ebb7b11f81f
+  label: reachable
+  evidence:
+    method: observed
+    detail: Query.add_ordering ran for the dashboard's, the API's and the admin's order_by(); the admin's
+      changelists order by a request parameter (o=).
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The 3.2.x fix changes Query.add_ordering so a ''.''-containing
+      order item must also match ORDER_PATTERN (new in sql/constants.py). django.db.models.sql.query.Query.add_ordering
+      is in workload.json executed_functions and startup_functions (every order_by() call goes through
+      it). Function-level label; vulnerable branch not observed: an order_by item containing ''.'' that
+      is attacker-controlled.'
+  note: 'vulnerable branch not observed: a dotted ''table.column'' order_by from the request'
+- advisory: GHSA-xxj9-f6rv-m3x4
+  aliases: [BIT-django-2024-24680, CVE-2024-24680, PYSEC-2024-28]
+  package: django
+  version: 3.2.2
+  vulnerable:
+    scope: function
+    code: [django.contrib.humanize.templatetags.humanize.intcomma]
+    source: fix-diff https://github.com/django/django/commit/c1171ffbd570db90ca206c30f8e2b9f691243820
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: django.contrib.humanize is installed and its tags are loaded by the e-mail templates, which
+      use naturaltime only; no template uses intcomma.
+    refs: [grep of templates/]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The 3.2.x fix rewrites the recursive regex loop in humanize.intcomma.
+      django.contrib.humanize is installed and loaded (humanize templatetags in loaded_modules; naturaltime
+      executed), but intcomma is called only by the intcomma template filter and itself; in Django 3.2.2
+      no other module or template calls it (intword does not). grep of all healthchecks templates (emails,
+      integrations, front, etc.) and hc/ finds no intcomma use; templates are project files, not user-supplied.
+      intcomma is not in any observation.'
+- advisory: GHSA-v3c5-jqr6-7qm8
+  aliases: [CVE-2022-40899, PYSEC-2022-42991]
+  package: future
+  version: 0.18.2
+  vulnerable:
+    scope: function
+    code: [future.backports.http.cookiejar.http2time, future.backports.http.cookiejar.iso2time]
+    source: fix-diff https://github.com/PythonCharmers/python-future/commit/c91d70b34ef0402aef3e9d04364ba98509dca76f
+  label: not-reachable
+  evidence:
+    method: not-importable
+    detail: Only future and future.utils are loaded (cron-descriptor imports future.utils). Nothing in
+      healthchecks or its packages imports future.backports.http.cookiejar (grep of hc/ and site-packages);
+      it is not in loaded_modules.
+    refs: [observations/healthchecks/workload.json loaded_modules, observations/healthchecks/sweep.json
+        loaded_modules]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-importable). Fix c91d70b rewrites the LOOSE_HTTP_DATE_RE and ISO_DATE_RE
+      regexes, which http2time and iso2time use, in future/backports/http/cookiejar.py. In site-packages,
+      croniter (croniter.py: `from future.utils import raise_from`) is the only installed package that
+      imports `future`; no package imports future.backports. healthchecks'' own code (hc/) never imports
+      future or cookiejar; its only matches are `from __future__` in migrations. On Python 3.9, future.standard_library
+      installs no aliases, so nothing redirects http.cookiejar to the backport. In both observations,
+      loaded_modules holds only future and future.utils.'
+- advisory: GHSA-65pc-fj4g-8rjx
+  aliases: [CVE-2026-45409, PYSEC-2026-215]
+  package: idna
+  version: '2.10'
+  vulnerable:
+    scope: function
+    code: [idna.core.encode, idna.core.valid_contexto]
+    source: advisory https://github.com/kjd/idna/security/advisories/GHSA-65pc-fj4g-8rjx (fixed in 3.15)
+  label: reachable
+  evidence:
+    method: code-path
+    detail: 'healthchecks sends notifications with requests (hc/api/transports.py HttpTransport._request:
+      requests.request(method, url, timeout=5, headers=...), allow_redirects and verify left at their
+      defaults) from sendalerts and the ''test notification'' view; the URLs are user-supplied (webhooks)
+      or fixed service APIs. For a URL whose host is not ASCII, requests'' PreparedRequest.prepare_url
+      calls _get_idna_encoded_host, which calls idna.encode(host, uts46=True); encode checks each label
+      (check_label, and valid_contextj/valid_contexto for joiners). A webhook URL is whatever the user
+      enters (Django''s URLValidator accepts internationalized hosts).'
+    refs: [requests/models.py (2.25.1), idna/core.py (2.10), hc/front/forms.py]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (code-path). Fix c0dda45 (v3.14) adds an early 254-character length cap
+      in idna.core.encode and decode. e1cb465 (v3.15) adds a cap in check_label, which runs before the
+      per-codepoint valid_contexto/valid_contextj loops. idna 2.10 has none of these caps. idna.core.encode
+      is called for a non-ASCII host by urllib3.util.url._idna_encode (urllib3 1.26.5, which ran in workload.json
+      for ASCII hosts) and by requests.models.PreparedRequest._get_idna_encoded_host. Both run on webhook
+      URLs that users enter: WebhookForm/AddUrlForm use Django''s URLField, which accepts IDN hosts, plus
+      WebhookValidator. sendalerts sends to these URLs through HttpTransport._request. No idna.core function
+      appears in executed_functions because the workload used only ASCII hosts. Vulnerable branch not
+      observed: a long non-ASCII host.'
+  note: 'vulnerable branch not observed: a crafted internationalized host name'
+- advisory: GHSA-jjg7-2v4v-x38h
+  aliases: [CVE-2024-3651, PYSEC-2024-60]
+  package: idna
+  version: '2.10'
+  vulnerable:
+    scope: function
+    code: [idna.core.check_label, idna.core.valid_contextj]
+    source: fix-diff https://github.com/kjd/idna/commit/5beb28b9dd77912c0dd656d8b0fdba3eb80222e7
+  label: reachable
+  evidence:
+    method: code-path
+    detail: 'healthchecks sends notifications with requests (hc/api/transports.py HttpTransport._request:
+      requests.request(method, url, timeout=5, headers=...), allow_redirects and verify left at their
+      defaults) from sendalerts and the ''test notification'' view; the URLs are user-supplied (webhooks)
+      or fixed service APIs. For a URL whose host is not ASCII, requests'' PreparedRequest.prepare_url
+      calls _get_idna_encoded_host, which calls idna.encode(host, uts46=True); encode checks each label
+      (check_label, and valid_contextj/valid_contexto for joiners). A webhook URL is whatever the user
+      enters (Django''s URLValidator accepts internationalized hosts).'
+    refs: [requests/models.py (2.25.1), idna/core.py (2.10), hc/front/forms.py]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (code-path). The referenced commit 1d365e1 is only the v3.7 release bump.
+      The code fix in v3.6..v3.7 is 5beb28b, which stops valid_contextj''s scans at the first non-T joining
+      type and simplifies check_label. idna 2.10 has the same unbounded loops in valid_contextj, which
+      check_label calls for CONTEXTJ codepoints. The path is idna.core.encode -> alabel -> check_label
+      -> valid_contextj, reached from urllib3.util.url._idna_encode or requests PreparedRequest._get_idna_encoded_host
+      whenever a webhook URL has a non-ASCII host. Django URLField accepts such hosts. sendalerts posts
+      to them via hc/api/transports.py HttpTransport._request. No idna.core function ran in workload.json
+      because the workload used only ASCII hosts. Vulnerable branch not observed: a host label containing
+      ZWNJ/ZWJ.'
+  note: 'vulnerable branch not observed: a crafted internationalized host name'
+- advisory: GHSA-4xh5-x5gv-qwph
+  aliases: [CVE-2025-8869, PYSEC-2026-1795]
+  package: pip
+  version: 23.0.1
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: The advisory is about installing or building packages with pip (archives, an index, a VCS
+      checkout, sdist or wheel handling), not code the running app executes. healthchecks does not pin
+      pip (requirements.txt), and no pip, setuptools or wheel module, nor pkg_resources, is loaded.
+    refs: [observations/healthchecks/workload.json loaded_modules, requirements.txt]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix adds a symlink-target check to pip''s tar extraction (utils/unpacking.py;
+      in 23.0.1 the equivalent code is untar_file, which has no PEP 706 filter path). This is about pip
+      unpacking a downloaded sdist during installation. healthchecks'' requirements.txt does not pin pip,
+      no production module imports pip, and neither sweep.json nor workload.json (including the uwsgi
+      processes) lists pip in module_distributions. Under the base-image rule this gets scope none (note:
+      base-image).'
+  note: base-image
+- advisory: GHSA-58qw-9mgm-455v
+  aliases: [CVE-2026-3219, PYSEC-2026-2875]
+  package: pip
+  version: 23.0.1
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: The advisory is about installing or building packages with pip (archives, an index, a VCS
+      checkout, sdist or wheel handling), not code the running app executes. healthchecks does not pin
+      pip (requirements.txt), and no pip, setuptools or wheel module, nor pkg_resources, is loaded.
+    refs: [observations/healthchecks/workload.json loaded_modules, requirements.txt]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix (merge of PR #13870, found in the pip clone; the advisory
+      lists no commit) changes unpack_file in utils/unpacking.py to reject archives that are both zip
+      and tar. That is archive handling during pip install. pip is not pinned in requirements.txt, not
+      imported by the project, and absent from module_distributions in both observations. Under the base-image
+      rule this gets scope none (note: base-image).'
+  note: base-image
+- advisory: GHSA-6vgw-5pg2-w6jp
+  aliases: [CVE-2026-1703, PYSEC-2026-1796]
+  package: pip
+  version: 23.0.1
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: The advisory is about installing or building packages with pip (archives, an index, a VCS
+      checkout, sdist or wheel handling), not code the running app executes. healthchecks does not pin
+      pip (requirements.txt), and no pip, setuptools or wheel module, nor pkg_resources, is loaded.
+    refs: [observations/healthchecks/workload.json loaded_modules, requirements.txt]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix replaces os.path.commonprefix with commonpath in is_within_directory,
+      which pip uses when extracting archives during install. This is wheel/archive installation by the
+      installer, not code the running app executes. pip is not pinned in requirements.txt, not imported
+      by healthchecks, and not in module_distributions of either observation. Under the base-image rule
+      this gets scope none (note: base-image).'
+  note: base-image
+- advisory: GHSA-jp4c-xjxw-mgf9
+  aliases: [CVE-2026-6357, PYSEC-2026-2876]
+  package: pip
+  version: 23.0.1
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: The advisory is about installing or building packages with pip (archives, an index, a VCS
+      checkout, sdist or wheel handling), not code the running app executes. healthchecks does not pin
+      pip (requirements.txt), and no pip, setuptools or wheel module, nor pkg_resources, is loaded.
+    refs: [observations/healthchecks/workload.json loaded_modules, requirements.txt]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix moves pip''s self-version check (pip_self_version_check,
+      called from handle_pip_version_check; in 23.0.1 in cli/req_command.py) to run before wheels are
+      installed. This is pip CLI install behaviour. pip is not pinned in requirements.txt, not imported
+      by the project, and absent from module_distributions in sweep.json and workload.json. Under the
+      base-image rule this gets scope none (note: base-image).'
+  note: base-image
+- advisory: GHSA-mq26-g339-26xf
+  aliases: [CVE-2023-5752, PYSEC-2023-228]
+  package: pip
+  version: 23.0.1
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: The advisory is about installing or building packages with pip (archives, an index, a VCS
+      checkout, sdist or wheel handling), not code the running app executes. healthchecks does not pin
+      pip (requirements.txt), and no pip, setuptools or wheel module, nor pkg_resources, is loaded.
+    refs: [observations/healthchecks/workload.json loaded_modules, requirements.txt]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix changes the hg revision argument in pip/_internal/vcs/mercurial.py
+      (Mercurial class, line 31) from ''-r rev'' to ''-r=rev''. This only matters for ''pip install hg+...''
+      VCS installs. The Dockerfile installs only requirements.txt (no VCS URLs) plus uwsgi, and pip is
+      neither pinned nor imported, nor in module_distributions. Under the base-image rule this gets scope
+      none (note: base-image).'
+  note: base-image
+- advisory: GHSA-qwm4-qh6w-59xr
+  aliases: [CVE-2026-13346, PYSEC-2026-3721]
+  package: pip
+  version: 23.0.1
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: The advisory is about installing or building packages with pip (archives, an index, a VCS
+      checkout, sdist or wheel handling), not code the running app executes. healthchecks does not pin
+      pip (requirements.txt), and no pip, setuptools or wheel module, nor pkg_resources, is loaded.
+    refs: [observations/healthchecks/workload.json loaded_modules, requirements.txt]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix stops Link.filename from decoding the URL path twice,
+      and adjusts download.py and prepare.py to match. This is about pip downloading packages from an
+      index. pip is not pinned in requirements.txt, not imported by healthchecks, and not in module_distributions
+      of either observation. Under the base-image rule this gets scope none (note: base-image).'
+  note: base-image
+- advisory: GHSA-wf93-45jw-7689
+  aliases: [CVE-2026-8643, PYSEC-2026-196]
+  package: pip
+  version: 23.0.1
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: The advisory is about installing or building packages with pip (archives, an index, a VCS
+      checkout, sdist or wheel handling), not code the running app executes. healthchecks does not pin
+      pip (requirements.txt), and no pip, setuptools or wheel module, nor pkg_resources, is loaded.
+    refs: [observations/healthchecks/workload.json loaded_modules, requirements.txt]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix (PR #14000, found in the pip clone) adds _script_within_dir
+      and makes _raise_for_invalid_entrypoint, called from PipScriptMaker.make, reject entry-point names
+      that escape the scripts directory. This happens during wheel installation by pip. pip is not pinned
+      in requirements.txt, not imported by the project, and absent from module_distributions. Under the
+      base-image rule this gets scope none (note: base-image).'
+  note: base-image
+- advisory: GHSA-9hjg-9r4m-mvj7
+  aliases: [CVE-2024-47081, PYSEC-2026-1872]
+  package: requests
+  version: 2.25.1
+  vulnerable:
+    scope: function
+    code: [requests.utils.get_netrc_auth]
+    source: fix-diff https://github.com/psf/requests/commit/96ba401c1296ab1dda74a2365ef36d88f7d144ef
+  label: reachable
+  evidence:
+    method: observed
+    detail: 'healthchecks sends notifications with requests (hc/api/transports.py HttpTransport._request:
+      requests.request(method, url, timeout=5, headers=...), allow_redirects and verify left at their
+      defaults) from sendalerts and the ''test notification'' view; the URLs are user-supplied (webhooks)
+      or fixed service APIs. get_netrc_auth ran for each notification request.'
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fix changes requests.utils.get_netrc_auth to look up ri.hostname
+      instead of netloc.split('':'')[0]; 2.25.1 has the old netloc parsing. requests.utils.get_netrc_auth
+      is in workload.json executed_functions, called from Session.prepare_request (trust_env is True by
+      default and healthchecks passes no auth) for the outbound requests in hc/api/transports.py. Vulnerable
+      branch not observed: the host parsing runs only after a ~/.netrc or ~/_netrc file is found, and
+      the documented Docker image ships none.'
+  note: 'vulnerable branch not observed: a URL crafted to match another host''s .netrc entry (no .netrc
+    in the image)'
+- advisory: GHSA-9wx4-h78v-vm56
+  aliases: [CVE-2024-35195, PYSEC-2026-1873]
+  package: requests
+  version: 2.25.1
+  vulnerable:
+    scope: function
+    code: [requests.adapters.HTTPAdapter.send]
+    source: fix-diff https://github.com/psf/requests/commit/a58d7f2ffb4d00b46dca2d70a3932a0b37e22fac
+  label: reachable
+  evidence:
+    method: observed
+    detail: 'healthchecks sends notifications with requests (hc/api/transports.py HttpTransport._request:
+      requests.request(method, url, timeout=5, headers=...), allow_redirects and verify left at their
+      defaults) from sendalerts and the ''test notification'' view; the URLs are user-supplied (webhooks)
+      or fixed service APIs. HTTPAdapter.send ran for each notification request.'
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fix (c0813a2d, merged as a58d7f2f, requests 2.32.0) replaces
+      HTTPAdapter.send''s call to get_connection(request.url, proxies) with a new _get_connection that
+      puts verify/cert_reqs into the pool key; in 2.25.1, get_connection selects the pool by URL only.
+      requests.adapters.HTTPAdapter.get_connection and HTTPAdapter.send are in workload.json executed_functions
+      (outbound notifications from hc/api/transports.py). Vulnerable branch not observed: the bug needs
+      a verify=False request followed by a verified one to the same origin on one Session; healthchecks
+      never passes verify=False (grep of hc/ finds none) and uses requests.request, which makes a fresh
+      Session per call.'
+  note: 'vulnerable branch not observed: a first request with verify=False on the same connection pool
+    (healthchecks never sets verify)'
+- advisory: GHSA-gc5v-m9x4-r6x2
+  aliases: [CVE-2026-25645, PYSEC-2026-2275]
+  package: requests
+  version: 2.25.1
+  vulnerable:
+    scope: function
+    code: [requests.utils.extract_zipped_paths]
+    source: fix-diff https://github.com/psf/requests/commit/66d21cb07bd6255b1280291c4fafb71803cdb3b7
+  label: reachable
+  evidence:
+    method: observed
+    detail: 'healthchecks sends notifications with requests (hc/api/transports.py HttpTransport._request:
+      requests.request(method, url, timeout=5, headers=...), allow_redirects and verify left at their
+      defaults) from sendalerts and the ''test notification'' view; the URLs are user-supplied (webhooks)
+      or fixed service APIs. With verify left True, HTTPAdapter.cert_verify passes certifi''s bundle path
+      through extract_zipped_paths, which ran.'
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fix changes requests.utils.extract_zipped_paths to extract
+      into tempfile.mkstemp instead of a predictable name in gettempdir() that is reused if it exists;
+      2.25.1 has the old code. requests.utils.extract_zipped_paths is in workload.json executed_functions,
+      called by HTTPAdapter.cert_verify with DEFAULT_CA_BUNDLE_PATH (adapters.py:224) for HTTPS notifications.
+      Vulnerable branch not observed: the CA bundle path is a normal file in site-packages, not inside
+      a zip, so the function returns the path early and the extraction branch the fix changes does not
+      run.'
+  note: 'vulnerable branch not observed: a bundle path inside a zip archive (certifi is installed unzipped)'
+- advisory: GHSA-j8r2-6x86-q33q
+  aliases: [CVE-2023-32681, PYSEC-2023-74]
+  package: requests
+  version: 2.25.1
+  vulnerable:
+    scope: function
+    code: [requests.sessions.SessionRedirectMixin.rebuild_proxies]
+    source: fix-diff https://github.com/psf/requests/commit/74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5
+  label: unknown
+  evidence:
+    method: none
+    detail: 'First reader: unknown (none). healthchecks sends notifications with requests (hc/api/transports.py
+      HttpTransport._request: requests.request(method, url, timeout=5, headers=...), allow_redirects and
+      verify left at their defaults) from sendalerts and the ''test notification'' view; the URLs are
+      user-supplied (webhooks) or fixed service APIs. rebuild_proxies runs only when the server answers
+      with a redirect (Session.resolve_redirects). Whether it does depends on the remote server, and the
+      network is off, so it was neither observed nor ruled out.'
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'disagrees: reachable (code-path). The fix makes SessionRedirectMixin.rebuild_proxies skip
+      adding Proxy-Authorization when the redirect target scheme is https; 2.25.1 adds it unconditionally
+      when the proxy URL has credentials. rebuild_proxies did not run in the observations (network off,
+      no response, so no redirect). Code path: sendalerts daemon -> hc/api/transports.py Webhook.notify
+      -> HttpTransport._request -> requests.request (allow_redirects defaults to True) -> Session.send
+      -> resolve_redirects, which calls self.rebuild_proxies (sessions.py:215) for every 3xx the user-configured
+      webhook URL returns. Vulnerable branch not observed and needs config: the header is only added when
+      HTTP(S)_PROXY in the environment carries user:password, and docker/.env sets no proxy variables.'
+  note: 'methods disagree (was unknown): unknown'
+- advisory: GHSA-5rjg-fvgr-3xxf
+  aliases: [BIT-setuptools-2025-47273, CVE-2025-47273, PYSEC-2025-49]
+  package: setuptools
+  version: 58.1.0
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: The advisory is about installing or building packages with setuptools (archives, an index,
+      a VCS checkout, sdist or wheel handling), not code the running app executes. healthchecks does not
+      pin setuptools (requirements.txt), and no pip, setuptools or wheel module, nor pkg_resources, is
+      loaded.
+    refs: [observations/healthchecks/workload.json loaded_modules, requirements.txt]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix adds a check in PackageIndex._download_url (setuptools/package_index.py;
+      present at line 780 in v58.1.0) so the derived filename stays inside tmpdir. This is the easy_install/package-index
+      download path used to fetch packages. healthchecks does not pin setuptools, imports neither setuptools
+      nor pkg_resources, and setuptools is absent from module_distributions in both observations, including
+      the uwsgi processes. Under the base-image rule this gets scope none (note: base-image).'
+  note: base-image
+- advisory: GHSA-cx63-2mw6-8hw5
+  aliases: [BIT-setuptools-2024-6345, CVE-2024-6345, PYSEC-2026-1918]
+  package: setuptools
+  version: 58.1.0
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: The advisory is about installing or building packages with setuptools (archives, an index,
+      a VCS checkout, sdist or wheel handling), not code the running app executes. healthchecks does not
+      pin setuptools (requirements.txt), and no pip, setuptools or wheel module, nor pkg_resources, is
+      loaded.
+    refs: [observations/healthchecks/workload.json loaded_modules, requirements.txt]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix (merge of PR #4332) replaces the os.system-based _download_svn/_download_git/_download_hg
+      in PackageIndex with a subprocess-based _download_vcs. In v58.1.0 these use os.system at lines 853-899
+      of package_index.py. This is the package-index download path for installing packages. setuptools
+      is not pinned in requirements.txt, not imported by the project, and not in module_distributions.
+      Under the base-image rule this gets scope none (note: base-image).'
+  note: base-image
+- advisory: GHSA-h35f-9h28-mq5c
+  aliases: [BIT-setuptools-2026-59890, CVE-2026-59890, PYSEC-2026-3447]
+  package: setuptools
+  version: 58.1.0
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: The advisory is about installing or building packages with setuptools (archives, an index,
+      a VCS checkout, sdist or wheel handling), not code the running app executes. healthchecks does not
+      pin setuptools (requirements.txt), and no pip, setuptools or wheel module, nor pkg_resources, is
+      loaded.
+    refs: [observations/healthchecks/workload.json loaded_modules, requirements.txt]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix normalizes Unicode in translate_pattern (setuptools/command/egg_info.py),
+      which the FileList exclude/prune methods use when building an sdist from MANIFEST.in. Building an
+      sdist is packaging work, not code a running app executes (and the deployment runs on Linux, not
+      macOS APFS). setuptools is not pinned, not imported by healthchecks, and absent from module_distributions.
+      Under the base-image rule this gets scope none (note: base-image).'
+  note: base-image
+- advisory: GHSA-r9hx-vwmv-q579
+  aliases: [BIT-setuptools-2022-40897, CVE-2022-40897, PYSEC-2022-43012]
+  package: setuptools
+  version: 58.1.0
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: The advisory is about installing or building packages with setuptools (archives, an index,
+      a VCS checkout, sdist or wheel handling), not code the running app executes. healthchecks does not
+      pin setuptools (requirements.txt), and no pip, setuptools or wheel module, nor pkg_resources, is
+      loaded.
+    refs: [observations/healthchecks/workload.json loaded_modules, requirements.txt]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix bounds the whitespace in the module-level REL regex in
+      setuptools/package_index.py (line 200 in v58.1.0). That regex is used by find_external_links when
+      PackageIndex parses index HTML pages. This is package downloading by the installer. setuptools is
+      not pinned in requirements.txt, not imported by the project, and not in module_distributions of
+      either observation. Under the base-image rule this gets scope none (note: base-image).'
+  note: base-image
+- advisory: GHSA-xmj3-9gf7-h52w
+  aliases: []
+  package: setuptools
+  version: 58.1.0
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: The advisory is about installing or building packages with setuptools (archives, an index,
+      a VCS checkout, sdist or wheel handling), not code the running app executes. healthchecks does not
+      pin setuptools (requirements.txt), and no pip, setuptools or wheel module, nor pkg_resources, is
+      loaded.
+    refs: [observations/healthchecks/workload.json loaded_modules, requirements.txt]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix validates namespace package names in Wheel._fix_namespace_packages
+      (setuptools/wheel.py; in v58.1.0 at line 207, os.path.join(destination_eggdir, *mod.split(''.''))).
+      It is reached through Wheel.install_as_egg during legacy wheel installation, and the issue only
+      applies on Windows. setuptools is not pinned, not imported by healthchecks, and not in module_distributions.
+      Under the base-image rule this gets scope none (note: base-image).'
+  note: base-image
+- advisory: GHSA-27jp-wm6q-gp25
+  aliases: []
+  package: sqlparse
+  version: 0.4.1
+  vulnerable:
+    scope: function
+    code: [sqlparse.engine.grouping._group, sqlparse.engine.grouping._group_matching]
+    source: fix-diff https://github.com/andialbrecht/sqlparse/commit/40ed3aa958657fa4a82055927fa9de70ab903360
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'Django 3.2 calls sqlparse only from BaseDatabaseOperations.prepare_sql_script (RunSQL migrations,
+      flush), and from the SQLite backend''s introspection. healthchecks runs on PostgreSQL, has no RunSQL
+      migration (its data migrations are RunPython), and runs no flush in production; no sqlparse function
+      beyond its import-time decorators ran, start-up''s migrate included. '
+    refs: [observations/healthchecks/workload.json startup_functions, observations/healthchecks/workload.json
+        executed_functions, django/db/backends/base/operations.py (3.2.2), grep of hc/*/migrations]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix adds depth/token caps to _group_matching and _group,
+      which run only from sqlparse.engine.grouping.group via sqlparse.parse/split/format. The only installed
+      callers of sqlparse are Django''s BaseDatabaseOperations.prepare_sql_script (overridden by django.db.backends.postgresql.operations.DatabaseOperations.prepare_sql_script
+      to return [sql]) and the sqlite3/mysql introspection modules; healthchecks itself never imports
+      sqlparse. Under docker/.env DB=postgres (ENGINE django.db.backends.postgresql in hc/settings.py)
+      none of those sqlparse callers run, and neither sweep.json nor workload.json has any sqlparse parsing
+      function in executed_functions or startup_functions (only import-time sqlparse.utils.recurse and
+      _TokenType.__getattr__). Under the default SQLite backend migrate''s schema editor would call sqlite3
+      introspection (sqlparse.parse), so the label depends on DB=postgres.'
+  note: 'config: DB=postgres'
+- advisory: GHSA-2m57-hf25-phgg
+  aliases: [CVE-2024-4340, PYSEC-2026-1940]
+  package: sqlparse
+  version: 0.4.1
+  vulnerable:
+    scope: function
+    code: [sqlparse.sql.TokenList.flatten]
+    source: fix-diff https://github.com/andialbrecht/sqlparse/commit/b4a39d9850969b4e1d6940d32094ee0b42a2cf03
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'Django 3.2 calls sqlparse only from BaseDatabaseOperations.prepare_sql_script (RunSQL migrations,
+      flush), and from the SQLite backend''s introspection. healthchecks runs on PostgreSQL, has no RunSQL
+      migration (its data migrations are RunPython), and runs no flush in production; no sqlparse function
+      beyond its import-time decorators ran, start-up''s migrate included. '
+    refs: [observations/healthchecks/workload.json startup_functions, observations/healthchecks/workload.json
+        executed_functions, django/db/backends/base/operations.py (3.2.2), grep of hc/*/migrations]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix wraps the recursion in sqlparse.sql.TokenList.flatten,
+      reached through sqlparse.parse grouping (TokenList.__init__ -> str(self) -> flatten). With DB=postgres,
+      Django 3.2.2 never calls sqlparse: PostgreSQL''s prepare_sql_script returns [sql] and the sqlparse-using
+      introspection is only in the sqlite3/mysql backends; healthchecks has no RunSQL and no sqlparse
+      import. Neither observation''s executed_functions nor startup_functions (which include migrate on
+      PostgreSQL) contains TokenList.flatten or any sqlparse parse/format/split function. Under the default
+      SQLite backend, migrate''s sqlite3 introspection would call sqlparse.parse, hence the config dependency.'
+  note: 'config: DB=postgres'
+- advisory: GHSA-3496-9g83-7v6x
+  aliases: [CVE-2026-59894, PYSEC-2026-3696]
+  package: sqlparse
+  version: 0.4.1
+  vulnerable:
+    scope: function
+    code: [sqlparse.filters.output.OutputPythonFilter._process, sqlparse.filters.output.OutputPHPFilter._process]
+    source: fix-diff https://github.com/andialbrecht/sqlparse/commit/53ff44b53e27cff78259acc1af015506fea60f63
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'Django 3.2 calls sqlparse only from BaseDatabaseOperations.prepare_sql_script (RunSQL migrations,
+      flush), and from the SQLite backend''s introspection. healthchecks runs on PostgreSQL, has no RunSQL
+      migration (its data migrations are RunPython), and runs no flush in production; no sqlparse function
+      beyond its import-time decorators ran, start-up''s migrate included. '
+    refs: [observations/healthchecks/workload.json startup_functions, observations/healthchecks/workload.json
+        executed_functions, django/db/backends/base/operations.py (3.2.2), grep of hc/*/migrations]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The output filters run only when sqlparse.format is called
+      with output_format=''python''/''php'' (sqlparse.formatter.build_filter_stack) or via the sqlformat
+      CLI (sqlparse.cli). The only sqlparse.format call among installed packages is Django''s BaseDatabaseOperations.prepare_sql_script,
+      which passes only strip_comments=True; healthchecks never imports sqlparse and nothing in the deployment
+      runs sqlformat. No sqlparse.filters.output function appears in either observation.'
+- advisory: GHSA-cfqr-cjx5-5jcm
+  aliases: [CVE-2026-84305, PYSEC-2026-3923]
+  package: sqlparse
+  version: 0.4.1
+  vulnerable:
+    scope: function
+    code: [sqlparse.filters.reindent.ReindentFilter._get_offset, sqlparse.filters.reindent.ReindentFilter.leading_ws]
+    source: fix-diff https://github.com/andialbrecht/sqlparse/commit/a51df6d9e2d31b44be9adb6bc8732517db6bf96b
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'Django 3.2 calls sqlparse only from BaseDatabaseOperations.prepare_sql_script (RunSQL migrations,
+      flush), and from the SQLite backend''s introspection. healthchecks runs on PostgreSQL, has no RunSQL
+      migration (its data migrations are RunPython), and runs no flush in production; no sqlparse function
+      beyond its import-time decorators ran, start-up''s migrate included. '
+    refs: [observations/healthchecks/workload.json startup_functions, observations/healthchecks/workload.json
+        executed_functions, django/db/backends/base/operations.py (3.2.2), grep of hc/*/migrations]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). ReindentFilter is added only when sqlparse.format is called
+      with reindent=True (or sqlformat --reindent). The sole sqlparse.format caller in the installed packages,
+      Django''s BaseDatabaseOperations.prepare_sql_script, passes only strip_comments=True, healthchecks
+      never imports sqlparse, and the deployment never runs the sqlformat CLI. No ReindentFilter function
+      appears in sweep.json or workload.json.'
+- advisory: GHSA-f2ff-p2ww-7p4p
+  aliases: [CVE-2026-71491, PYSEC-2026-3697]
+  package: sqlparse
+  version: 0.4.1
+  vulnerable:
+    scope: function
+    code: [sqlparse.engine.grouping.group_comments]
+    source: fix-diff https://github.com/andialbrecht/sqlparse/commit/ef2012a5eeb491e604dea2b00d516904a3830c87
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'Django 3.2 calls sqlparse only from BaseDatabaseOperations.prepare_sql_script (RunSQL migrations,
+      flush), and from the SQLite backend''s introspection. healthchecks runs on PostgreSQL, has no RunSQL
+      migration (its data migrations are RunPython), and runs no flush in production; no sqlparse function
+      beyond its import-time decorators ran, start-up''s migrate included. '
+    refs: [observations/healthchecks/workload.json startup_functions, observations/healthchecks/workload.json
+        executed_functions, django/db/backends/base/operations.py (3.2.2), grep of hc/*/migrations]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). group_comments (same quadratic loop in 0.4.1, grouping.py
+      line 291) runs from sqlparse.engine.grouping.group during sqlparse.parse/format. With DB=postgres
+      no installed code calls sqlparse: Django''s PostgreSQL DatabaseOperations.prepare_sql_script returns
+      [sql] without sqlparse, the sqlparse-using introspection is sqlite3/mysql-only, and healthchecks
+      has no RunSQL or sqlparse import. Neither observation records group_comments or any parse entry
+      point (startup_functions include migrate on PostgreSQL). Under the default SQLite backend migrate
+      would parse table SQL via sqlite3 introspection.'
+  note: 'config: DB=postgres'
+- advisory: GHSA-p5w8-wqhj-9hhf
+  aliases: [CVE-2021-32839, PYSEC-2021-333]
+  package: sqlparse
+  version: 0.4.1
+  vulnerable:
+    scope: function
+    code: [sqlparse.filters.others.StripCommentsFilter._process]
+    source: fix-diff https://github.com/andialbrecht/sqlparse/commit/8238a9e450ed1524e40cb3a8b0b3c00606903aeb
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: Django 3.2 calls sqlparse only from BaseDatabaseOperations.prepare_sql_script (RunSQL migrations,
+      flush), and from the SQLite backend's introspection. healthchecks runs on PostgreSQL, has no RunSQL
+      migration (its data migrations are RunPython), and runs no flush in production; no sqlparse function
+      beyond its import-time decorators ran, start-up's migrate included. StripCommentsFilter is used
+      by sqlparse.format(strip_comments=True), which only prepare_sql_script calls.
+    refs: [observations/healthchecks/workload.json startup_functions, observations/healthchecks/workload.json
+        executed_functions, django/db/backends/base/operations.py (3.2.2), grep of hc/*/migrations]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The ReDoS regex is in StripCommentsFilter._process._get_insert_token,
+      used only by sqlparse.format(strip_comments=True). Its only installed caller is Django''s BaseDatabaseOperations.prepare_sql_script,
+      which in Django 3.2.2 is called only from django.db.migrations.operations.special.RunSQL._run_sql
+      for string SQL; no migration in healthchecks, Django contrib or other installed packages uses RunSQL,
+      and on PostgreSQL (docker/.env DB=postgres) prepare_sql_script is overridden anyway to return [sql].
+      No StripCommentsFilter function appears in either observation.'
+- advisory: GHSA-prg7-hcfm-mfcr
+  aliases: [CVE-2026-59893, PYSEC-2026-3698]
+  package: sqlparse
+  version: 0.4.1
+  vulnerable:
+    scope: function
+    code: [sqlparse.lexer.Lexer.get_tokens]
+    source: fix-diff https://github.com/andialbrecht/sqlparse/commit/d1d80602741f77ec78e5a04ce4719244cf32352e
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'Django 3.2 calls sqlparse only from BaseDatabaseOperations.prepare_sql_script (RunSQL migrations,
+      flush), and from the SQLite backend''s introspection. healthchecks runs on PostgreSQL, has no RunSQL
+      migration (its data migrations are RunPython), and runs no flush in production; no sqlparse function
+      beyond its import-time decorators ran, start-up''s migrate included. '
+    refs: [observations/healthchecks/workload.json startup_functions, observations/healthchecks/workload.json
+        executed_functions, django/db/backends/base/operations.py (3.2.2), grep of hc/*/migrations]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix removes the dollar-quote and multiline-comment
+      patterns from sqlparse/keywords.py SQL_REGEX (present in 0.4.1 at lines 25, 28, 40) and changes
+      the matching loop; those regexes are applied in sqlparse.lexer.Lexer.get_tokens, reached only through
+      sqlparse.parse/split/format. With DB=postgres no installed code calls those: Django''s PostgreSQL
+      prepare_sql_script returns [sql], the sqlparse-using introspection is sqlite3/mysql-only, and healthchecks
+      never imports sqlparse. Lexer.get_tokens is absent from both observations; under SQLite, migrate''s
+      introspection would lex table SQL, hence the config.'
+  note: 'config: DB=postgres'
+- advisory: GHSA-pwgv-4x5q-6m9f
+  aliases: [CVE-2026-54284, PYSEC-2026-3699]
+  package: sqlparse
+  version: 0.4.1
+  vulnerable:
+    scope: function
+    code: [sqlparse.sql.TokenList.__init__]
+    source: fix-diff https://github.com/andialbrecht/sqlparse/commit/939b129e24c0ad5d51368b1aa72fffcaca76f06f
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'Django 3.2 calls sqlparse only from BaseDatabaseOperations.prepare_sql_script (RunSQL migrations,
+      flush), and from the SQLite backend''s introspection. healthchecks runs on PostgreSQL, has no RunSQL
+      migration (its data migrations are RunPython), and runs no flush in production; no sqlparse function
+      beyond its import-time decorators ran, start-up''s migrate included. '
+    refs: [observations/healthchecks/workload.json startup_functions, observations/healthchecks/workload.json
+        executed_functions, django/db/backends/base/operations.py (3.2.2), grep of hc/*/migrations]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix changes TokenList.__init__ (super().__init__(None,
+      str(self)), identical in 0.4.1 sql.py line 161) and TokenList.group_tokens, which run when sqlparse.parse/split/format
+      groups tokens. Under DB=postgres no installed code calls sqlparse (Django PostgreSQL prepare_sql_script
+      returns [sql]; sqlparse introspection is sqlite3/mysql-only; healthchecks has no sqlparse import
+      or RunSQL), and neither function appears in either observation''s executed_functions or startup_functions.
+      Under the default SQLite backend migrate''s sqlite3 introspection would call sqlparse.parse.'
+  note: 'config: DB=postgres'
+- advisory: GHSA-rrm6-wvj7-cwh2
+  aliases: [CVE-2023-30608, PYSEC-2023-87]
+  package: sqlparse
+  version: 0.4.1
+  vulnerable:
+    scope: function
+    code: [sqlparse.lexer.Lexer.get_tokens]
+    source: fix-diff https://github.com/andialbrecht/sqlparse/commit/e75e35869473832a1eb67772b1adfee2db11b85a
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'Django 3.2 calls sqlparse only from BaseDatabaseOperations.prepare_sql_script (RunSQL migrations,
+      flush), and from the SQLite backend''s introspection. healthchecks runs on PostgreSQL, has no RunSQL
+      migration (its data migrations are RunPython), and runs no flush in production; no sqlparse function
+      beyond its import-time decorators ran, start-up''s migrate included. '
+    refs: [observations/healthchecks/workload.json startup_functions, observations/healthchecks/workload.json
+        executed_functions, django/db/backends/base/operations.py (3.2.2), grep of hc/*/migrations]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix simplifies the String.Single/String.Symbol patterns
+      in sqlparse/keywords.py SQL_REGEX (the vulnerable ''(''''|\\\\|\\''|[^''])*'' form is present in
+      0.4.1 lines 69 and 71, introduced by e75e35869473832a1eb67772b1adfee2db11b85a); they are matched
+      only in sqlparse.lexer.Lexer.get_tokens via sqlparse.parse/split/format. With DB=postgres nothing
+      installed calls those (Django''s PostgreSQL prepare_sql_script returns [sql]; sqlparse introspection
+      only in sqlite3/mysql backends; healthchecks never imports sqlparse), and Lexer.get_tokens is absent
+      from both observations. Under SQLite, migrate''s introspection would lex SQL, hence the config.'
+  note: 'config: DB=postgres'
+- advisory: GHSA-2xpw-w6gg-jr37
+  aliases: [CVE-2025-66471, PYSEC-2026-1994]
+  package: urllib3
+  version: 1.26.5
+  vulnerable:
+    scope: function
+    code: [urllib3.response.HTTPResponse.stream, urllib3.response.HTTPResponse.read, urllib3.response.GzipDecoder.decompress,
+      urllib3.response.DeflateDecoder.decompress]
+    source: fix-diff https://github.com/urllib3/urllib3/commit/c19571de34c47de3a766541b041637ba5f716ed7
+  label: reachable
+  evidence:
+    method: code-path
+    detail: 'healthchecks sends notifications with requests (hc/api/transports.py HttpTransport._request:
+      requests.request(method, url, timeout=5, headers=...), allow_redirects and verify left at their
+      defaults) from sendalerts and the ''test notification'' view; the URLs are user-supplied (webhooks)
+      or fixed service APIs. requests reads every response body (stream=False: Response.content), which
+      runs HTTPResponse.stream and read, and the gzip or deflate decoder for a compressed response. The
+      network is off, so no response arrived to observe.'
+    refs: [hc/api/transports.py, requests/models.py (2.25.1), urllib3/response.py (1.26.5)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (code-path). The fix (2.x only, no 1.26 backport) bounds decompression
+      in _decode/decoder.decompress called from read/read1/stream/read_chunked; the 1.26.5 equivalents
+      are HTTPResponse.read(amt) -> _decode -> decoder.decompress, which decompress all of each compressed
+      chunk. hc/api/transports.py HttpTransport._request calls requests.request() to user-configured webhook/integration
+      URLs (WEBHOOKS_ENABLED=True in docker/.env, run by the sendalerts daemon and the test-notification
+      view); requests 2.25.1 Session.send does r.content when stream=False, and Response.iter_content
+      calls raw.stream(chunk_size, decode_content=True) -> HTTPResponse.read(amt) -> _decode, decompressing
+      per the remote server''s Content-Encoding. Not observed only because the network was off (workload.json
+      executed_functions stop at HTTPConnection connect / MaxRetryError).'
+  note: 'vulnerable branch not observed: a highly compressed response body'
+- advisory: GHSA-34jh-p97f-mpxf
+  aliases: [CVE-2024-37891, PYSEC-2026-1995]
+  package: urllib3
+  version: 1.26.5
+  vulnerable:
+    scope: function
+    code: [urllib3.poolmanager.PoolManager.urlopen]
+    source: fix-diff https://github.com/urllib3/urllib3/commit/40b6d1605814dd1db0a46e202d6e56f2e4c9a468
+  label: unknown
+  evidence:
+    method: none
+    detail: 'First reader: not-reachable (code-path). healthchecks sends notifications with requests (hc/api/transports.py
+      HttpTransport._request: requests.request(method, url, timeout=5, headers=...), allow_redirects and
+      verify left at their defaults) from sendalerts and the ''test notification'' view; the URLs are
+      user-supplied (webhooks) or fixed service APIs. The headers are stripped only in PoolManager.urlopen''s
+      redirect handling. requests never calls PoolManager.urlopen: HTTPAdapter.send calls HTTPConnectionPool.urlopen
+      with redirect=False and follows redirects itself.'
+    refs: [requests/adapters.py (2.25.1), observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'disagrees: reachable (observed). The 1.26.x fix only adds Proxy-Authorization to Retry.DEFAULT_REMOVE_HEADERS_ON_REDIRECT;
+      in 1.26.5 that default is applied by Retry.__init__ (remove_headers_on_redirect) and consumed by
+      PoolManager.urlopen''s cross-host redirect stripping. Retry.__init__ is in startup_functions and
+      workload.json executed_functions (requests.adapters.HTTPAdapter builds Retry(0, read=False)), so
+      by the function-level rule the label is reachable. Vulnerable branch not observed: header stripping
+      happens only in PoolManager.urlopen, which requests 2.25.1 never calls (HTTPAdapter.send uses connection_from_url
+      then HTTPConnectionPool.urlopen with redirect=False); a stricter reading naming only PoolManager.urlopen
+      would give not-reachable by code-path.'
+  note: 'methods disagree (was not-reachable): unknown'
+- advisory: GHSA-38jv-5279-wg99
+  aliases: [CVE-2026-21441, PYSEC-2026-1996]
+  package: urllib3
+  version: 1.26.5
+  vulnerable:
+    scope: function
+    code: [urllib3.response.HTTPResponse.drain_conn]
+    source: fix-diff https://github.com/urllib3/urllib3/commit/8864ac407bba8607950025e0979c4c69bc7abc7b
+  label: not-reachable
+  evidence:
+    method: code-path
+    detail: 'healthchecks sends notifications with requests (hc/api/transports.py HttpTransport._request:
+      requests.request(method, url, timeout=5, headers=...), allow_redirects and verify left at their
+      defaults) from sendalerts and the ''test notification'' view; the URLs are user-supplied (webhooks)
+      or fixed service APIs. In 1.26.5 the equivalent of the fixed drain is HTTPResponse.drain_conn, which
+      HTTPConnectionPool.urlopen calls only in its own redirect and retry branches. requests passes redirect=False
+      and Retry(0, read=False), so neither branch runs; requests drains redirects itself through Response.content.'
+    refs: [urllib3/connectionpool.py (1.26.5), requests/adapters.py (2.25.1), observations/healthchecks/workload.json
+        executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (code-path). The fix changes only HTTPResponse.drain_conn (stop decoding
+      when draining redirect bodies). In 1.26.5 drain_conn is called only from HTTPConnectionPool.urlopen''s
+      redirect branch (needs redirect=True) or its retry branch (needs retries.is_retry true), and from
+      PoolManager.urlopen. The only urllib3 user installed is requests 2.25.1 (site-packages grep; healthchecks
+      itself never imports urllib3), whose HTTPAdapter.send always passes redirect=False, preload_content=False,
+      decode_content=False and retries=Retry(0, read=False) (total=0, no status_forcelist, so is_retry
+      is false), and healthchecks never mounts an adapter or sets max_retries. So no production path calls
+      drain_conn, and even if it did, decode_content=False would prevent decompression.'
+  note: labelled against 1.26.5's equivalent, HTTPResponse.drain_conn
+- advisory: GHSA-8988-9cw3-xx77
+  aliases: [CVE-2026-97687, PYSEC-2026-4175]
+  package: urllib3
+  version: 1.26.5
+  vulnerable:
+    scope: function
+    code: [urllib3.connection.HTTPSConnection._connect_tls_proxy, urllib3.poolmanager.ProxyManager.__init__]
+    source: fix-diff https://github.com/urllib3/urllib3/commit/07408cec79d1856d81bb42c74a904a24fdb9e465
+  label: unknown
+  evidence:
+    method: none
+    detail: 'First reader: not-reachable (code-path). healthchecks sends notifications with requests (hc/api/transports.py
+      HttpTransport._request: requests.request(method, url, timeout=5, headers=...), allow_redirects and
+      verify left at their defaults) from sendalerts and the ''test notification'' view; the URLs are
+      user-supplied (webhooks) or fixed service APIs. These run only through an HTTPS proxy: requests
+      builds a ProxyManager only when a proxy is configured (HTTPS_PROXY and friends), and docker/.env
+      sets none.'
+    refs: [docker/.env, requests/adapters.py (2.25.1)]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'disagrees: reachable (observed). Fixes 07408cec and b6447295 change HTTPSConnection.connect
+      (which SSL context/cert policy wraps the proxy connection), HTTPSConnection._connect_tls_proxy and
+      ProxyManager.__init__; 1.26.5 has the same functions. urllib3.connection.HTTPSConnection.connect
+      is in workload.json executed_functions (HTTPS notification attempts via requests), so by the function-level
+      rule the label is reachable. Vulnerable branch not observed: the proxy-TLS paths need an https://
+      proxy, which requests would only use from HTTPS_PROXY/ALL_PROXY environment variables; healthchecks
+      passes no proxies and docker/.env, Dockerfile and docker-compose.yml set none, so _connect_tls_proxy
+      and ProxyManager never ran.'
+  note: 'config: no HTTPS_PROXY in the environment; methods disagree (was not-reachable): unknown'
+- advisory: GHSA-g4mx-q9vg-27p4
+  aliases: [CVE-2023-45803, PYSEC-2023-212]
+  package: urllib3
+  version: 1.26.5
+  vulnerable:
+    scope: function
+    code: [urllib3.connectionpool.HTTPConnectionPool.urlopen, urllib3.poolmanager.PoolManager.urlopen]
+    source: fix-diff https://github.com/urllib3/urllib3/commit/b594c5ceaca38e1ac215f916538fb128e3526a36
+  label: reachable
+  evidence:
+    method: observed
+    detail: 'healthchecks sends notifications with requests (hc/api/transports.py HttpTransport._request:
+      requests.request(method, url, timeout=5, headers=...), allow_redirects and verify left at their
+      defaults) from sendalerts and the ''test notification'' view; the URLs are user-supplied (webhooks)
+      or fixed service APIs. HTTPConnectionPool.urlopen ran for each notification request.'
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The 1.26.18 fix (b594c5ce) drops the body and content headers
+      on 303 in HTTPConnectionPool.urlopen and PoolManager.urlopen (plus the new helper HTTPHeaderDict._prepare_for_method_change).
+      urllib3.connectionpool.HTTPConnectionPool.urlopen is in workload.json executed_functions (requests.adapters.HTTPAdapter.send
+      -> conn.urlopen for webhook notifications), so the label is reachable. Vulnerable branch not observed:
+      the 303 redirect branch needs redirect=True, and requests 2.25.1 always passes redirect=False and
+      does redirects itself.'
+  note: 'vulnerable branch not observed: a 303 redirect followed by urllib3 itself (requests passes redirect=False)'
+- advisory: GHSA-gm62-xv2j-4w53
+  aliases: [CVE-2025-66418, PYSEC-2026-1998]
+  package: urllib3
+  version: 1.26.5
+  vulnerable:
+    scope: function
+    code: [urllib3.response.MultiDecoder.__init__]
+    source: fix-diff https://github.com/urllib3/urllib3/commit/24d7b67eac89f94e11003424bcf0d8f7b72222a8
+  label: unknown
+  evidence:
+    method: none
+    detail: 'First reader: unknown (none). healthchecks sends notifications with requests (hc/api/transports.py
+      HttpTransport._request: requests.request(method, url, timeout=5, headers=...), allow_redirects and
+      verify left at their defaults) from sendalerts and the ''test notification'' view; the URLs are
+      user-supplied (webhooks) or fixed service APIs. This code runs only for a response with several
+      Content-Encodings. Whether a server sends one depends on the remote server, and the network is off,
+      so it was neither observed nor ruled out.'
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'disagrees: reachable (code-path). The fix limits the chain length in MultiDecoder.__init__,
+      which 1.26.5 also has (built by _get_decoder when Content-Encoding contains '',''). Path: hc/api/transports.py
+      HttpTransport._request -> requests.request -> Session.send (stream=False, so r.content) -> Response.iter_content
+      -> HTTPResponse.stream(decode_content=True) -> HTTPResponse.read -> _init_decoder -> _get_decoder
+      -> MultiDecoder.__init__ for a remote webhook server that sends a chained Content-Encoding. Webhook
+      targets are user-chosen URLs, so the response headers are attacker-controlled. Not observed only
+      because the network was off in the runs.'
+  note: 'methods disagree (was unknown): unknown'
+- advisory: GHSA-pq67-6m6q-mj2v
+  aliases: [CVE-2025-50181, PYSEC-2026-1999]
+  package: urllib3
+  version: 1.26.5
+  vulnerable:
+    scope: function
+    code: [urllib3.poolmanager.PoolManager.__init__, urllib3.poolmanager.PoolManager.urlopen]
+    source: fix-diff https://github.com/urllib3/urllib3/commit/f05b1329126d5be6de501f9d1e3e36738bc08857
+  label: reachable
+  evidence:
+    method: observed
+    detail: 'healthchecks sends notifications with requests (hc/api/transports.py HttpTransport._request:
+      requests.request(method, url, timeout=5, headers=...), allow_redirects and verify left at their
+      defaults) from sendalerts and the ''test notification'' view; the URLs are user-supplied (webhooks)
+      or fixed service APIs. PoolManager.__init__ ran when requests'' HTTPAdapter built its pool manager.'
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fix normalises a retries= argument in PoolManager.__init__
+      and makes PoolManager.urlopen fall back to response.retries; both functions exist in 1.26.5. urllib3.poolmanager.PoolManager.__init__
+      is in workload.json executed_functions (requests.adapters.HTTPAdapter.init_poolmanager), so by the
+      function-level rule the label is reachable. Vulnerable branch not observed: requests 2.25.1 never
+      passes retries to PoolManager and never calls PoolManager.urlopen (it uses connection_from_url then
+      HTTPConnectionPool.urlopen with redirect=False), so the redirect behaviour the advisory describes
+      cannot occur here.'
+  note: 'vulnerable branch not observed: retries disabled on the PoolManager (requests passes retries
+    per request)'
+- advisory: GHSA-qccp-gfcp-xxvc
+  aliases: [CVE-2026-44431, PYSEC-2026-141]
+  package: urllib3
+  version: 1.26.5
+  vulnerable:
+    scope: function
+    code: [urllib3.connectionpool.HTTPConnectionPool.urlopen]
+    source: advisory https://github.com/urllib3/urllib3/security/advisories/GHSA-qccp-gfcp-xxvc (fixed
+      in 2.7.0; no fix commit in the record)
+  label: reachable
+  evidence:
+    method: observed
+    detail: 'healthchecks sends notifications with requests (hc/api/transports.py HttpTransport._request:
+      requests.request(method, url, timeout=5, headers=...), allow_redirects and verify left at their
+      defaults) from sendalerts and the ''test notification'' view; the URLs are user-supplied (webhooks)
+      or fixed service APIs. HTTPConnectionPool.urlopen ran for each notification request.'
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: reachable (observed). The fix (urllib3 2.7.0, merge 5ec0de49) adds stripping of Retry.remove_headers_on_redirect
+      headers to the redirect branch of HTTPConnectionPool.urlopen; the installed 1.26.5 urlopen has the
+      same redirect branch without the stripping. urllib3.connectionpool.HTTPConnectionPool.urlopen is
+      in workload.json executed_functions, called by requests.adapters.HTTPAdapter.send from hc/api/transports.py
+      HttpTransport._request (requests.request). Function-level rule gives reachable. Vulnerable branch
+      not observed: requests calls conn.urlopen(..., redirect=False) and follows redirects itself, and
+      healthchecks never uses ProxyManager, so the cross-origin redirect branch the fix changes is not
+      taken on this path.'
+  note: 'vulnerable branch not observed: a redirect through a proxy followed by urllib3 itself'
+- advisory: GHSA-v845-jxx5-vc9f
+  aliases: [CVE-2023-43804, PYSEC-2023-192]
+  package: urllib3
+  version: 1.26.5
+  vulnerable:
+    scope: function
+    code: [urllib3.poolmanager.PoolManager.urlopen]
+    source: fix-diff https://github.com/urllib3/urllib3/commit/644124ecd0b6e417c527191f866daa05a5a2056d
+  label: unknown
+  evidence:
+    method: none
+    detail: 'First reader: not-reachable (code-path). healthchecks sends notifications with requests (hc/api/transports.py
+      HttpTransport._request: requests.request(method, url, timeout=5, headers=...), allow_redirects and
+      verify left at their defaults) from sendalerts and the ''test notification'' view; the URLs are
+      user-supplied (webhooks) or fixed service APIs. The headers are stripped only in PoolManager.urlopen''s
+      redirect handling. requests never calls PoolManager.urlopen: HTTPAdapter.send calls HTTPConnectionPool.urlopen
+      with redirect=False and follows redirects itself.'
+    refs: [requests/adapters.py (2.25.1), observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'disagrees: reachable (observed). The 1.26.x backport (01220354) only changes Retry.DEFAULT_REMOVE_HEADERS_ON_REDIRECT
+      from {Authorization} to {Cookie, Authorization}; in 1.26.5 that constant is consumed only in Retry.__init__
+      (retry.py:261-262, the remove_headers_on_redirect default), and the stripping itself happens in
+      PoolManager.urlopen''s redirect handling. urllib3.util.retry.Retry.__init__ is in both startup_functions
+      and workload.json executed_functions (requests'' HTTPAdapter builds Retry(0, read=False) with the
+      default), so by the function-level rule the label is reachable. Vulnerable behaviour not observed:
+      PoolManager.urlopen never ran; requests sends with redirect=False and follows redirects in Session.resolve_redirects,
+      so urllib3''s Cookie-forwarding redirect path is not used by healthchecks. A stricter reading that
+      counts only PoolManager.urlopen would give not-reachable/unknown.'
+  note: 'methods disagree (was not-reachable): unknown'
+- advisory: GHSA-vxq7-64xx-v4gw
+  aliases: [CVE-2026-97689, PYSEC-2026-4177]
+  package: urllib3
+  version: 1.26.5
+  vulnerable:
+    scope: function
+    code: [urllib3.response.HTTPResponse.read_chunked, urllib3.response.HTTPResponse._update_chunk_length]
+    source: fix-diff https://github.com/urllib3/urllib3/commit/cd770b059b543be29298ea5c52afb0b1b090f5ed
+  label: unknown
+  evidence:
+    method: none
+    detail: 'First reader: unknown (none). healthchecks sends notifications with requests (hc/api/transports.py
+      HttpTransport._request: requests.request(method, url, timeout=5, headers=...), allow_redirects and
+      verify left at their defaults) from sendalerts and the ''test notification'' view; the URLs are
+      user-supplied (webhooks) or fixed service APIs. This code runs only for a chunked response. Whether
+      a server sends one depends on the remote server, and the network is off, so it was neither observed
+      nor ruled out.'
+    refs: [observations/healthchecks/workload.json executed_functions]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'disagrees: reachable (code-path). The fix bounds the unbounded self._fp.fp.readline() in
+      HTTPResponse._update_chunk_length and the trailer loop of read_chunked; 1.26.5 has the same unbounded
+      readline at response.py:694 and :784. Neither ran in the observations (network is off, every outbound
+      connection failed before a response). Code path: the sendalerts daemon (attach-daemon in docker/uwsgi.ini)
+      -> Channel.notify -> hc/api/transports.py Webhook.notify -> HttpTransport.get/post/put -> _request
+      -> requests.request -> Session.send, which reads r.content when stream is False -> Response.iter_content
+      -> urllib3 HTTPResponse.stream, which calls read_chunked -> _update_chunk_length whenever the server
+      replies with Transfer-Encoding: chunked. The webhook URL is user-supplied (WEBHOOKS_ENABLED=True
+      in docker/.env), so a chosen server can send a chunked response.'
+  note: 'methods disagree (was unknown): unknown'
+- advisory: GHSA-vcph-37mh-fqrh
+  aliases: [BIT-apache-2023-27522, CVE-2023-27522, PYSEC-2026-1058]
+  package: uwsgi
+  version: 2.0.19.1
+  vulnerable:
+    scope: function
+    code: ['apache2/mod_proxy_uwsgi.c:uwsgi_response']
+    source: fix-diff https://github.com/unbit/uwsgi/commit/58ee1df31fa9e9af106aaeabb82374c36b433822
+  label: not-reachable
+  evidence:
+    method: not-installed
+    detail: The bug is in mod_proxy_uwsgi, the Apache httpd module in uWSGI's source tree, built separately
+      with apxs. pip install uwsgi builds and installs only the uwsgi binary (pip show -f uwsgi), and
+      healthchecks' deployment runs no Apache.
+    refs: [pip show -f uwsgi in the image, docker/uwsgi.ini]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: not-reachable (not-installed). Fixes 58ee1df and acb0353 change only apache2/mod_proxy_uwsgi.c
+      (uwsgi_response), which is an Apache httpd module, not part of the uwsgi server. The PyPI uWSGI
+      2.0.19.1 install builds only the uwsgi binary (RECORD lists bin/uwsgi and uwsgidecorators.py). No
+      mod_proxy_uwsgi file exists anywhere in the image, and its strings have no mod_proxy symbols. The
+      documented deployment (docker/uwsgi.ini, http-socket) uses no Apache.'
+- advisory: GHSA-8rrh-rw8j-w5fx
+  aliases: [CVE-2026-24049, PYSEC-2026-2047]
+  package: wheel
+  version: 0.40.0
+  vulnerable:
+    scope: none
+    code: []
+    source: advisory (packaging)
+  label: unknown
+  evidence:
+    method: none
+    detail: The advisory is about installing or building packages with wheel (archives, an index, a VCS
+      checkout, sdist or wheel handling), not code the running app executes. healthchecks does not pin
+      wheel (requirements.txt), and no pip, setuptools or wheel module, nor pkg_resources, is loaded.
+    refs: [observations/healthchecks/workload.json loaded_modules, requirements.txt]
+  second_method:
+    method: second-reader
+    by: Curation (a fresh session, not shown the first label)
+    result: 'agrees: scope none (none). The fix (in src/wheel/_commands/unpack.py upstream) makes unpack
+      chmod the path returned by extract() instead of the archive''s filename. In 0.40.0 the vulnerable
+      chmod is in wheel/cli/unpack.py:unpack, introduced by 934fe177, which is first in tag 0.40.0. This
+      is the ''wheel unpack'' CLI, a packaging tool. wheel is not pinned in requirements.txt, not imported
+      by the project, and absent from module_distributions in both observations. Under the base-image
+      rule this gets scope none (note: base-image).'
+  note: base-image
