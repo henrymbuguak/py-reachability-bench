@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["pytest==8.3.4"]
 # ///
-"""Tests for harness/observe.py's call recording, on a synthetic project. No Docker needed.
+"""Tests for harness/observe.py's call recording in startup(), setup() and run(), on a synthetic project. No Docker needed.
 
     uv run harness/test_observe.py
 """
@@ -28,6 +28,9 @@ LIBRARY = textwrap.dedent("""
 
     def used_at_request():
         return BUNDLE
+
+    def make_fixture():
+        return "a test row"
 """)
 # Imported for the first time during run(): its module-level call belongs to run().
 LATE = textwrap.dedent("""
@@ -40,8 +43,12 @@ WORKLOAD = textwrap.dedent("""
     import sys
     import threading
 
-    def setup(project, settings, scratch):
+    def startup(project, settings, scratch):
         import startlib  # start-up: its import-time call
+
+    def setup(project, settings, scratch):
+        import startlib
+        startlib.make_fixture()  # test data
         # a module setup writes to scratch and runs; scratch is gone before names are resolved
         (scratch / "scratchmod.py").write_text("def made_in_scratch():\\n    return 1\\n")
         sys.path.insert(0, str(scratch))
@@ -71,15 +78,14 @@ WORKLOAD = textwrap.dedent("""
 """)
 
 
-@pytest.fixture
-def observed(tmp_path: Path) -> dict:
+def observe(tmp_path: Path, workload: str) -> dict:
     project = tmp_path / "app"
     project.mkdir()
     (project / "startlib.py").write_text(LIBRARY)
     (project / "latelib.py").write_text(LATE)
     workloads = tmp_path / "workloads"
     workloads.mkdir()
-    (workloads / "synthetic.py").write_text(WORKLOAD)
+    (workloads / "synthetic.py").write_text(workload)
     out = tmp_path / "out" / "workload.json"
     out.parent.mkdir()
     subprocess.run([sys.executable, str(OBSERVE), "--project", str(project), "--settings", "-",
@@ -88,10 +94,31 @@ def observed(tmp_path: Path) -> dict:
     return json.loads(out.read_text())
 
 
-def test_calls_made_during_setup_are_recorded_as_setup_functions(observed: dict) -> None:
-    # an import-time call during start-up: not in run(), so only in setup_functions
-    assert "startlib.where" in observed["setup_functions"]
+@pytest.fixture
+def observed(tmp_path: Path) -> dict:
+    return observe(tmp_path, WORKLOAD)
+
+
+def test_start_up_calls_are_recorded_as_startup_functions(observed: dict) -> None:
+    # an import-time call during start-up: only in startup_functions
+    assert "startlib.where" in observed["startup_functions"]
+    assert "startlib.where" not in observed["setup_functions"]
     assert "startlib.where" not in observed["executed_functions"]
+
+
+def test_test_data_calls_stay_in_setup_functions(observed: dict) -> None:
+    assert "startlib.make_fixture" in observed["setup_functions"]
+    assert "startlib.make_fixture" not in observed["startup_functions"]
+
+
+def test_without_startup_nothing_is_start_up(tmp_path: Path) -> None:
+    # all of setup() is test data then, start-up included: nothing a label may cite
+    workload = WORKLOAD.replace("def startup(project, settings, scratch):\n"
+                                "    import startlib  # start-up: its import-time call\n", "")
+    assert "def startup" not in workload
+    observed = observe(tmp_path, workload)
+    assert observed["startup_functions"] == []
+    assert "startlib.where" in observed["setup_functions"]
 
 
 def test_run_keeps_its_own_calls(observed: dict) -> None:
@@ -107,6 +134,7 @@ def test_files_deleted_before_the_end_are_left_out(observed: dict) -> None:
 
 def test_a_thread_from_setup_records_into_the_current_phase(observed: dict) -> None:
     assert "startlib.used_at_request" not in observed["setup_functions"]
+    assert "startlib.used_at_request" not in observed["startup_functions"]
 
 
 if __name__ == "__main__":

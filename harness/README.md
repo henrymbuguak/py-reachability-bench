@@ -135,7 +135,8 @@ identical functions, modules and line counts.
 | --- | --- |
 | `loaded_modules` | Every module in `sys.modules` at the end, setup included, minus the harness's own |
 | `executed_functions` | Every function called during `run()`, as `module.Class.function` |
-| `setup_functions` | Every function called during `setup()`, named the same way: the app's start-up (settings, `django.setup()`, `AppConfig.ready()`, the WSGI import, `migrate`), the import-time calls of the modules it loads, and whatever setup does to make fixtures. Kept apart from `run()` because fixtures are made through the ORM, not through what users do |
+| `startup_functions` | Every function called during the workload's `startup()`, named the same way: the app's documented start-up (settings, `django.setup()`, `AppConfig.ready()`, `migrate`, `collectstatic`, the WSGI import) and the import-time calls of the modules it loads. Empty if the workload has no `startup()` |
+| `setup_functions` | Every function called during `setup()`: test data, made through the ORM or the project's fixtures. Never a production path, so kept apart from both |
 | `processes` | The other Python processes the run started, with their arguments and module counts. Per-worker counts vary between runs with which worker the kernel hands each request to; `loaded_modules`, their union, does not |
 | `module_distributions` | For each installed distribution, the loaded modules whose files it installed (RECORD or `installed-files.txt`) |
 | `steps` | Each workload step and its result (status code, or the import error) |
@@ -152,10 +153,13 @@ with no `__main__` guard) serves forever when imported; before, the sweep never 
 
 ## Writing a workload
 
-A workload is a Python file with two functions, both called with keywords:
+A workload is a Python file with these functions, all called with keywords, in this order:
 
 ```python
-def setup(project, settings, scratch):   # start-up, database, users, fixtures; setup_functions
+def startup(project, settings, scratch):  # optional: the documented start-up; startup_functions
+    ...                                    # settings, django.setup(), migrate, the WSGI import
+
+def setup(project, settings, scratch):   # test data: users, fixtures; setup_functions
     ...
     return state
 
@@ -174,7 +178,9 @@ Conventions the tuning workloads follow, so a run looks like production:
 - **Deploy as documented.** Use the settings, start-up commands and daemons the project's own
   Dockerfile, Procfile, compose file or install docs use (`migrate`, `createcachetable`,
   `collectstatic`/`compress`, background workers), with DEBUG off where production has it off.
-  Import the WSGI module the server would load.
+  Import the WSGI module the server would load. All of this goes in `startup()`, and only this:
+  what `startup()` calls is cited as production start-up (`labels/README.md`), while test data
+  goes in `setup()`. A step that is both (a fixture the deployment's docs load) goes in `setup()`.
 - **Setup imports only what production would.** observe.py counts modules setup loads, so make
   fixtures through the ORM or the project's own fixtures, not with test-only libraries.
 - **Fakes only at the edge.** Mail goes to the project's real backend or Django's outbox; calls

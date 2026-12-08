@@ -61,13 +61,16 @@ def _timeout(signum, frame):
     raise ImportTimeout("import did not finish in {} s".format(IMPORT_SECONDS))
 
 
-def setup(project, settings, scratch):
+def startup(project, settings, scratch):
     if settings != "-":
         os.environ.setdefault("DJANGO_SETTINGS_MODULE", settings)
         import django
 
         django.setup()  # loads INSTALLED_APPS, as the app does at start
-    return None
+
+
+def setup(project, settings, scratch):
+    return None  # no test data: the sweep only imports
 
 
 def run(project, settings, scratch, state):

@@ -20,7 +20,7 @@ import os
 import sys
 
 
-def setup(project, settings, scratch):
+def startup(project, settings, scratch):
     (scratch / "eval_settings.py").write_text(
         "from {} import *  # noqa\n"
         "DATABASES = {{'default': {{'ENGINE': 'django.db.backends.sqlite3', 'NAME': {!r}}}}}\n"
@@ -41,9 +41,14 @@ def setup(project, settings, scratch):
     from django.core.management import call_command
 
     call_command("migrate", verbosity=0)
-    call_command("loaddata", str(project / "sample_db.json"), verbosity=0)  # README
     import djangogirls.wsgi  # noqa: F401 - the WSGI entry point PythonAnywhere loads
 
+
+def setup(project, settings, scratch):
+    """Before observation, after start-up: test data."""
+    from django.core.management import call_command
+
+    call_command("loaddata", str(project / "sample_db.json"), verbosity=0)  # README
     from django.utils import timezone
 
     from applications.models import Form
