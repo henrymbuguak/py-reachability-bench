@@ -57,6 +57,17 @@ def _version(text: str) -> Version | None:
         return None
 
 
+_WARNED: set[str] = set()
+
+
+def warn(message: str) -> None:
+    """Say once, on stderr, that something could not be evaluated: a skipped range event can
+    drop a target without any other sign."""
+    if message not in _WARNED:
+        _WARNED.add(message)
+        print(f"warning: {message}", file=sys.stderr)
+
+
 # --- the snapshot -----------------------------------------------------------------------------
 
 
@@ -124,18 +135,30 @@ def affects(record: dict, name: str, version: str) -> bool:
         listed = entry.get("versions", [])
         if version in listed or (want and any(_version(x) == want for x in listed)):
             return True
+        ranges = [r for r in entry.get("ranges", []) if r.get("type") == "ECOSYSTEM"]
         if want is None:
+            if ranges:
+                warn(f"{record['id']}: installed {name} {version} is not a PEP 440 version; "
+                     "its ranges were not evaluated")
             continue
-        for rng in entry.get("ranges", []):
-            if rng.get("type") == "ECOSYSTEM" and _in_range(rng.get("events", []), want):
+        for rng in ranges:
+            if _in_range(rng.get("events", []), want, record["id"]):
                 return True
     return False
 
 
-def _in_range(events: list[dict], want: Version) -> bool:
-    timed = [(kind, _version(value)) for e in events for kind, value in e.items()]
+def _in_range(events: list[dict], want: Version, record_id: str) -> bool:
+    timed = []
+    for event in events:
+        for kind, raw in event.items():
+            at = _version(raw)
+            if at is None:
+                warn(f"{record_id}: range event {kind}: {raw!r} is not a PEP 440 version; "
+                     "skipped")
+            else:
+                timed.append((kind, at))
     inside = False
-    for kind, at in sorted((t for t in timed if t[1] is not None), key=lambda t: t[1]):
+    for kind, at in sorted(timed, key=lambda t: t[1]):
         if kind == "introduced" and want >= at:
             inside = True
         elif kind in ("fixed", "limit") and want >= at:

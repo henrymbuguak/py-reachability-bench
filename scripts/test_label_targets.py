@@ -101,6 +101,14 @@ def test_listed_versions_match_by_pep440_equality() -> None:
     assert not lt.affects(r, "examplepkg", "2019.6.17")
 
 
+def test_an_unparseable_range_version_is_warned_about(capsys) -> None:
+    r = rec("GHSA-aaaa-aaaa-aaaa", events=[{"introduced": "not a version"}, {"fixed": "2.0"}])
+    assert not lt.affects(r, "examplepkg", "1.0")
+    assert "GHSA-aaaa-aaaa-aaaa: range event introduced: 'not a version'" in capsys.readouterr().err
+    assert not lt.affects(rec("GHSA-bbbb-bbbb-bbbb"), "examplepkg", "not.a.version")
+    assert "installed examplepkg not.a.version" in capsys.readouterr().err
+
+
 def test_one_target_per_group_with_a_note_when_records_disagree() -> None:
     records = [rec("GHSA-aaaa-aaaa-aaaa", ["PYSEC-2020-1"]),
                rec("PYSEC-2020-1", ["GHSA-aaaa-aaaa-aaaa"],
