@@ -1,8 +1,8 @@
 """Workload for healthchecks/healthchecks at a0cd2c63 (Django 3.2).
 
-Shaped like the project's own Docker deployment (docker/Dockerfile, docker/uwsgi.ini): DEBUG
-off, static files collected and compressed before start, and the two daemons that run beside
-the web app, sendalerts and sendreports. A new user signs up and logs in by the emailed link,
+Shaped like the project's own Docker deployment (docker/Dockerfile, docker/uwsgi.ini,
+docker-compose.yml, .env): PostgreSQL, DEBUG off, static files collected and compressed before
+start, and the two daemons that run beside the web app, sendalerts and sendreports. A new user signs up and logs in by the emailed link,
 a returning user logs in with a password, and both use the dashboard, the integrations, the
 ping endpoints, badges and the REST API; at the end uWSGI, as uwsgi.ini runs it, takes a few
 real requests. Notifications that would leave the machine (webhooks) fail offline, as the app
@@ -22,10 +22,13 @@ import sys
 
 
 def startup(project, settings, scratch):
+    # docker/.env selects PostgreSQL (hc/settings.py reads DB and DB_*); the database is the
+    # run's postgres service, the password a placeholder
+    os.environ.update(DB="postgres", DB_HOST="postgres", DB_PORT="5432", DB_NAME="hc",
+                      DB_USER="postgres", DB_PASSWORD="placeholder")
     (scratch / "eval_settings.py").write_text(
         "from {} import *  # noqa\n"
         "DEBUG = False\n"
-        "DATABASES = {{'default': {{'ENGINE': 'django.db.backends.sqlite3', 'NAME': {!r}}}}}\n"
         "STATIC_ROOT = {!r}\n"
         "ALLOWED_HOSTS = ['testserver']\n"
         "EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'\n"
@@ -48,7 +51,7 @@ def startup(project, settings, scratch):
         "TWILIO_FROM = '+15550000000'\n"
         "TWILIO_USE_WHATSAPP = True\n"
         "TRELLO_APP_KEY = 'placeholder'\n".format(
-            settings, str(scratch / "db.sqlite3"), str(scratch / "static")),
+            settings, str(scratch / "static")),
         encoding="utf-8",
     )
     sys.path.insert(0, str(scratch))

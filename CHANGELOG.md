@@ -4,6 +4,10 @@
 
 ### Added
 
+- `projects.yaml` and `workloads/healthchecks.py`: healthchecks runs on PostgreSQL, as its
+  Docker deployment does (`docker/.env` sets `DB=postgres`; docker-compose starts `postgres:12`),
+  with a `postgres:12.7` service; the workload used to override the database to SQLite. The
+  workload observation is rerun.
 - `projects.yaml`, healthchecks: uWSGI in `also_installs` (its Dockerfile installs it with its
   own `pip install`, unpinned) and `run.server` from `docker/uwsgi.ini`, stopped with `q` on a
   master FIFO. The workload ends with `bench_server.serve()`, and both observations are rerun on
