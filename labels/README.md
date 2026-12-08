@@ -144,6 +144,13 @@ system library belongs to the OS package, which has its own advisories. `note` s
 `system-library: <package> <version> (Debian)`, the OS package and version the extension links,
 so the library's own advisories can be checked against it.
 
+**Data a package ships.** When an advisory is about data rather than code (a CA certificate in
+certifi's bundle), `code` names the file and the entry (`certifi/cacert.pem:<certificate name>`),
+with scope `function`. The label is `reachable` when a production path verifies TLS against that
+file, `not-reachable` with `code-path` when no production path does (the HTTPS clients pass
+their own bundle), and `not-reachable` with `not-installed` when the installed file lacks the
+entry.
+
 ## Evidence
 
 `evidence.method` is one of:
