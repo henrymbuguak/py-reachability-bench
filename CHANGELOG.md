@@ -7,7 +7,8 @@ The first release. It holds:
 - **42 pinned projects**: 6 tuning and 36 held-out. Of the held-out, 25 were chosen by
   `SELECTION.md` version 3 and 11 were picked by hand, which are reported as a separate tier.
 - **The tracing harness**, with an import sweep and a production-shaped workload, each with its
-  observations, for all 6 tuning projects. Each project runs on the server its deployment uses.
+  observations, for all 6 tuning projects. Projects whose deployment documents a server
+  (gunicorn, uWSGI) also take real requests on it.
 - **357 advisory labels** for three tuning projects (shop, justdjango and healthchecks), each
   confirmed by a second method: 78 reachable, 219 not-reachable and 60 unknown.
 - **The OSV snapshot** of 2 December 2026, pinned by SHA-256, with a permanent copy.
