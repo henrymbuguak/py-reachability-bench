@@ -112,6 +112,15 @@ labels:
       (and should_redirect_with_slash), run by the ''no trailing slash'' (/orders/create -> 301) and ''admin
       redirect'' (/admin -> 301) steps. A path starting with ''//'' was not sent, so the exact scheme-relative
       branch was not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-5hg3-6c2f-f3wr-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 1d77d4f9b24a1e65dbbf63361daa730541941383a9be145e22a4bdfe8b49ceea
+    result: 'steps: no trailing slash (301); django.middleware.common.CommonMiddleware.get_full_path_with_slash
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a path starting with ''//'' (protocol-relative redirect)'
 - advisory: GHSA-68w8-qjq3-2gfm
   aliases: [BIT-django-2021-33203, CVE-2021-33203, PYSEC-2021-98]
@@ -212,6 +221,14 @@ labels:
       has django.core.handlers.base.BaseHandler.get_response and django.core.handlers.exception.response_for_exception,
       and the ''not found'' step returned 404, so the unescaped 404 log call ran. The label is against
       the 2.0 equivalent because log_response is missing.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-7xr5-9hcq-chf9-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 6344e019038d83072a01f4f9d52cbefa9ac52222142edfa158b0b8e4259a43ee
+    result: 'steps: not found (404); django.core.handlers.base.BaseHandler.get_response ran. Agrees: reachable.'
   note: 'records disagree: GHSA-7xr5-9hcq-chf9 include 2.0; PYSEC-2025-47 do not; labelled against the
     2.0 equivalent of log_response (labels/README.md, not-installed); vulnerable branch not observed:
     a path with CR/LF'
@@ -364,6 +381,14 @@ labels:
       are in workload.json executed_functions (product_list''s Product.objects.filter, get_object_or_404).
       Vulnerable branch not observed: the project never expands an attacker-controlled dict into filter()/Q
       kwargs, so _connector is never user-set.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-frmv-pr5f-9mcr-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: e92f0499d99ea4e3471f94f45a62a047215e9e271623596656a9237bc361ae3e
+    result: 'steps: category (200); django.db.models.query_utils.Q.__init__ ran. Agrees: reachable.'
   note: 'records disagree: GHSA-frmv-pr5f-9mcr include 2.0; PYSEC-2025-108 do not; vulnerable branch not
     observed: a _connector keyword taken from request data; no shop code passes **kwargs from a request
     to filter() or Q()'
@@ -463,6 +488,15 @@ labels:
       slow NFKC normalization is a Windows-only behaviour, the deployment here runs on Linux, and the
       redirect targets in the project are reversed URLs, not user input (admin login''s ''next'' is the
       only user-influenced one).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-qw25-v68c-qjf3-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 5a2dacb810cf84347ca044096544d046c17d5717f904a4272e3ad88b627f6225
+    result: 'steps: admin redirect (302); django.http.response.HttpResponseRedirectBase.__init__ ran.
+      Agrees: reachable.'
   note: 'records disagree: GHSA-qw25-v68c-qjf3 include 2.0; PYSEC-2025-107 do not; vulnerable branch not
     observed: the slow NFKC normalization of very long URLs is Windows-only'
 - advisory: GHSA-r28v-mw67-m5p9
@@ -512,6 +546,15 @@ labels:
       uses AdminAuthenticationForm, which inherits clean; django.contrib.auth.forms.AuthenticationForm.clean
       and AdminAuthenticationForm.confirm_login_allowed are in workload.json executed_functions, from
       the ''admin bad login'' and ''admin login'' steps.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-rf4j-j272-fj86-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: bc8a77891f80e55058822fa5c4ff4c9ec7dfeb4a7ad48d9aac234fab98731f10
+    result: 'steps: admin login (302); django.contrib.auth.forms.AuthenticationForm.clean ran. Agrees:
+      reachable.'
   note: 'vulnerable branch not observed: an inactive user''s login with a backend that allows inactive
     users'
 - advisory: GHSA-rrqc-c2jx-6jgv
@@ -540,6 +583,15 @@ labels:
       has no password-reset route (the admin login template links to reset only if ''admin_password_reset''
       is defined, which it is not). No project code imports PasswordResetForm, and it does not appear
       in any observation.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-rrqc-c2jx-6jgv-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 3419034d3fe108981935b05a8e960be9964a3e9a7ef245986141f3f35d7cb633
+    result: 'steps: password reset (admin) (404), password reset post (404), accounts password reset (404);
+      none of django.contrib.auth.forms.PasswordResetForm.send_mail ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-vfq6-hq5r-27r6
   aliases: [CVE-2019-19844, PYSEC-2019-16]
   package: django
@@ -589,6 +641,14 @@ labels:
       -> formats.number_format when templates render numbers (product prices, cart totals); localize calls
       number_format for any number regardless of USE_L10N. Vulnerable branch not observed: no Decimal
       with more than 200 digits was formatted.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-wh4h-v3f2-r2pp-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: fa65b1cbe0baa518ce85ebb3122b6a7bf38139fb5c216fe5e105b1d8e017c5a4
+    result: 'steps: product (200); django.utils.numberformat.format ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a Decimal with a very large exponent'
 - advisory: GHSA-wvqv-fj8w-qmhm
   aliases: [BIT-django-2026-15307, CVE-2026-15307, PYSEC-2026-4035]
@@ -643,6 +703,16 @@ labels:
       2.0 ever calls Image.filter or imports PIL.ImageFilter (it is absent from loaded_modules in both
       observations); Django''s only Pillow use on the upload path is forms.ImageField.to_python -> Image.open
       + verify. Native code, so no observed evidence; entry: PIL.ImageFilter.RankFilter.filter, PIL.Image.Image.filter.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-27h8-gf7j-v5hc-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 4524601c3aa150667bf128c7ca64f1ec1e088f44d3ddd130db8695180b894674
+    result: 'steps: admin product image a PNG image /admin/shop/product/add/ (302), admin product image
+      a PNG image /admin/shop/product/1/change/ (302); none of PIL.Image.Image.filter, PIL.ImageFilter
+      ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-332p-7hrc-92wf
   aliases: [BIT-pillow-2026-112393, CVE-2026-112393]
   package: pillow
@@ -673,6 +743,16 @@ labels:
       Pillow: uploads go through Django forms.ImageField.to_python (Image.open + verify only) and are
       stored by Django''s file storage as raw bytes; the model ImageField has no width/height fields and
       templates only use image.url. Native code; entry: PIL.TiffImagePlugin._save, PIL.Image.Image.save.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-332p-7hrc-92wf-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: e7578990ebe4189c826ee23ffaddc3d92e8c7d3f9f0c067e0afd9a2a016640af
+    result: 'steps: admin product image an LZW-compressed TIFF image /admin/shop/product/add/ (302), admin
+      product image an LZW-compressed TIFF image /admin/shop/product/1/change/ (302); none of PIL.Image.Image.save
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.save'
 - advisory: GHSA-3f63-hfp8-52jq
   aliases: [BIT-pillow-2023-50447, CVE-2023-50447, PYSEC-2026-457]
@@ -781,6 +861,16 @@ labels:
       ImageFile.load seen in the workload comes from IcoImageFile._open loading its PNG/DIB frame, never
       a PCX tile. Nothing else in the project or Django loads uploaded images. Entry: PIL.PcxImagePlugin.PcxImageFile._open,
       PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-3xv8-3j54-hgrp-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 44436eda8728d8079ec21bfa89d7cca0ba133eccc8d38d3bd982e9c1f46cc5b1
+    result: 'steps: admin product image a PCX image /admin/shop/product/add/ (302), admin product image
+      a PCX image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load ran or loaded.
+      Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-43fq-w8qq-v88h
   aliases: [BIT-pillow-2020-11538, CVE-2020-11538, PYSEC-2020-80]
@@ -810,6 +900,16 @@ labels:
       is decoded in ImageFile.load. The upload path (Django forms.ImageField.to_python) only does Image.open
       + verify, and SgiImageFile has no verify that decodes (ImageFile.verify just closes the file); nothing
       in the project or Django loads uploaded images. Entry: PIL.SgiImagePlugin.SgiImageFile._open, PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-43fq-w8qq-v88h-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 803fb76de749c3f51d8c606b23cfd68cc47e443c874a39b0a3cdb7107882d46f
+    result: 'steps: admin product image an RLE-compressed SGI image /admin/shop/product/add/ (302), admin
+      product image an RLE-compressed SGI image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-44wm-f244-xhp3
   aliases: [BIT-pillow-2024-28219, CVE-2024-28219, PYSEC-2026-1793]
@@ -836,6 +936,16 @@ labels:
       PIL.ImageCms (only PIL.features names PIL._imagingcms, and features is never imported); neither
       PIL.ImageCms nor PIL._imagingcms is in loaded_modules. Native code; entry: PIL.ImageCms.buildTransform,
       PIL.ImageCms.ImageCmsTransform.__init__.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-44wm-f244-xhp3-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: e6a938a675d0300780374e0877106da417700874fd556506ace4d31c3ee9828a
+    result: 'steps: admin product image a JPEG with an ICC profile /admin/shop/product/add/ (302), admin
+      product image a JPEG with an ICC profile /admin/shop/product/1/change/ (302); none of PIL.ImageCms,
+      PIL._imagingcms ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-4558-3h8r-v8xp
   aliases: [BIT-pillow-2026-112394, CVE-2026-112394, PYSEC-2026-4327]
   package: pillow
@@ -864,6 +974,16 @@ labels:
       never do so, and the upload path (forms.ImageField.to_python: Image.open + verify) decodes only
       ICO frames (PNG or DIB with fixed BMP rawmodes). Entry: PIL.Image.frombytes / PIL.Image.Image.frombytes
       with rawmode P;2L or P;4L.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-4558-3h8r-v8xp-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 821db6eab1d385d09d903ac0c49766d2e5703e45abeb850d52a2b3cae5a5137b
+    result: 'steps: admin product image an ICO whose frame is a 32-bit BMP /admin/shop/product/add/ (302);
+      PIL.IcoImagePlugin.IcoFile.frame, PIL.ImageFile.ImageFile.load ran. The label is unknown; the run
+      does not change it.'
   note: 'entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.ImageFile.ImageFile.load; vulnerable branch not
     observed: the P;2L and P;4L rawmodes, which BMP frames do not use; methods disagree (was reachable):
     unknown'
@@ -944,6 +1064,16 @@ labels:
       never render text with Pillow; PIL.ImageFont and PIL.ImageDraw are not imported by any production
       code (only pip''s vendored pygments image formatter, which is not on a production path) and are
       absent from loaded_modules. Native code; entry: PIL.ImageFont.ImageFont.getsize, PIL.ImageFont.ImageFont.getmask.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-4rm8-3hmm-39fg-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: b4b5b35e9db9f363ab527020a823793cd3798d317caec610431c5df298171070
+    result: 'steps: admin product image a PNG image /admin/shop/product/add/ (302), admin product image
+      a PNG image /admin/shop/product/1/change/ (302); none of PIL.ImageFont, PIL.ImageDraw ran or loaded.
+      Agrees: not-reachable.'
 - advisory: GHSA-4x4j-2g7c-83w6
   aliases: [BIT-pillow-2026-55798, CVE-2026-55798, PYSEC-2026-2257]
   package: pillow
@@ -993,6 +1123,16 @@ labels:
       reads only with TIFFReadScanline and has no TIFFRGBAImage call at all. A code-path argument agrees
       as well: TIFF uploads only go through Image.open + verify() (django.forms.fields.ImageField.to_python),
       and TiffImageFile.load never ran in workload.json.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-57h3-9rgr-c24m-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: f21fd7b17231707bb56c34a6aca45fc8257b708b4af83e2674f70653dd20f125
+    result: 'steps: admin product image an LZW-compressed TIFF image /admin/shop/product/add/ (302), admin
+      product image an LZW-compressed TIFF image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load,
+      PIL.TiffImagePlugin.TiffImageFile._load_libtiff ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-58r4-6rv3-gfh8
   aliases: [BIT-pillow-2026-112397, CVE-2026-112397, PYSEC-2026-4329]
   package: pillow
@@ -1018,6 +1158,16 @@ labels:
       PIL, olefile, pytz) and of the project''s /src for ImageMorph/_imagingmorph finds no importer. Django
       imports only PIL.Image and PIL.ImageFile. Neither module appears in loaded_modules of sweep.json
       or workload.json.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-58r4-6rv3-gfh8-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 30d0e3333449b86defb2f0f451a862ca73e678efd1bbea4253d277bfcec6eb0d
+    result: 'steps: admin product image a PNG image /admin/shop/product/add/ (302), admin product image
+      a PNG image /admin/shop/product/1/change/ (302); none of PIL.ImageMorph, PIL._imagingmorph ran or
+      loaded. Agrees: not-reachable.'
 - advisory: GHSA-5gm3-px64-rw72
   aliases: [CVE-2019-19911, PYSEC-2020-172]
   package: pillow
@@ -1041,6 +1191,15 @@ labels:
       and django.forms.fields.ImageField.to_python calls Image.open on it (olefile 0.44 is installed,
       so the FPX plugin is active). Code-path agrees: Product.image is a models.ImageField edited in ProductAdmin.
       Vulnerable branch not observed: a band count > 4.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-5gm3-px64-rw72-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: f261bc755f77126a9b08e3f48e87b09984ab91d81592fdf297c8329805c005cc
+    result: 'steps: admin product image a FPX image /admin/shop/product/add/ (200); PIL.FpxImagePlugin.FpxImageFile._open_index
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a band count too large for range() (32-bit Windows)'
 - advisory: GHSA-5x8w-8jj5-q52h
   aliases: [BIT-pillow-2026-112398, CVE-2026-112398, PYSEC-2026-4330]
@@ -1073,6 +1232,16 @@ labels:
       only print product.image.url) opens or loads stored images. The only decode on that path is IcoImageFile._open
       -> load of an embedded PNG or DIB frame, never JPEG. In workload.json, FpxImageFile._open ran but
       no FpxImageFile.load did. entry: PIL.FpxImagePlugin.FpxImageFile.load, PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-5x8w-8jj5-q52h-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 0d7c188810178ac1b54f4545892c636886000aae2666fcde64235328175a50b6
+    result: 'steps: admin product image a JPEG image /admin/shop/product/add/ (302), admin product image
+      a JPEG image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load ran or loaded.
+      Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-5x94-69rx-g8h2
   aliases: [BIT-pillow-2026-54060, CVE-2026-54060, PYSEC-2026-2254]
@@ -1130,6 +1299,15 @@ labels:
       this path passes stride 0, and the McIdas mmap path (ImageFile.load from a filename with a small
       positive stride) is never called because uploads are only opened and verified. entry: PIL.IcoImagePlugin.IcoFile.frame,
       PIL.Image.frombuffer.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-62p4-gmf7-7g93-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 7d9ed1ed3c0f8b57a7ec3750c8b7c6876b6e6e94131f8de44b23013fb97f57fc
+    result: 'steps: admin product image an ICO whose frame is a 32-bit BMP /admin/shop/product/add/ (302);
+      PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.frombuffer ran. Agrees: reachable.'
   note: 'entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.frombuffer; vulnerable branch not observed:
     a stride smaller than a row (ICO passes stride 0, which is computed)'
 - advisory: GHSA-6r8x-57c9-28j4
@@ -1164,6 +1342,16 @@ labels:
       pastes only when dispose is set, which never happens on frame 0 (_open). No paste, crop or alpha_composite
       is on that path, ImageDraw is not loaded, and Image.Image.paste/crop are absent from workload.json
       executed_functions. entry: PIL.Image.Image.paste, PIL.Image.Image.crop.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-6r8x-57c9-28j4-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: bae24d1db8ac22ab485ae3d705e32a7ceefee42c52e82e33b31d16df8c56373e
+    result: 'steps: admin product image a PNG image /admin/shop/product/add/ (302), admin product image
+      a PNG image /admin/shop/product/1/change/ (302); none of PIL.Image.Image.paste, PIL.Image.Image.crop
+      ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-7534-mm45-c74v
   aliases: [BIT-pillow-2021-34552, CVE-2021-34552, PYSEC-2021-331]
   package: pillow
@@ -1193,6 +1381,15 @@ labels:
       alpha.convert(''L'') in putalpha). Vulnerable branch not reached: the ''conversion not supported''
       message with an attacker-sized mode string, since the target modes here are fixed (''RGBA'', ''L'').
       Not observed: the workload''s ICO used a PNG frame. entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.Image.convert.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-7534-mm45-c74v-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 76ba7af079cd27a05b3ad75f42d8d11766029c173d7fc3f0a33dca550e0e49f4
+    result: 'steps: admin product image an ICO whose frame is a 32-bit BMP /admin/shop/product/add/ (302);
+      PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.Image.convert ran. Agrees: reachable.'
   note: 'entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.Image.convert; vulnerable branch not observed:
     the overflow needs mode strings the caller controls; ICO passes fixed modes'
 - advisory: GHSA-77gc-v2xv-rvvh
@@ -1225,6 +1422,16 @@ labels:
       does Image.open + verify(), and Jpeg2KImageFile._open does not decode. The ICO frame decode on that
       path handles only PNG/DIB frames. Nothing in the project loads stored images. entry: PIL.Jpeg2KImagePlugin.Jpeg2KImageFile.load,
       PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-77gc-v2xv-rvvh-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 5f4fd06bbdf53149780867fa1ae645d98388a5aaf5c2d594a4c6aad1f43ba0fd
+    result: 'steps: admin product image a JPEG 2000 image /admin/shop/product/add/ (302), admin product
+      image a JPEG 2000 image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-7mwm-ghpf-9vrm
   aliases: [BIT-pillow-2026-112402, CVE-2026-112402, PYSEC-2026-4331]
@@ -1257,6 +1464,16 @@ labels:
       only, and the ICO frame path on it uses frombuffer/convert/putalpha only. Nothing in shop/, cart/
       or orders/ or the templates processes images (templates print product.image.url). Image.Image.transform/rotate
       are not in workload.json executed_functions. entry: PIL.Image.Image.transform.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-7mwm-ghpf-9vrm-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: dbf5c85a7b4f83d976b2cb1ca9c85e98b6ebff3be24dd206c45db8bbffc7371b
+    result: 'steps: admin product image a PNG image /admin/shop/product/add/ (302), admin product image
+      a PNG image /admin/shop/product/1/change/ (302); none of PIL.Image.Image.transform, PIL.Image.Image.resize
+      ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-7r7m-5h27-29hp
   aliases: [BIT-pillow-2021-28676, CVE-2021-28676, PYSEC-2021-92]
   package: pillow
@@ -1286,6 +1503,16 @@ labels:
       is Django''s ImageField.to_python (Image.open + verify, no load). The only load on that path is
       the ICO plugin decoding an embedded PNG/DIB frame. No project code loads stored images. entry: PIL.FliImagePlugin.FliImageFile.load,
       PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-7r7m-5h27-29hp-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: dd2e6b556eb00e61b1c5658c19c1dddabee3e759ed24e7701a0fae4f44b67e63
+    result: 'steps: admin product image an FLI animation /admin/shop/product/add/ (302), admin product
+      image an FLI animation /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-8843-m7mw-mxqm
   aliases: [BIT-pillow-2020-10379, CVE-2020-10379, PYSEC-2020-78]
@@ -1317,6 +1544,16 @@ labels:
       logic is arguably not installed at all. Either way, ImagingLibTiffDecode runs only from TiffImageFile.load
       of a libtiff-compressed TIFF. Uploads only get Image.open + verify() (Django forms.ImageField.to_python),
       TiffImageFile.load never ran in workload.json, and no project code loads stored images. entry: PIL.TiffImagePlugin.TiffImageFile.load.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-8843-m7mw-mxqm-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 3b6e368206951d1a3db868da90d31f0910bab29ff9b599f231f8942826c79bd2
+    result: 'steps: admin product image an LZW-compressed TIFF image /admin/shop/product/add/ (302), admin
+      product image an LZW-compressed TIFF image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-8g5g-8vmr-9782
   aliases: [BIT-pillow-2026-112403, CVE-2026-112403, PYSEC-2026-4332]
@@ -1347,6 +1584,16 @@ labels:
       only does Image.open + verify(), and JpegImageFile._open does not decode. In workload.json, JpegImageFile._open
       ran for the jpeg upload but no JpegImageFile.load/draft did. The ICO decode on the upload path handles
       only PNG/DIB frames. entry: PIL.JpegImagePlugin.JpegImageFile.draft, PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-8g5g-8vmr-9782-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: b7699583606842fb69539e53138aad1650ecd73dcc0bf904d5b2da9805a7c36f
+    result: 'steps: admin product image a JPEG image /admin/shop/product/add/ (302), admin product image
+      a JPEG image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load ran or loaded.
+      Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-8ghj-p4vj-mr35
   aliases: [BIT-pillow-2023-44271, CVE-2023-44271, PYSEC-2023-227]
@@ -1396,6 +1643,16 @@ labels:
       The function exists in 4.3.0 (PIL/PcfFontFile.py, it calls Image.frombytes with glyph sizes taken
       from the file). A grep of the installed site-packages finds no module that imports PcfFontFile.
       The shop code and Django do not import it either, and it is absent from loaded_modules in both observations.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-8v84-f9pq-wr9x-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 057e53980e8b075965cbac24f912dc26e6a0eb30e33e4ce6b1a59cecd111d641
+    result: 'steps: admin product image a PCF font file /admin/shop/product/add/ (200), admin product
+      image a PCF font file /admin/shop/product/1/change/ (200); none of PIL.PcfFontFile.PcfFontFile._load_bitmaps,
+      PIL.PcfFontFile ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-8vj2-vxx3-667w
   aliases: [BIT-pillow-2022-22817, CVE-2022-22817, PYSEC-2022-10]
   package: pillow
@@ -1450,6 +1707,16 @@ labels:
       only build the tile list (the executed functions for the TIFF upload step). ImageFieldFile dimensions
       are never read because Product.image has no width_field/height_field and templates only use .url.
       No container format whose _open decodes (ICO: PNG/BMP frames only) embeds TIFF.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-8xjq-8fcg-g5hw-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 755aa76160d658a945173715912edd83220e36a678b227cdb528cf69b8479106
+    result: 'steps: admin product image an LZW-compressed TIFF image /admin/shop/product/add/ (302), admin
+      product image an LZW-compressed TIFF image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-95q3-8gr9-gm8w
   aliases: [BIT-pillow-2021-27923, CVE-2021-27923, PYSEC-2021-42]
@@ -1474,6 +1741,15 @@ labels:
       IcoFile.getimage, IcoImageFile._open and IcoImageFile.load, plus PngImagePlugin.PngImageFile._open.
       The ICO is opened from Django''s forms.ImageField.to_python (Image.open; IcoImageFile._open calls
       self.load()) on the admin add-product page.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-95q3-8gr9-gm8w-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: f1a139790409a5c8c2daa0b59353d145e58609e722d11cd801472386cd63932b
+    result: 'steps: admin product image a ICO image /admin/shop/product/add/ (302); PIL.IcoImagePlugin.IcoFile.frame
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a frame whose reported size is huge'
 - advisory: GHSA-98vv-pw6r-q6q4
   aliases: [BIT-pillow-2021-23437, CVE-2021-23437, PYSEC-2021-317, SNYK-PYTHON-PILLOW-1319443]
@@ -1506,6 +1782,16 @@ labels:
       the colour. No image plugin''s _open/verify path passes file data to them (grep of PIL/*Plugin.py:
       no Image.new/paste with a string colour). Shop and Django never call Image.new, paste, ImageDraw
       or ImageOps; Pillow is used only for Image.open + verify in forms.ImageField.to_python.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-98vv-pw6r-q6q4-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: e3aa15497713f8ab317da662875e030426b0c2a5a88f005ef8bffdb581a9b2ae
+    result: 'steps: admin product image a PNG image /admin/shop/product/add/ (302), admin product image
+      a PNG image /admin/shop/product/1/change/ (302); none of PIL.ImageColor.getrgb ran or loaded. Agrees:
+      not-reachable.'
   note: 'records disagree: PYSEC-2021-317 include 4.3.0; GHSA-98vv-pw6r-q6q4 do not'
 - advisory: GHSA-9hw9-ch79-4vh6
   aliases: [BIT-pillow-2026-59205, CVE-2026-59205, PYSEC-2026-3453]
@@ -1600,6 +1886,16 @@ labels:
       build (prb/shop image) Image.core has no drawwmf (checked: False), so neither the native handler
       nor WmfHandler exists. The fix''s Python change (a DPI check in WmfStubImageFile._open) is not the
       over-read; without the Windows handler a WMF/EMF opens as a stub that cannot be loaded.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-9v9v-9qvf-h2hj-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 46563fbb577ad4f33e020deb044a404c5907b9bb1407255128bec9c7258a09f7
+    result: 'steps: admin product image a placeable WMF file /admin/shop/product/add/ (302), admin product
+      image a placeable WMF file /admin/shop/product/1/change/ (302); none of PIL.WmfImagePlugin.WmfHandler.load,
+      PIL.ImageFile.StubImageFile.load ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-cqhg-xjhh-p8hf
   aliases: [BIT-pillow-2020-10177, CVE-2020-10177, PYSEC-2020-76]
   package: pillow
@@ -1630,6 +1926,16 @@ labels:
       just set the tile, and verify() does not decode. No other code loads stored images: no width/height
       fields, and templates use .url only. No container whose _open decodes (ICO: PNG/BMP frames) embeds
       FLI.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-cqhg-xjhh-p8hf-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 21bb127352b70cd8622be2bb35807a075c5435a81bca0a1272b43c8725af7938
+    result: 'steps: admin product image an FLI animation /admin/shop/product/add/ (302), admin product
+      image an FLI animation /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-f4w8-cv6p-x6r5
   aliases: [BIT-pillow-2021-27921, CVE-2021-27921, PYSEC-2021-40]
@@ -1677,6 +1983,14 @@ labels:
       upload pcx'' step (302), via Django''s forms.ImageField.to_python -> Image.open. Under the function-level
       rule this is reachable, but the decode where the over-read occurs never runs: uploads are only opened
       and verified, never loaded.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-f5g8-5qq7-938w-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 976409cd00eb525f4f6d5ffeb6c9fcadce8eec7b4e4160e7630b5bea8e3d80ef
+    result: 'steps: admin upload pcx (302); PIL.PcxImagePlugin.PcxImageFile._open ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a header stride smaller than the row; the over-read itself happens
     in PcxDecode at load(), which shop never runs'
 - advisory: GHSA-g6rj-rv7j-xwp4
@@ -1703,6 +2017,15 @@ labels:
       executed_functions contains PIL.PsdImagePlugin.PsdImageFile._open and PIL.PsdImagePlugin._layerinfo
       from the ''admin upload psd'' step (POST /admin/shop/product/add/). The bug is in Image.open itself,
       so open+verify is enough.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-g6rj-rv7j-xwp4-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 4f8eca4b02a346f9318e83619405e86a558eaa7dd26ec2fda56e4683d3a0d3c6
+    result: 'steps: admin product image a PSD image /admin/shop/product/add/ (302); PIL.PsdImagePlugin.PsdImageFile._open,
+      PIL.PsdImagePlugin._layerinfo ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a layer count larger than the data block'
 - advisory: GHSA-g842-9rc4-69pw
   aliases: [BIT-pillow-2026-96637, CVE-2026-96637, PYSEC-2026-4338]
@@ -1796,6 +2119,16 @@ labels:
       never decoded; SgiImageFile._open only sets the tile, the only decode during open is IcoImageFile._open
       (PNG/DIB frames only), get_image_dimensions has no caller here (no width/height fields, templates
       use .url), and the project never imports PIL. workload.json shows only PIL.SgiImagePlugin._accept.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-hf64-x4gq-p99h-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 6cdcb321527c5dd0f13866fd41f94f3bb400520137ab97ae6f50738f87793c33
+    result: 'steps: admin product image an RLE-compressed SGI image /admin/shop/product/add/ (302), admin
+      product image an RLE-compressed SGI image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-hj69-c76v-86wr
   aliases: [BIT-pillow-2020-5313, CVE-2020-5313, PYSEC-2020-84]
@@ -1826,6 +2159,16 @@ labels:
       only Pillow use is Django 2.0 forms.ImageField.to_python (Image.open + verify(), no load); get_image_dimensions
       is not reached (no width_field/height_field, templates use only product.image.url); the only decode
       inside Image.open (IcoImageFile._open) handles PNG/DIB frames only.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-hj69-c76v-86wr-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 57a110f7c2fb5c23e631da01ac51b9ffff8ff9a52a0913f60932d8957eed0d8b
+    result: 'steps: admin product image an FLI animation /admin/shop/product/add/ (302), admin product
+      image an FLI animation /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-hjfx-8p6c-g7gx
   aliases: [BIT-pillow-2021-28678, CVE-2021-28678, PYSEC-2021-94]
@@ -1880,6 +2223,16 @@ labels:
       WebPImageFile._open calls _webp.WebPDecode at Image.open time, which the admin image upload (forms.ImageField.to_python)
       runs for a RIFF/WEBP upload; so if the label is meant to follow the libwebp actually loaded, it
       would be reachable by code-path.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-j7hp-h8jx-5ppr-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 0be5fae3d4f429708e83376a939958adba3f46a569f5d56bb8cfbcf69d345325
+    result: 'steps: admin product image a lossless WebP image /admin/shop/product/add/ (302), admin product
+      image a lossless WebP image /admin/shop/product/1/change/ (302); none of PIL.WebPImagePlugin.WebPImageFile.load
+      ran or loaded. Agrees: not-reachable.'
   note: 'system-library: libwebp6 0.6.1-2+deb10u2 (Debian); WebPImageFile._open decodes uploads through
     it'
 - advisory: GHSA-j7mj-748x-7p78
@@ -1913,6 +2266,16 @@ labels:
       shows DcxImageFile._open/seek and PcxImageFile._open ran but no decode), the only decode inside
       Image.open is IcoImageFile._open (PNG/DIB frames), and get_image_dimensions has no caller (no width/height
       fields, templates use only .url).'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-j7mj-748x-7p78-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 421c18fcdb33715e0daa3ebb9dd2093c8068da739fe05fd79d98dbc7da006290
+    result: 'steps: admin product image an FLI animation /admin/shop/product/add/ (302), admin product
+      image an FLI animation /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-m2vv-5vj5-2hm7
   aliases: [BIT-pillow-2022-45198, CVE-2022-45198, PYSEC-2022-42979]
@@ -1962,6 +2325,16 @@ labels:
       reading and no TIFFReadRGBA* call at all (it reads scanlines only); the TIFFReadRGBATile path was
       added by commit e91b851fdc1c914419543f485bdbaa010790719f (''Add reading old-JPEG compressed TIFFs''),
       first released in 6.0.0.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-mvg9-xffr-p774-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: de7fe772f62bd2296938c4a82b465306ee2a508acfef0ba951b49f648c242b87
+    result: 'steps: admin product image an LZW-compressed TIFF image /admin/shop/product/add/ (302), admin
+      product image an LZW-compressed TIFF image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load,
+      PIL.TiffImagePlugin.TiffImageFile._load_libtiff ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-p43w-g3c5-g5mq
   aliases: [BIT-pillow-2021-25293, CVE-2021-25293, PYSEC-2021-39]
   package: pillow
@@ -1991,6 +2364,16 @@ labels:
       ImageFile.load). The project''s only Pillow path, django.forms.fields.ImageField.to_python, opens
       and verifies uploads without loading; the only decode during Image.open is IcoImageFile._open (PNG/DIB
       frames); get_image_dimensions has no caller here; project code never imports PIL.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-p43w-g3c5-g5mq-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: b703dd58f347c94b03d002008e3e3cac1264b6811981d4d2b52fea5d2cc7412c
+    result: 'steps: admin product image an RLE-compressed SGI image /admin/shop/product/add/ (302), admin
+      product image an RLE-compressed SGI image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-p49h-hjvm-jg3h
   aliases: [BIT-pillow-2020-5312, CVE-2020-5312, PYSEC-2020-83]
@@ -2022,6 +2405,16 @@ labels:
       never load. No other production path decodes uploads: get_image_dimensions is unreachable (no width/height
       fields, templates use .url), the decode inside IcoImageFile._open handles PNG/DIB only, and project
       code never imports PIL.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-p49h-hjvm-jg3h-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: caba25c2a591a9d9e579d819fe24cb05a651484a9a608eef1b3a86b8b0059092
+    result: 'steps: admin product image a PCX image /admin/shop/product/add/ (302), admin product image
+      a PCX image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load ran or loaded.
+      Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-p8hx-v2p6-rp84
   aliases: [BIT-pillow-2026-96636, CVE-2026-96636, PYSEC-2026-4337]
@@ -2047,6 +2440,15 @@ labels:
       not observed: only seek(0) ran, which Image.open''s own bomb check then covers; nothing in the project
       seeks to a later frame. (4.3.0''s MpoImageFile.seek does not re-parse the size, so the MPO half
       is not present in this version.)'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-p8hx-v2p6-rp84-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 52153541880ad2191a5449eb44b9f6e10a0ff416d0d4b0a7a6a0c3f46c4a46e1
+    result: 'steps: admin product image a DCX image /admin/shop/product/add/ (302); PIL.DcxImagePlugin.DcxImageFile.seek
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: seek to a later, oversized frame'
 - advisory: GHSA-pchr-8j38-3x4p
   aliases: [BIT-pillow-2026-112896, CVE-2026-112896, PYSEC-2026-4334]
@@ -2079,6 +2481,16 @@ labels:
       (Image.open + verify) for Product.image (shop/models.py), and no project module calls Image.save.
       No PIL save/encoder function appears in workload.json executed_functions or startup_functions. Native
       code, so evidence is code-path; entry: PIL.TiffImagePlugin._save, PIL.Image.Image.save.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-pchr-8j38-3x4p-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: eea99da18938c5353b78f201f5ec1598b4094e55af7ee531b3cf03f5035523cd
+    result: 'steps: admin product image an LZW-compressed TIFF image /admin/shop/product/add/ (302), admin
+      product image an LZW-compressed TIFF image /admin/shop/product/1/change/ (302); none of PIL.Image.Image.save
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.save'
 - advisory: GHSA-phj9-mv4w-65pm
   aliases: [BIT-pillow-2026-55380, CVE-2026-55380, PYSEC-2026-2256]
@@ -2105,6 +2517,16 @@ labels:
       referenced only in itself), Django 2.0 imports only PIL.Image and PIL.ImageFile, and the project''s
       own code never imports PIL. PIL.GdImageFile is absent from loaded_modules in both sweep.json and
       workload.json.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-phj9-mv4w-65pm-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 60adadba14258d08f1ecf6a8c1aefa0afcde773353f17ab35b6335b4ebe7bfde
+    result: 'steps: admin product image a GD image /admin/shop/product/add/ (200), admin product image
+      a GD image /admin/shop/product/1/change/ (200); none of PIL.GdImageFile.GdImageFile._open, PIL.GdImageFile
+      ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-pw3c-h7wp-cvhx
   aliases: [BIT-pillow-2022-22815, CVE-2022-22815, PYSEC-2022-8]
   package: pillow
@@ -2135,6 +2557,16 @@ labels:
       validation (Image.open + verify) draws or builds paths. Native code, so code-path; entry: PIL.ImagePath.Path
       (Image.core.path), PIL.ImageDraw2.Draw. Companion fix 1e092419b6806495c683043ab3feb6ce264f3b9c (alloc_array
       calloc) was also read.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-pw3c-h7wp-cvhx-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: aadd1b770836d05345a4caff182dedeadac15e31f00702a752f3a4085adb3709
+    result: 'steps: admin product image a PNG image /admin/shop/product/add/ (302), admin product image
+      a PNG image /admin/shop/product/1/change/ (302); none of PIL.Image.Image.transform, PIL.ImagePath,
+      PIL.ImageDraw ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-q4mp-jvh2-76fj
   aliases: [BIT-pillow-2022-45199, CVE-2022-45199, PYSEC-2022-42980]
   package: pillow
@@ -2185,6 +2617,15 @@ labels:
       is in workload.json executed_functions, from the ''admin upload eps'' step: Django admin''s Product
       add form validates the ImageField with Image.open + verify, which runs the EPS opener on any uploaded
       file. Path requires a logged-in staff user.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-q5hq-fp76-qmrc-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 8397a1063cc582c9134d5c2f5d193bcdb96ed43569c9458610a0541fd9106cae
+    result: 'steps: admin product image a EPS image /admin/shop/product/add/ (302); PIL.EpsImagePlugin.PSFile.readline
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: long runs of mixed line endings'
 - advisory: GHSA-r73j-pqj5-w3x7
   aliases: [BIT-pillow-2026-42310, CVE-2026-42310, PYSEC-2026-2874]
@@ -2237,6 +2678,16 @@ labels:
       in 4.3.0 just closes the file, and the only 4.3.0 opener that decodes during _open is IcoImagePlugin,
       whose frames are PNG or DIB only. No project or Django code calls load() on uploads (no width/height
       fields, templates use image.url). Native code; entry: PIL.SgiImagePlugin.SgiImageFile._open, PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-r7rm-8j6h-r933-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 07c7f5ab808348a431df23826970ae82b3a0ad95dd84cd4ea1f08d246c5db4a1
+    result: 'steps: admin product image an RLE-compressed SGI image /admin/shop/product/add/ (302), admin
+      product image an RLE-compressed SGI image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-rwv7-3v45-hg29
   aliases: [BIT-pillow-2021-25288, CVE-2021-25288, PYSEC-2021-138]
@@ -2267,6 +2718,16 @@ labels:
       (verify does not decode), Jpeg2KImageFile._open only parses the header, and the only decoding opener
       (IcoImagePlugin) handles PNG/DIB frames only; nothing in the project calls load(). Native code;
       entry: PIL.Jpeg2KImagePlugin.Jpeg2KImageFile.load, PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-rwv7-3v45-hg29-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: e8c4ab8c3c478d4d085587d2f61a22f64cfd59e16926b70ab7ee330b60d0d48a
+    result: 'steps: admin product image a JPEG 2000 image /admin/shop/product/add/ (302), admin product
+      image a JPEG 2000 image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-vcqg-3p29-xw73
   aliases: [BIT-pillow-2020-5310, CVE-2020-5310, PYSEC-2020-81]
@@ -2297,6 +2758,16 @@ labels:
       TiffImageFile._open/_setup ran for the TIFF upload in workload.json, but they only parse tags; Django''s
       ImageField calls verify, not load, and no project code decodes images. Native code; entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff,
       PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-vcqg-3p29-xw73-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 5eaaecfbf3b13033879a40ba67dc5dcd67aa26853214312f0bb367f1c00b0222
+    result: 'steps: admin product image an LZW-compressed TIFF image /admin/shop/product/add/ (302), admin
+      product image an LZW-compressed TIFF image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-vj42-xq3r-hr3r
   aliases: [BIT-pillow-2020-10994, CVE-2020-10994, PYSEC-2020-79]
@@ -2327,6 +2798,16 @@ labels:
       Jpeg2KImageFile._open parses headers only and no production path calls load() on a JPEG 2000 file
       (IcoImagePlugin''s open-time load handles PNG/DIB frames only). Native code; entry: PIL.Jpeg2KImagePlugin.Jpeg2KImageFile.load,
       PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-vj42-xq3r-hr3r-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 162d7df284961aa20f4611529299b6a9c57b81ef96657d2eb284b0f57ced171b
+    result: 'steps: admin product image a JPEG 2000 image /admin/shop/product/add/ (302), admin product
+      image a JPEG 2000 image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-vqcj-wrf2-7v73
   aliases: [BIT-pillow-2020-35654, CVE-2020-35654, PYSEC-2021-70]
@@ -2352,6 +2833,16 @@ labels:
       uploads are only opened and verified by Django''s forms.ImageField (TiffImageFile._open/_setup ran,
       which parse tags only); nothing calls load() on a TIFF. Native code; entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff,
       PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-vqcj-wrf2-7v73-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 38a59957e98792bed8240601fce2356fa92b8e2b69635205d937d57b9483626b
+    result: 'steps: admin product image an LZW-compressed TIFF image /admin/shop/product/add/ (302), admin
+      product image an LZW-compressed TIFF image /admin/shop/product/1/change/ (302); none of PIL.ImageFile.ImageFile.load,
+      PIL.TiffImagePlugin.TiffImageFile._load_libtiff ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-vx6w-vv9f-6gvg
   aliases: [BIT-pillow-2026-112899, CVE-2026-112899]
   package: pillow
@@ -2437,6 +2928,16 @@ labels:
       image upload, plus the models ImageField check that imports PIL.Image; shop/cart/orders/myshop never
       import ImageFont or ImageDraw, nor does Django. PIL.ImageFont and PIL._imagingft are absent from
       loaded_modules in both sweep.json and workload.json. Native code, so code-path only.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-wjx4-4jcj-g98j-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 44b8b3ae010396c3fb3b368c7fb91a2fd51fe8579c726c874e54fce445546a53
+    result: 'steps: admin product image a PNG image /admin/shop/product/add/ (302), admin product image
+      a PNG image /admin/shop/product/1/change/ (302); none of PIL.ImageFont, PIL._imagingft ran or loaded.
+      Agrees: not-reachable.'
 - advisory: GHSA-wqgw-9xfh-qf2g
   aliases: [BIT-pillow-2026-128066, CVE-2026-128066]
   package: pillow
@@ -2460,6 +2961,15 @@ labels:
       executed_functions, PIL.TiffImagePlugin.ImageFileDirectory_v2.load, TiffImageFile._seek and ImageFile._safe_read
       ran during the ''admin upload tiff'' step: POST /admin/shop/product/add/ -> Django forms.ImageField.to_python
       -> PIL.Image.open -> TiffImageFile._open. Any admin-uploaded image goes through this.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-wqgw-9xfh-qf2g-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: c5a7913c204fb9d1539e04c0ae310697e832f3d2baec4d523fe6aa7e4738a34f
+    result: 'steps: admin product image a TIFF image /admin/shop/product/add/ (302); PIL.TiffImagePlugin.ImageFileDirectory_v2.load,
+      PIL.TiffImagePlugin.TiffImageFile._seek ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: overlapping tag data offsets'
 - advisory: GHSA-xcvg-w56q-r89m
   aliases: [BIT-pillow-2026-128067, CVE-2026-128067]
@@ -2493,6 +3003,16 @@ labels:
       stores the uploaded bytes unchanged through the storage backend; no code in shop/cart/orders/myshop
       or Django calls Image.save. PIL.TiffImagePlugin._save is not in workload.json executed_functions,
       consistent with this.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-xcvg-w56q-r89m-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 4e5cf42bfd6f0e73c614da46b58ce9f871c86d2885d932e817822a41a26d0ad9
+    result: 'steps: admin product image an LZW-compressed TIFF image /admin/shop/product/add/ (302), admin
+      product image an LZW-compressed TIFF image /admin/shop/product/1/change/ (302); none of PIL.Image.Image.save
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.save'
 - advisory: GHSA-xgh8-jp6q-p5x8
   aliases: [BIT-pillow-2026-112901, CVE-2026-112901, PYSEC-2026-4335]
@@ -2516,6 +3036,15 @@ labels:
       [^_]* and [\000-\377]* parts) matched over fp.read(512) in _open. workload.json executed_functions
       contains PIL.XbmImagePlugin.XbmImageFile._open and _accept, run in the ''admin upload xbm'' step
       via Django forms.ImageField.to_python -> PIL.Image.open on the admin product add form.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-xgh8-jp6q-p5x8-poc.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 38bf3c203b154def7c10fe733d01d8fa518d31f53794353aa8b434fff6766041
+    result: 'steps: admin product image a XBM image /admin/shop/product/add/ (302); PIL.XbmImagePlugin.XbmImageFile._open,
+      PIL.XbmImagePlugin._accept ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a header crafted to backtrack'
 - advisory: GHSA-xj96-63gp-2gmr
   aliases: [BIT-pillow-2026-59197, CVE-2026-59197, PYSEC-2026-3454]
@@ -2547,6 +3076,16 @@ labels:
       2.0 never apply image filters (their only Pillow calls are Image.open/verify in forms.ImageField.to_python),
       and PIL.ImageFilter is not in loaded_modules of sweep.json or workload.json. The filter size is
       also programmer-supplied, not request input.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-xj96-63gp-2gmr-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: af4bee6eefddc4015a04af0efa2254e0bddb9ce96891061afa9e14738e2e1359
+    result: 'steps: admin product image a PNG image /admin/shop/product/add/ (302), admin product image
+      a PNG image /admin/shop/product/1/change/ (302); none of PIL.Image.Image.filter, PIL.ImageFilter.RankFilter.__init__
+      ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-xrcv-f9gm-v42c
   aliases: [BIT-pillow-2022-22816, CVE-2022-22816, PYSEC-2022-9]
   package: pillow
@@ -2576,6 +3115,16 @@ labels:
       The project and Django 2.0 never create ImagePath.Path objects or draw (only Image.open/verify via
       forms.ImageField.to_python), and no PIL.ImagePath/ImageDraw module is in loaded_modules of either
       observation.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-xrcv-f9gm-v42c-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: d20f2c501671a60a248894cc329798c8972eaf9c0c1e366c48dd5c0fde790d13
+    result: 'steps: admin product image a PNG image /admin/shop/product/add/ (302), admin product image
+      a PNG image /admin/shop/product/1/change/ (302); none of PIL.Image.Image.transform, PIL.ImagePath,
+      PIL.ImageDraw ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-xvh5-g6gv-559v
   aliases: [BIT-pillow-2026-112902, CVE-2026-112902, PYSEC-2026-4363]
   package: pillow
@@ -2606,6 +3155,16 @@ labels:
       images: Django 2.0 forms.ImageField.to_python only does Image.open + verify, and the model ImageField
       stores the raw uploaded file; nothing in shop/cart/orders/myshop or Django calls Image.save. TiffImagePlugin._save
       is not in workload.json executed_functions.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/ghsa-xvh5-g6gv-559v-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: d26f7049bed9107963af645accd777ad353cb1fcada9e860d0edd9c5c8b78204
+    result: 'steps: admin product image an LZW-compressed TIFF image /admin/shop/product/add/ (302), admin
+      product image an LZW-compressed TIFF image /admin/shop/product/1/change/ (302); none of PIL.Image.Image.save
+      ran or loaded. Agrees: not-reachable.'
   note: 'records disagree: PYSEC-2026-4363 include 4.3.0; GHSA-xvh5-g6gv-559v do not; entry: PIL.Image.Image.save'
 - advisory: PYSEC-2023-175
   aliases: []
@@ -2635,6 +3194,16 @@ labels:
       OS package outside this advisory. So the bundled vulnerable libwebp is not in the installed distribution.
       (The system libwebp is reachable via WebPImagePlugin._open on an uploaded WebP, but that is a Debian
       package, not this Pillow advisory.)'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/shop/probes/pysec-2023-175-negative.json
+      image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
+      workload_sha256: 8c38845ba7f78c73e4f19bbb667a05efb4231494ae55ec6d5f8005f2071b7118
+    result: 'steps: admin product image a lossless WebP image /admin/shop/product/add/ (302), admin product
+      image a lossless WebP image /admin/shop/product/1/change/ (302); none of PIL.WebPImagePlugin.WebPImageFile.load
+      ran or loaded. Agrees: not-reachable.'
   note: 'system-library: libwebp6 0.6.1-2+deb10u2 (Debian); WebPImageFile._open decodes uploads through
     it'
 - advisory: GHSA-4xh5-x5gv-qwph
