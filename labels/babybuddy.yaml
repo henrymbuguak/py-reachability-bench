@@ -33,6 +33,15 @@ labels:
       (lines 243, 396, 403-405, 422) and reports/graphs/*.py (TruncDate/Count/Sum annotations), rendered
       by the child dashboard and report views. Aliases are fixed in code, so the vulnerable branch (attacker-controlled
       **kwargs aliases) is not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-2gwj-7jmv-h26r-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 23a0f3a5f8cd4efd81c87ba75a1d2d0ca1b7baae5595588bfd6983a58d566ee6
+    result: 'steps: dashboard (302), admin children (200); django.db.models.sql.query.Query.add_annotation,
+      django.db.models.sql.query.Query.add_extra ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a dict from the request expanded as **kwargs into annotate(),
     aggregate() or extra(); babybuddy passes fixed names'
 - advisory: GHSA-2hrw-hx67-34x6
@@ -57,6 +66,15 @@ labels:
       executed_functions: any multipart POST to a view that reads request.POST/FILES runs it via HttpRequest._load_post_and_files,
       e.g. /children/add/ with a picture (core.views ChildAdd, Child.picture ImageField) and /login/.
       Vulnerable branch (excessive number of parts) not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-2hrw-hx67-34x6-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 2d52b6bf5306ebe70fdd1410b11cec5e5a1b791df097be116333aed1785905f6
+    result: 'steps: child form add (302); django.http.multipartparser.MultiPartParser.parse ran. Agrees:
+      reachable.'
   note: 'vulnerable branch not observed: a body with very many file parts'
 - advisory: GHSA-3h9f-r86x-qvjx
   aliases: [BIT-django-2026-48588, CVE-2026-48588, PYSEC-2026-2090]
@@ -147,6 +165,15 @@ labels:
       file chunks). MultiPartParser.parse is in workload.json executed_functions from multipart POSTs
       such as the child picture upload at /children/add/; any client can send multipart data to a POST
       view. Vulnerable branch (crafted input causing the infinite loop) not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-6cw3-g6wv-c2xv-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: a7c542f30744b983fe54fbcf215a69119a1a50c55fea7b60e8436dd70b25b009
+    result: 'steps: child form add (302); django.http.multipartparser.MultiPartParser.parse ran. Agrees:
+      reachable.'
   note: 'vulnerable branch not observed: a crafted base64 part that never ends'
 - advisory: GHSA-6w2r-r2m5-xq5w
   aliases: [BIT-django-2025-57833, CVE-2025-57833, PYSEC-2025-105]
@@ -191,6 +218,15 @@ labels:
       In 3.2 it is also called for every request by django.core.handlers.wsgi.get_path_info (wsgi.py:156),
       which gunicorn''s babybuddy.wsgi:application runs; it is in workload.json executed_functions. Vulnerable
       branch (very many broken Unicode sequences) not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-7h4p-27mh-hmrw-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 7b679caffe4b5a7e54c7139c562d498bbb945c624442722683fad51cf2c5887d
+    result: 'steps: login (302), broken utf-8 path (404); django.utils.encoding.repercent_broken_unicode
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a long run of invalid UTF-8 in a URI'
 - advisory: GHSA-7xr5-9hcq-chf9
   aliases: [BIT-django-2025-48432, CVE-2025-48432, PYSEC-2025-47]
@@ -213,6 +249,14 @@ labels:
       executed_functions: BaseHandler.get_response logs every 4xx/5xx response with request.path (e.g.
       the 404s and the password reset 500 in the workload steps). Vulnerable branch (CRLF in request path)
       not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-7xr5-9hcq-chf9-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 88f7e652fff145fd47d342d6146849ccef9c1b8cbd5f128d03ae3f8960e624c9
+    result: 'steps: not found (404); django.utils.log.log_response ran. Agrees: reachable.'
   note: 'records disagree: GHSA-7xr5-9hcq-chf9 include 3.2; PYSEC-2025-47 do not; vulnerable branch not
     observed: a request path containing CR/LF'
 - advisory: GHSA-8c5j-9r9f-c6w8
@@ -239,6 +283,15 @@ labels:
       executed), which renders technical_500.txt containing `request_meta.items|dictsort:0` and `settings.items|dictsort:0`;
       this ran on the 500 from POST /password_reset/ (NoReverseMatch for password_reset_done, a real bug
       at this commit). The key is constant 0, so the crafted-key branch is not observed. config: DEBUG=False.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-8c5j-9r9f-c6w8-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 2e6e93e5f9d45a83bf52b326b9649d1f665e7459c8ee51b3cb31d72d0d68b757
+    result: 'steps: disallowed host (400); django.template.defaultfilters.dictsort, django.template.defaultfilters._property_resolver
+      ran. Agrees: reachable.'
   note: 'config: LOGGING unset; config: DEBUG=False; reached only on an unhandled exception; vulnerable
     branch not observed: a sort key from the request'
 - advisory: GHSA-8cjm-8mp7-r2xf
@@ -308,6 +361,15 @@ labels:
       which overrides set_headers with a no-op, so Django''s set_headers never runs (executed_functions
       shows WhiteNoiseFileResponse.set_headers, not FileResponse.set_headers). django.views.static.serve
       (the other user) is only routed for MEDIA_URL when settings.DEBUG (babybuddy/urls.py). config: DEBUG=False.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-8x94-hmjh-97hq-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 03926ae5e803d4336d07da46555f013a7bbffa0513663c9e7255be2255895789
+    result: 'steps: child form add (302), media as parent (404), media as visitor (404); none of django.http.response.FileResponse.set_headers
+      ran or loaded. Agrees: not-reachable.'
   note: 'config: DEBUG=False'
 - advisory: GHSA-923m-gv2p-w5qp
   aliases: [BIT-django-2026-48587, CVE-2026-48587, PYSEC-2026-198]
@@ -394,6 +456,14 @@ labels:
       Q.__init__ is in workload.json executed_functions and startup_functions: every QuerySet.filter()/exclude()/get()
       builds Q(*args, **kwargs) (django/db/models/query.py:966-968), and dashboard/templatetags/cards.py:476-477
       builds Q objects directly. Vulnerable branch (crafted _connector via dict expansion) not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-frmv-pr5f-9mcr-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: ad9ecca98fbcbe557b48a76ee9d387ef26684dacb0c908f111de35ae46743c31
+    result: 'steps: dashboard (302); django.db.models.query_utils.Q.__init__ ran. Agrees: reachable.'
   note: 'records disagree: GHSA-frmv-pr5f-9mcr include 3.2; PYSEC-2025-108 do not; vulnerable branch not
     observed: a _connector keyword taken from request data'
 - advisory: GHSA-h7pc-vwp9-298g
@@ -462,6 +532,15 @@ labels:
       POST /password_reset/ (PasswordResetForm.email, a forms.EmailField) and the user settings/user add
       forms validate emails. URLValidator.__call__ is not reached (no URL fields). Vulnerable branch (huge
       number of domain labels) not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-jh3w-4vvf-mjgr-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 050e85c3c71d53b87d55b90bc1edd2b1498a8cdd9feb08c2811d57db9ef29b9f
+    result: 'steps: settings (200); django.core.validators.EmailValidator.__call__, django.forms.fields.EmailField.__init__
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a very long domain label'
 - advisory: GHSA-jrh2-hc4r-7jwx
   aliases: [BIT-django-2021-45452, CVE-2021-45452, PYSEC-2022-3]
@@ -486,6 +565,16 @@ labels:
       ImageField; BABY_BUDDY ALLOW_UPLOADS defaults True). The name reaching Storage.save comes from FileField.generate_filename,
       so the crafted-name-passed-directly branch is not observed. config: AWS_STORAGE_BUCKET_NAME unset
       (FileSystemStorage).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-jrh2-hc4r-7jwx-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 164632bbad9c452712a4b435c74f327542b471437b2db9208e0e153a5efaa778
+    result: 'steps: child form add (302); django.core.files.storage.Storage.save, django.core.files.storage.Storage.get_available_name,
+      django.core.files.storage.Storage.generate_filename, django.core.files.storage.FileSystemStorage._save
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a file name with path elements'
 - advisory: GHSA-p64x-8rxx-wf6q
   aliases: [BIT-django-2022-34265, CVE-2022-34265, PYSEC-2022-213]
@@ -508,6 +597,14 @@ labels:
       card_tummytime_day filters end__year/end__month/end__day (Extract transforms), rendered on the child
       dashboard. The project''s TruncDate overrides as_sql and does not use kind. Lookup names are fixed
       in code, so the untrusted-kind branch is not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-p64x-8rxx-wf6q-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: e0408ffbd326451882942123b735935c0a6b0ab221aee5a0d834d656cd677762
+    result: 'steps: dashboard (200); django.db.models.functions.datetime.Extract.as_sql ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a lookup_name or kind taken from the request'
 - advisory: GHSA-p99v-5w3c-jqq9
   aliases: [BIT-django-2021-33571, CVE-2021-33571, PYSEC-2021-99]
@@ -575,6 +672,15 @@ labels:
       LocaleMiddleware (babybuddy/settings/base.py MIDDLEWARE) calls get_language_from_request, which
       parses the Accept-Language header (trans_real.py:540) for requests without a language cookie/session,
       e.g. anonymous /login/. Vulnerable branch (very large header values) not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-q2jf-h9jm-m7p4-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: c5a65581fd72f78abfcc2b29979041304e1cf47f88cb1cba791c02089acce34e
+    result: 'steps: accept-language (200); django.utils.translation.trans_real.parse_accept_lang_header
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a very long Accept-Language header'
 - advisory: GHSA-qm57-vhq3-3fwf
   aliases: [BIT-django-2021-32052, CVE-2021-32052, PYSEC-2021-8]
@@ -619,6 +725,14 @@ labels:
       the /login/ view uses AuthenticationForm (username is a UsernameField) and /users/add/ uses UserCreationForm.
       The slowness is Windows-specific (the image is Linux), so the vulnerable behaviour is not observed;
       function-level reachable.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-qmf9-6jqf-j8fq-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: cba1b1a874730530cfde67776f65dfe61ab26a22cdd1212738ab9ac470893b4e
+    result: 'steps: login (302); django.contrib.auth.forms.UsernameField.to_python ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: the slow NFKC normalization is Windows-only'
 - advisory: GHSA-qrw5-5h28-6cmg
   aliases: [BIT-django-2022-41323, CVE-2022-41323, PYSEC-2022-304]
@@ -661,6 +775,15 @@ labels:
       login redirects, dashboard/views.py and core/views.py HttpResponseRedirect, babybuddy/views.py redirect().
       The NFKC slowness is Windows-only (image is Linux), so the vulnerable behaviour is not observed;
       function-level reachable.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-qw25-v68c-qjf3-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: afe9f6cbf557ee578cdda98c50ad72b04c299765b765aebc13fbb5718647522d
+    result: 'steps: redirect (302); django.http.response.HttpResponseRedirectBase.__init__ ran. Agrees:
+      reachable.'
   note: 'records disagree: GHSA-qw25-v68c-qjf3 include 3.2; PYSEC-2025-107 do not; vulnerable branch not
     observed: the slow NFKC normalization is Windows-only'
 - advisory: GHSA-r3xc-prgr-mg9p
@@ -683,6 +806,15 @@ labels:
     result: 'agrees: reachable (observed). FileInput.value_from_datadict is in workload.json executed_functions:
       the child form''s picture field (ClearableFileInput, which calls FileInput.value_from_datadict)
       on /children/add/ and /children/<slug>/edit/. Multiple-files-in-one-field branch not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-r3xc-prgr-mg9p-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 19badc1d1e84395cfee60f74ddfe5535949d0436db40a4cffe4582a4c4c67c70
+    result: 'steps: child form add (302); django.forms.widgets.FileInput.value_from_datadict ran. Agrees:
+      reachable.'
   note: 'vulnerable branch not observed: several files posted under the one field name'
 - advisory: GHSA-rrqc-c2jx-6jgv
   aliases: [BIT-django-2024-45231, CVE-2024-45231, PYSEC-2026-1297]
@@ -709,6 +841,15 @@ labels:
       active user whose email matches (auth/forms.py ~298-310); the workload''s email matched no user,
       so send_mail was not observed, but any registered user''s email (set via /user/settings/) takes
       this path. The mail is sent before the view''s later NoReverseMatch error.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-rrqc-c2jx-6jgv-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 78c5c2e66d8220d33fd4c2ad573a818181a25aea25c4311029ee333ea0f4ba9c
+    result: 'steps: password reset (error: NoReverseMatch); django.contrib.auth.forms.PasswordResetForm.send_mail
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: an email address that matches an account'
 - advisory: GHSA-rxjp-mfm9-w4wr
   aliases: [BIT-django-2021-31542, CVE-2021-31542, PYSEC-2021-7]
@@ -732,6 +873,16 @@ labels:
       multipart child picture upload (/children/add/): the parser sanitises the uploaded name, UploadedFile
       sets it, and Child.picture''s FileField/storage generate and store the filename. Crafted traversal
       filenames not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-rxjp-mfm9-w4wr-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 7d44d83ae6445dd5405addfa87842911310f78821e33a0fbd00064b257c4dc6c
+    result: 'steps: child form add (302); django.db.models.fields.files.FileField.generate_filename, django.core.files.uploadedfile.UploadedFile._set_name,
+      django.utils.text.get_valid_filename, django.core.files.storage.Storage.generate_filename ran. Agrees:
+      reachable.'
   note: 'vulnerable branch not observed: an upload_to callable or a file name with ''..'' elements'
 - advisory: GHSA-v6rh-hp5x-86rv
   aliases: [BIT-django-2021-44420, CVE-2021-44420, PYSEC-2021-439]
@@ -754,6 +905,15 @@ labels:
       also in startup_functions): every request resolves through the root URLResolver whose pattern is
       RegexPattern(''^/''), so RegexPattern.match runs, and the project''s path() routes compile via _route_to_regex.
       Trailing-newline URLs not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-v6rh-hp5x-86rv-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: e0ea468ed8658a7e2c4eb490780ea6aac59d4026cab51f5e85191511fd71b4b2
+    result: 'steps: login form (200), api (200); django.urls.resolvers.RegexPattern.match, django.urls.resolvers._route_to_regex
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a path ending in a newline, behind an upstream path-based access
     control'
 - advisory: GHSA-vm8q-m57g-pff3
@@ -778,6 +938,15 @@ labels:
       Truncator.words(html=True)/truncatewords_html. Neither the project nor any installed package uses
       truncatewords_html or html=True Truncator calls; executed Truncator.words calls take the plain-text
       _text_words path.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-vm8q-m57g-pff3-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 92e8b6db44b24a8f6dc94ecfcfb99553c82053d1f55f8605601f1d87483dbd03
+    result: 'steps: add note (200), /notes/ (200), /dashboard/ (302), /children/ada-lee/dashboard/ (200),
+      /timeline/ (404); none of django.utils.text.Truncator._truncate_html ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-w24h-v9qh-8gxj
   aliases: [BIT-django-2022-28347, CVE-2022-28347, PYSEC-2022-191]
   package: django
@@ -819,6 +988,16 @@ labels:
       is not in INSTALLED_APPS, there are no spatial fields in core/models.py, the database is sqlite3,
       no production module or installed package imports django.contrib.gis, and the image lacks libgdal.
       No django.contrib.gis module is in loaded_modules.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-wvqv-fj8w-qmhm-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 01b16b876192fafcec44d6d31cd1dc26fa50ec34055f98a13ceda51bc5ff8cd3
+    result: 'steps: /dashboard/ (302), /children/ (200), /api/children/ (200), /admin/ (200); none of
+      django.contrib.gis.db.models.fields.BaseSpatialField.get_raster_prep_value, django.contrib.gis.gdal.raster.source.GDALRaster.__init__,
+      django.contrib.gis.gdal, django.contrib.gis.db.models ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-xpfp-f569-q3p2
   aliases: [BIT-django-2021-35042, CVE-2021-35042, PYSEC-2021-109]
   package: django
@@ -839,6 +1018,15 @@ labels:
       startup_functions; production code calls order_by() in core/timeline.py, core/forms.py, dashboard/views.py,
       dashboard/templatetags/cards.py and reports, plus the admin changelist. Orderings are fixed in code
       (admin validates its `o` parameter), so the untrusted order_by branch is not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-xpfp-f569-q3p2-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: e96af64e5d965ae80d9b02477085028cc773ceb037c9d85b2c56e6b125b61dbb
+    result: 'steps: admin children ordered (200); django.db.models.sql.query.Query.add_ordering ran. Agrees:
+      reachable.'
   note: 'vulnerable branch not observed: a dotted ''table.column'' order_by from the request'
 - advisory: GHSA-xxj9-f6rv-m3x4
   aliases: [BIT-django-2024-24680, CVE-2024-24680, PYSEC-2024-28]
@@ -861,6 +1049,15 @@ labels:
       uses timer_count|apnumber|intcomma. GET /timers/delete-inactive/ (core.views.TimerDeleteInactive,
       core/urls.py:125) renders it whenever inactive timers exist; the workload only POSTed to it, so
       intcomma was not observed. The input is an integer count, so the long-string branch is not reached.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-xxj9-f6rv-m3x4-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 7e861ac34c56e2014755177bc61ce7728ae26da33cae9e628cc165e1b7df0618
+    result: 'steps: timer 1 (302), timer 2 (302), timer stop (302), timer stop (302), delete inactive
+      form (200); django.contrib.humanize.templatetags.humanize.intcomma ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a very long number string'
 - advisory: GHSA-2m8g-3cmr-wg3w
   aliases: [CVE-2026-73228, PYSEC-2026-3827]
@@ -882,6 +1079,14 @@ labels:
     result: 'agrees: reachable (observed). Request._parse is in workload.json executed_functions from
       the JSON API writes (POST /api/notes/, /api/sleep/, PATCH /api/children/<slug>/) served by api.views
       ViewSets under the default parsers. Oversized bodies not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-2m8g-3cmr-wg3w-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: b6e7f4524dba39691fcd79395a08e2adf4460b54cf3691497cab34e3047d7d68
+    result: 'steps: api create note (201); rest_framework.request.Request._parse ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a body larger than DATA_UPLOAD_MAX_MEMORY_SIZE'
 - advisory: GHSA-33wh-fxxf-88vv
   aliases: [CVE-2026-114138]
@@ -903,6 +1108,16 @@ labels:
     result: 'agrees: reachable (observed). All listed functions are in workload.json executed_functions:
       every API request (/api/children/ etc., including unauthenticated ones) goes through APIView.perform_content_negotiation
       -> select_renderer/get_accept_list. Large crafted Accept headers not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-33wh-fxxf-88vv-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 74bd8db770d6e008bdb2974f9231844afbe2710d32a4e54748de925e76a06730
+    result: 'steps: api list (200), api create note (201); rest_framework.negotiation.DefaultContentNegotiation.select_renderer,
+      rest_framework.negotiation.DefaultContentNegotiation.get_accept_list, rest_framework.negotiation.DefaultContentNegotiation.select_parser
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: an Accept header with many large quoted parameters'
 - advisory: GHSA-3547-9m27-7rxg
   aliases: [CVE-2026-114136]
@@ -925,6 +1140,15 @@ labels:
       the JSON API POST/PATCH requests to api.views ViewSets (default DRF parsers, as REST_FRAMEWORK sets
       no DEFAULT_PARSER_CLASSES). Form/MultiPart parsers were not observed. A charset naming a compression
       codec was not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-3547-9m27-7rxg-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 527f23553c59d01f2c7d621979dbc97ed914f36546bbafacb3911998805cf0a5
+    result: 'steps: api list (200), api create note (201); rest_framework.parsers.JSONParser.parse ran.
+      Agrees: reachable.'
   note: 'vulnerable branch not observed: a compression codec named as the charset'
 - advisory: GHSA-g47c-3xmw-q6m2
   aliases: [CVE-2026-73229, PYSEC-2026-3828]
@@ -950,6 +1174,15 @@ labels:
       and the get_schema_view in api/urls.py uses OpenAPIRenderer/JSONOpenAPIRenderer (rest_framework/schemas/views.py).
       No settings file (incl. development.py, which adds only BrowsableAPIRenderer) adds AdminRenderer.
       config: REST_FRAMEWORK.DEFAULT_RENDERER_CLASSES=[JSONRenderer].'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-g47c-3xmw-q6m2-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 93e125de36058bd31c8c3bcbbb68b3a0dac2557284224f104ad486ded1bc2852
+    result: 'steps: api format admin (404), api html (406); none of rest_framework.renderers.AdminRenderer.render
+      ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-gw84-84pc-xp82
   aliases: [CVE-2024-21520, PYSEC-2026-1304]
   package: djangorestframework
@@ -1002,6 +1235,15 @@ labels:
       both functions the fix changes/removes. Not observed (workload does not visit the token admin).
       Vulnerable branch not reachable here: in 3.12.4 delete_model re-fetches the concrete Token, and
       actions=None disables bulk delete, so no path calls the inherited Model.delete on a TokenProxy.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-xw6w-gcfp-cf8m-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 7cb957720964ed342e3fa4e8aa77d43eba9ae9da883aeff44caba8bc149ecb70
+    result: 'steps: admin tokens (200), admin token delete form (200), admin token delete (302); rest_framework.authtoken.models.TokenProxy.pk
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a token deleted from the admin'
 - advisory: GHSA-hc5x-x2vx-497g
   aliases: [CVE-2024-6827, PYSEC-2026-1433]
@@ -1031,6 +1273,15 @@ labels:
       353), the functions the fix changes in 20.1.0. Server processes are recorded by module only, hence
       code-path. ChunkedReader.parse_chunk_size runs only for chunked bodies (vulnerable branch: invalid
       Transfer-Encoding values, not observed).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-hc5x-x2vx-497g-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 6670dde6581ef5169f51bcb5a1b3e19638cf42d4449fbd1401e2c0d52f6b41ed
+    result: 'steps: server gunicorn babybuddy.wsgi:application (started), via server GET /login/ (200),
+      via server GET /api/children/ (403); server processes loaded gunicorn.http.message. Agrees: reachable.'
   note: 'vulnerable branch not observed: a Transfer-Encoding header gunicorn should reject'
 - advisory: GHSA-w3h3-4rj7-4ph4
   aliases: [CVE-2024-1135, PYSEC-2026-1434]
@@ -1059,6 +1310,15 @@ labels:
       -> Message.parse_headers -> Message.set_body_reader (gunicorn/http/message.py lines 30-56, 229,
       353), the functions the fix changes in 20.1.0. Server processes are recorded by module only, hence
       code-path. Vulnerable branch (conflicting/multiple Transfer-Encoding headers) not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-w3h3-4rj7-4ph4-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: dfb3af7b895920985174537cd9a39ab0f33280a4dc0455f61316728816fd1aa3
+    result: 'steps: server gunicorn babybuddy.wsgi:application (started), via server GET /login/ (200),
+      via server GET /api/children/ (403); server processes loaded gunicorn.http.message. Agrees: reachable.'
   note: 'vulnerable branch not observed: conflicting Transfer-Encoding headers'
 - advisory: GHSA-22hg-r758-rrw9
   aliases: [BIT-pillow-2026-112390, CVE-2026-112390]
@@ -1093,6 +1353,16 @@ labels:
       tiff'' upload (Django ImageField.to_python Image.open) and its thumbnail. Vulnerable branch not
       observed: the infinite loop needs MicImageFile, and olefile is not installed (PIL.MicImagePlugin
       not in loaded_modules; `import olefile` fails in the image), so the MIC trigger itself cannot run.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-22hg-r758-rrw9-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 2a4982731512b3178e863e932cbf3ea50b497fe626525b996c5595b18837bfae
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.TiffImagePlugin.TiffImageFile._seek, PIL.TiffImagePlugin.TiffImageFile._open
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a MIC container (MicImagePlugin needs olefile, not installed)'
 - advisory: GHSA-254f-3936-288h
   aliases: [BIT-pillow-2026-112391, CVE-2026-112391]
@@ -1146,6 +1416,19 @@ labels:
       does not call it. Neither babybuddy nor easy_thumbnails uses rank filters (easy_thumbnails.processors.filters
       applies only DETAIL/SHARPEN, and only when those options are passed, which the templates do not).
       Entry: PIL.ImageFilter.RankFilter.filter.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-27h8-gf7j-v5hc-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: af6a65b82a88d4d1b9f36c36287fbc3ec9910cb976b30eb2664abe2d3da3ff45
+    result: 'steps: child form add (302), child form edit (302), api create child (201), admin add child
+      (302), children (200), dashboard (200), child probe-admin (200), child dashboard probe-admin (200),
+      child probe-api (200), child dashboard probe-api (200), child probe-edit (200), child dashboard
+      probe-edit (200), child probe-form (200), child dashboard probe-form (200); PIL.Image.Image.filter
+      did not run (for other inputs); judged on the specific functions: none of PIL.ImageFilter.Filter,
+      PIL.ImageFilter.BuiltinFilter.filter, PIL.ImageFilter.Kernel.__init__ ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.filter'
 - advisory: GHSA-332p-7hrc-92wf
   aliases: [BIT-pillow-2026-112393, CVE-2026-112393]
@@ -1169,6 +1452,19 @@ labels:
       when Pillow encodes a TIFF through libtiff (TiffImagePlugin._save -> Image._getencoder ''libtiff'')
       to a target without fileno; in read mode libtiff never calls it. The project never saves TIFF: easy_thumbnails.engine.save_image
       writes JPEG or PNG only, and no project code calls Image.save.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-332p-7hrc-92wf-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: e616192e6b410c53f6ea851f6da3d8bcc49cd6eb6718088a4297daff35d4696d
+    result: 'steps: child form add (302), child form edit (302), api create child (201), admin add child
+      (302), children (200), dashboard (200), child probe-admin (200), child dashboard probe-admin (200),
+      child probe-api (200), child dashboard probe-api (200), child probe-edit (200), child dashboard
+      probe-edit (200), child probe-form (200), child dashboard probe-form (200); PIL.Image.Image.save
+      ran (for other inputs); judged on the specific function: none of PIL.TiffImagePlugin._save ran or
+      loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.save'
 - advisory: GHSA-3f63-hfp8-52jq
   aliases: [BIT-pillow-2023-50447, CVE-2023-50447, PYSEC-2026-457]
@@ -1238,6 +1534,18 @@ labels:
       through PIL.ImageCms (buildTransform etc.). Nothing in src/ or site-packages imports PIL.ImageCms
       (only features.py imports PIL._imagingcms to read its version, which creates no transform), and
       ImageCms is not in loaded_modules. Entry: PIL.ImageCms.buildTransform / ImageCmsTransform.__init__.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-44wm-f244-xhp3-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: e23fe2b8a7f72bed6ef225f42a5599122b3a59a86780e18f3dc2b139a816108f
+    result: 'steps: child form add (302), child form edit (302), api create child (201), admin add child
+      (302), children (200), dashboard (200), child probe-admin (200), child dashboard probe-admin (200),
+      child probe-api (200), child dashboard probe-api (200), child probe-edit (200), child dashboard
+      probe-edit (200), child probe-form (200), child dashboard probe-form (200); none of PIL.ImageCms,
+      PIL._imagingcms ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-4558-3h8r-v8xp
   aliases: [BIT-pillow-2026-112394, CVE-2026-112394, PYSEC-2026-4327]
   package: pillow
@@ -1272,6 +1580,16 @@ labels:
       thumbnail path (entries PIL.BmpImagePlugin.BmpImageFile._open, PIL.ImageFile.ImageFile.load). Vulnerable
       branch not observed: no 8.2.0 plugin uses the P;2L/P;4L rawmodes (only Unpack.c table entries),
       so the overread itself is not reachable from files.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-4558-3h8r-v8xp-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 546743337d44765df73b8938fb881862681fb72b2491a77740080a0617baae97
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.BmpImagePlugin.BmpImageFile._open, PIL.ImageFile.ImageFile.load
+      ran. Agrees: reachable.'
   note: 'entry: PIL.BmpImagePlugin.BmpImageFile._open, PIL.ImageFile.ImageFile.load; vulnerable branch
     not observed: the P;2L and P;4L rawmodes, which no 8.2.0 plugin uses'
 - advisory: GHSA-45hq-cxwh-f6vc
@@ -1329,6 +1647,16 @@ labels:
       compression != ''raw'', TiffImagePlugin.py:1298) -> ''libtiff'' decoder -> ImagingLibTiffDecode,
       which calls _decodeTile for tiled files and _decodeAsRGBA for YCbCr (TiffDecode.c:681-690). libtiff
       4.2.0 is bundled and enabled. Entries: PIL.TiffImagePlugin.TiffImageFile._open, PIL.TiffImagePlugin.TiffImageFile._load_libtiff.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-462x-pgg6-55fp-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 957f1d97183bf02730005a7c46dcc061934c0aedb83ed80654177e76252343c3
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load
+      ran. Agrees: reachable.'
   note: 'entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load; vulnerable
     branch not observed: a tile smaller than the unpacker''s rows'
 - advisory: GHSA-4fx9-vc88-q2xc
@@ -1361,6 +1689,15 @@ labels:
       executed_functions, from thumbnailing the uploaded JPEG child picture (easy_thumbnails pil_image
       -> ImageFile.load). The vulnerable EOI-append branch needs LOAD_TRUNCATED_IMAGES, which easy_thumbnails.source_generators.pil_image
       sets to True around load(); the truncated-file branch itself was not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-4fx9-vc88-q2xc-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 1f70ebf1ab57279821b8b4a790066be4350956094f7b8b7f7e41778491303bcd
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.JpegImagePlugin.JpegImageFile.load_read ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a truncated JPEG read past its end'
 - advisory: GHSA-4rm8-3hmm-39fg
   aliases: [BIT-pillow-2026-96641, CVE-2026-96641, PYSEC-2026-4340]
@@ -1384,6 +1721,18 @@ labels:
       via PIL.ImageFont.ImageFont (getsize/getmask) and ImageDraw.text. Nothing in src/ or production
       site-packages imports ImageFont or ImageDraw (only pip''s vendored pygments and easy_thumbnails
       tests do), and neither is in loaded_modules; the project draws no text.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-4rm8-3hmm-39fg-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: fb81665de60e32e39dedc5eb12edac1edd8b0375bf7b9b9cf82e9fc0a24a40c8
+    result: 'steps: child form add (302), child form edit (302), api create child (201), admin add child
+      (302), children (200), dashboard (200), child probe-admin (200), child dashboard probe-admin (200),
+      child probe-api (200), child dashboard probe-api (200), child probe-edit (200), child dashboard
+      probe-edit (200), child probe-form (200), child dashboard probe-form (200); none of PIL.ImageFont,
+      PIL.ImageDraw ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-4x4j-2g7c-83w6
   aliases: [BIT-pillow-2026-55798, CVE-2026-55798, PYSEC-2026-2257]
   package: pillow
@@ -1430,6 +1779,18 @@ labels:
     result: 'agrees: not-reachable (code-path). _imagingmorph is imported only by PIL/ImageMorph.py, and
       nothing in src/ or site-packages imports ImageMorph (grep in the image); neither is in loaded_modules.
       No production path calls MorphOp.apply. Entry: PIL.ImageMorph.MorphOp.apply.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-58r4-6rv3-gfh8-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: f4819e41e52662e639e64d4ebdce166e536db4fdeb8bdb5447b1668329602394
+    result: 'steps: child form add (302), child form edit (302), api create child (201), admin add child
+      (302), children (200), dashboard (200), child probe-admin (200), child dashboard probe-admin (200),
+      child probe-api (200), child dashboard probe-api (200), child probe-edit (200), child dashboard
+      probe-edit (200), child probe-form (200), child dashboard probe-form (200); none of PIL.ImageMorph,
+      PIL._imagingmorph ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-5x8w-8jj5-q52h
   aliases: [BIT-pillow-2026-112398, CVE-2026-112398, PYSEC-2026-4330]
   package: pillow
@@ -1463,6 +1824,16 @@ labels:
       -> PIL.ImageFile.ImageFile.load -> ''jpeg'' decoder (entries PIL.JpegImagePlugin.JpegImageFile._open,
       PIL.ImageFile.ImageFile.load; both ran in the workload''s JPEG upload). Vulnerable branch not observed:
       the FPX vector needs olefile, which is not installed (FpxImagePlugin not loaded).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-5x8w-8jj5-q52h-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 905f1b47e0e2592a171b5e2d681daf553d2d9df8dc62613ed1602d2869734acc
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.JpegImagePlugin.JpegImageFile._open, PIL.ImageFile.ImageFile.load
+      ran. Agrees: reachable.'
   note: 'entry: PIL.JpegImagePlugin.JpegImageFile._open, PIL.ImageFile.ImageFile.load; vulnerable branch
     not observed: FlashPix JPEG tiles (FpxImagePlugin needs olefile, not installed)'
 - advisory: GHSA-5x94-69rx-g8h2
@@ -1520,6 +1891,15 @@ labels:
       exists in 8.2.0 with Image.core.fill on OP_BACKGROUND (PngImagePlugin.py:871) and is called from
       PngImageFile._open for any APNG (line 738), i.e. on the upload''s Image.open; it was not observed
       since the workload PNG is not animated. MicImageFile is unavailable (no olefile).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-5xm2-6676-qcp9-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 482e3e219aba0ad1e7a2c0b2a65503ce3da926822ad52dbdc66b3d141337b0d1
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.PngImagePlugin.PngImageFile._seek ran. Agrees: reachable.'
   note: 'the OSV record''s fix link (f1acfc54c5) changes only DCX, MIC and MPO seek(); labelled against
     b564ea660b, which changes PngImageFile._seek, where the advisory locates the bug; vulnerable branch
     not observed: OP_BACKGROUND disposal of the first frame'
@@ -1556,6 +1936,16 @@ labels:
       BytesIO (easy_thumbnails/source_generators.py: source = BytesIO(source.read())), so no filename
       and no mmap; the only filename open is Django ImageField.to_python for TemporaryUploadedFile, which
       calls only verify(), never load(). Entries: PIL.McIdasImagePlugin.McIdasImageFile._open, PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-62p4-gmf7-7g93-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 0cf27dba515360941c5d6ebc88b277455f672df33bae68219496e5a13cda8ed7
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.frombuffer ran. The label
+      is unknown; the run does not change it.'
   note: 'entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.frombuffer; vulnerable branch not observed:
     a stride smaller than a row (ICO passes stride 0, which is computed); methods disagree (was reachable):
     unknown'
@@ -1591,6 +1981,16 @@ labels:
       scaled picture is not the target aspect ratio -> Image._crop -> _imaging crop -> ImagingCrop ->
       ImagingPaste. Entry: PIL.Image.Image.crop (not observed: the workload images are square). Vulnerable
       branch (coordinates near INT_MAX) not reachable from the computed box.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-6r8x-57c9-28j4-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: afdb7f2763ae2cacfb1cf91dd506d6402fef3395289aba2e271edbaaa1a8557c
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.Image.Image.crop, easy_thumbnails.processors.scale_and_crop ran.
+      Agrees: reachable.'
   note: 'entry: PIL.Image.Image.crop, easy_thumbnails.processors.scale_and_crop; vulnerable branch not
     observed: coordinates that overflow a signed int'
 - advisory: GHSA-74r2-7ff9-mjj2
@@ -1623,6 +2023,15 @@ labels:
       from the ''add child picture gif'' upload (ImageField.to_python Image.open -> GifImageFile._open
       -> _seek(0)) and its thumbnail. 8.2.0''s _seek builds info[''comment''] with += (GifImagePlugin.py:214),
       the quadratic concatenation; the comment branch itself was not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-74r2-7ff9-mjj2-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: c98725609cca28ad5a1a919804ef69bf39131395b0bc05853b64140a8f5a3f48
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.GifImagePlugin.GifImageFile._seek ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: many comment blocks'
 - advisory: GHSA-7534-mm45-c74v
   aliases: [BIT-pillow-2021-34552, CVE-2021-34552, PYSEC-2021-331]
@@ -1656,6 +2065,15 @@ labels:
       on non-RGB pictures (e.g. GIF/PCX palette images) during thumbnailing; PIL.Image.Image.convert is
       in workload executed_functions. Vulnerable branch not observed: the sprintf overflow is in the unsupported-conversion
       error path with caller-controlled mode strings, which easy_thumbnails never passes.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-7534-mm45-c74v-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: a6dc1fbf951bfa4510f81f9cdd6e1adb070991fa28fc6f3679b2e6b7e398afb1
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.Image.Image.convert ran. Agrees: reachable.'
   note: 'entry: PIL.Image.Image.convert; vulnerable branch not observed: the overflow needs mode strings
     the caller controls; babybuddy''s conversions use fixed modes'
 - advisory: GHSA-7mwm-ghpf-9vrm
@@ -1683,6 +2101,16 @@ labels:
       that is scaled (PIL.Image.Image.resize is in workload executed_functions), which calls _resize.
       Vulnerable branch not observed: ImagingScaleAffine is reached only from _resize''s NEAREST branch
       or Image.transform, and the thumbnailer uses ANTIALIAS (ImagingResample).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-7mwm-ghpf-9vrm-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: ad4726072cce6e4f11fa4a69e57bccd2d9d0663276a65bb02b847267d93ce5e9
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); none of PIL.Image.Image.transform ran (wanted: PIL.Image.Image.transform).
+      The label is unknown; the run does not change it.'
   note: 'entry: PIL.Image.Image.transform; methods disagree (was not-reachable): unknown'
 - advisory: GHSA-8g5g-8vmr-9782
   aliases: [BIT-pillow-2026-112403, CVE-2026-112403, PYSEC-2026-4332]
@@ -1716,6 +2144,16 @@ labels:
       both observed). Vulnerable branch not observed: needs draft() scaling (easy_thumbnails does not
       call draft/thumbnail) and a lossless SOF3 stream decoded by libjpeg-turbo 3.x, while this wheel
       bundles libjpeg 9.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-8g5g-8vmr-9782-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: a43c14221e1b1a0f0a08ea995673e81e4f6f4b3c339ae5329c188dce08de3a10
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.JpegImagePlugin.JpegImageFile._open, PIL.ImageFile.ImageFile.load
+      ran. Agrees: reachable.'
   note: 'entry: PIL.JpegImagePlugin.JpegImageFile._open, PIL.ImageFile.ImageFile.load; the wheel bundles
     IJG libjpeg 9, not libjpeg-turbo, which the advisory says rejects the input'
 - advisory: GHSA-8ghj-p4vj-mr35
@@ -1740,6 +2178,18 @@ labels:
     result: 'agrees: not-reachable (not-importable). PIL.ImageFont is imported only by PIL.ImageDraw/ImageDraw2
       and pip''s vendored pygments formatter; nothing in src/ or the app''s production packages imports
       ImageDraw or ImageFont (Image.py mentions ImageDraw only in docstrings), and neither is in loaded_modules.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-8ghj-p4vj-mr35-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 7a96ba53d6eafb73ca48c4e138d1ec702626e87af08a702218d47b670dfdb852
+    result: 'steps: child form add (302), child form edit (302), api create child (201), admin add child
+      (302), children (200), dashboard (200), child probe-admin (200), child dashboard probe-admin (200),
+      child probe-api (200), child dashboard probe-api (200), child probe-edit (200), child dashboard
+      probe-edit (200), child probe-form (200), child dashboard probe-form (200); none of PIL.ImageFont.FreeTypeFont.getmask2,
+      PIL.ImageFont ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-8v84-f9pq-wr9x
   aliases: [BIT-pillow-2026-54059, CVE-2026-54059, PYSEC-2026-2253]
   package: pillow
@@ -1879,6 +2329,16 @@ labels:
       and load() in the easy_thumbnails thumbnail (it then raises: no handler on Linux). Vulnerable branch
       not reachable here: the over-read is in display.c''s drawwmf, compiled only on Windows (#ifdef _WIN32),
       so Image.core has no drawwmf in this Linux image.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-9v9v-9qvf-h2hj-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 1944e2b47b7961221f7d17682014d97de4d21673619718ba4cabac0d8d902746
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.ImageFile.StubImageFile.load ran (wanted: PIL.WmfImagePlugin.WmfHandler.load,
+      PIL.ImageFile.StubImageFile.load). The label is unknown; the run does not change it.'
   note: 'methods disagree (was not-reachable): unknown'
 - advisory: GHSA-c6hw-5grf-ff96
   aliases: [BIT-pillow-2026-112404, CVE-2026-112404]
@@ -1916,6 +2376,16 @@ labels:
       so load -> _load_libtiff -> libtiff decoder -> ImagingLibTiffDecode -> _decodeStrip/_decodeTile.
       Entry: PIL.TiffImagePlugin.TiffImageFile._open, PIL.TiffImagePlugin.TiffImageFile.load, PIL.TiffImagePlugin.TiffImageFile._load_libtiff
       (the workload''s TIFF was uncompressed, so this path was not observed).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-c6hw-5grf-ff96-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 8b0cde98e236cf6f8f1e5270781bdc560b6079a34781be0c6477e390812d8cbc
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load
+      ran. Agrees: reachable.'
   note: 'entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load; vulnerable
     branch not observed: a strip or tile shorter than libtiff''s layout'
 - advisory: GHSA-f2g6-542v-9j58
@@ -2035,6 +2505,15 @@ labels:
       Then the {% thumbnail %} tag in core/templates/core/child_list.html, child_detail.html and dashboard/templates/dashboard/dashboard.html
       calls easy_thumbnails.source_generators.pil_image -> image.load() -> ImageFile.load -> MspDecoder.decode.
       The workload uploaded no MSP file (only MspImagePlugin._accept is observed).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-gg2r-wvfm-q9rx-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 1971e4c651ab4ba79c6e7aaa40064e59b6dabe73d7bcc271f404867184df9dfd
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.MspImagePlugin.MspDecoder.decode ran. Agrees: reachable.'
 - advisory: GHSA-j7hp-h8jx-5ppr
   aliases: [A-299477569, ASB-A-299477569, CVE-2023-4863, CVE-2023-5129, PYSEC-2026-1794, RUSTSEC-2023-0060,
     RUSTSEC-2023-0061]
@@ -2072,6 +2551,16 @@ labels:
       runs easy_thumbnails pil_image -> WebPImageFile.load -> _get_next -> libwebp decode, which for lossless
       VP8L reads Huffman codes via BuildHuffmanTable. Entry: PIL.WebPImagePlugin.WebPImageFile._open,
       PIL.WebPImagePlugin.WebPImageFile.load.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-j7hp-h8jx-5ppr-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: e5a6a941ce09acbeb60a9fb5da480727c2031487544305c8b7ce4401cc77f651
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.WebPImagePlugin.WebPImageFile._open, PIL.WebPImagePlugin.WebPImageFile.load
+      ran. Agrees: reachable.'
   note: 'entry: PIL.WebPImagePlugin.WebPImageFile._open, PIL.WebPImagePlugin.WebPImageFile.load'
 - advisory: GHSA-jg86-v3jv-hrpm
   aliases: [BIT-pillow-2026-112894, CVE-2026-112894]
@@ -2157,6 +2646,15 @@ labels:
       (django.forms.fields.ImageField.to_python -> Image.open), and the thumbnail on /children/ loads
       it. Function level: the decompression-bomb check the fix adds for later frames/highly compressed
       data was not necessarily exercised (vulnerable branch not observed: highly compressed GIF frame).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-m2vv-5vj5-2hm7-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 84101d8cfac8d490844a5c58d6d75f70440af7f752839601544969b0e6697593
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.GifImagePlugin.GifImageFile._seek ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: highly compressed frame data'
 - advisory: GHSA-mrfp-p49p-3hf2
   aliases: [BIT-pillow-2026-96640, CVE-2026-96640]
@@ -2242,6 +2740,15 @@ labels:
       and MicImageFile.seek were not observed (MPO''s _after_jpeg_open does not call seek, and Mic needs
       olefile, which is not installed). Vulnerable branch not observed: a seek that opens a frame exceeding
       the decompression bomb limit.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-p8hx-v2p6-rp84-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 955041c3d003c67914bd643237aa6422aea950ad3998735338c3830d7ec27a16
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.DcxImagePlugin.DcxImageFile.seek ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a seek to a later, oversized frame'
 - advisory: GHSA-pchr-8j38-3x4p
   aliases: [BIT-pillow-2026-112896, CVE-2026-112896, PYSEC-2026-4334]
@@ -2266,6 +2773,19 @@ labels:
       (format from the .jpg/.png thumbnail extension; THUMBNAIL_PRESERVE_EXTENSIONS unset in babybuddy/settings/base.py).
       Uploaded TIFFs are only opened, verified and decoded, never re-saved as TIFF. The module-level change
       (a ColorMap length table) is not the vulnerable code.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-pchr-8j38-3x4p-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 7b136fba52fba41dfe5cea11ab8f4864273dfd034ae1d6b34328d5162daaac85
+    result: 'steps: child form add (302), child form edit (302), api create child (201), admin add child
+      (302), children (200), dashboard (200), child probe-admin (200), child dashboard probe-admin (200),
+      child probe-api (200), child dashboard probe-api (200), child probe-edit (200), child dashboard
+      probe-edit (200), child probe-form (200), child dashboard probe-form (200); PIL.Image.Image.save
+      ran (for other inputs); judged on the specific function: none of PIL.TiffImagePlugin._save ran or
+      loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.save'
 - advisory: GHSA-phj9-mv4w-65pm
   aliases: [BIT-pillow-2026-55380, CVE-2026-55380, PYSEC-2026-2256]
@@ -2316,6 +2836,18 @@ labels:
       package imports (the site-packages grep finds only pip''s vendored pygments and PIL''s own ImageDraw2/ImageFont),
       and neither module is in loaded_modules. easy_thumbnails processors use only convert/crop/resize/ImageChops/filter.
       Entry: PIL.ImagePath.Path, PIL.ImageDraw.ImageDraw.*.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-pw3c-h7wp-cvhx-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 7f395460f1684ba054265dbb3905a55abbe2c93065acb6a523bb0c9b9e3caedb
+    result: 'steps: child form add (302), child form edit (302), api create child (201), admin add child
+      (302), children (200), dashboard (200), child probe-admin (200), child dashboard probe-admin (200),
+      child probe-api (200), child dashboard probe-api (200), child probe-edit (200), child dashboard
+      probe-edit (200), child probe-form (200), child dashboard probe-form (200); none of PIL.Image.Image.transform,
+      PIL.ImagePath, PIL.ImageDraw ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-q45j-58j2-45rg
   aliases: [BIT-pillow-2026-112897, CVE-2026-112897]
   package: pillow
@@ -2350,6 +2882,16 @@ labels:
       when the {% thumbnail %} tag renders /children/, the child page or the dashboard. Non-raw compression
       selects the libtiff path (TiffImageFile._setup -> _load_libtiff -> ImagingLibTiffDecode -> _decodeStrip/_decodeTile).
       Entry: PIL.TiffImagePlugin.TiffImageFile._open, PIL.TiffImagePlugin.TiffImageFile.load, PIL.TiffImagePlugin.TiffImageFile._load_libtiff.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-q45j-58j2-45rg-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 11f1d8275e0914cb62b6c7e0890508839bce15c7b51dece251c0491c42eb3f40
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load
+      ran. Agrees: reachable.'
   note: 'entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load; vulnerable
     branch not observed: a JPEG-compressed strip shorter than its rows'
 - advisory: GHSA-q4mp-jvh2-76fj
@@ -2402,6 +2944,19 @@ labels:
       PDF''s trailer chain, which happens only from PdfImagePlugin._save in append mode. There is no PDF
       reader for Image.open. The only production writes are JPEG/PNG thumbnails (easy_thumbnails.engine.save_image),
       so no production path parses a PDF.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-r73j-pqj5-w3x7-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 27651b951762a2434ae187a579907ef8b2d1b059216ec5c0df9e207728ed9f1f
+    result: 'steps: child form add (302), child form edit (302), api create child (201), admin add child
+      (302), children (200), dashboard (200), child probe-admin (200), child dashboard probe-admin (200),
+      child probe-api (200), child dashboard probe-api (200), child probe-edit (200), child dashboard
+      probe-edit (200), child probe-form (200), child dashboard probe-form (200); PIL.Image.Image.save
+      ran (for other inputs); judged on the specific functions: none of PIL.PdfImagePlugin._save, PIL.PdfParser.PdfParser.read_prev_trailer
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.save'
 - advisory: GHSA-vjc4-5qp5-m44j
   aliases: [BIT-pillow-2026-59204, CVE-2026-59204, PYSEC-2026-3496]
@@ -2436,6 +2991,16 @@ labels:
       (Jpeg2KImagePlugin is registered with Image.open). The thumbnail tag''s easy_thumbnails pil_image
       -> image.load() then runs the jpeg2k decoder -> j2k_decode_entry. Entry: PIL.Jpeg2KImagePlugin.Jpeg2KImageFile._open,
       PIL.Jpeg2KImagePlugin.Jpeg2KImageFile.load, PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-vjc4-5qp5-m44j-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: ba3e0a81760e5dcb69057c38d6e5e265f76c31d124ffcd63cc4159a3cccbdcdd
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.Jpeg2KImagePlugin.Jpeg2KImageFile._open, PIL.ImageFile.ImageFile.load
+      ran. Agrees: reachable.'
   note: 'entry: PIL.Jpeg2KImagePlugin.Jpeg2KImageFile._open, PIL.ImageFile.ImageFile.load; vulnerable
     branch not observed: a tiled JPEG 2000 file with many tiles'
 - advisory: GHSA-vx6w-vv9f-6gvg
@@ -2469,6 +3034,15 @@ labels:
       easy_thumbnails pil_image -> EpsImageFile.load calls Ghostscript(). Vulnerable branch not observed:
       the image has no gs binary (`which gs` is empty), so Ghostscript fails before rendering; the label
       is function level.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-vx6w-vv9f-6gvg-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 325a3a9c9ea8860e76c1870503ba743e1fb4681b04cf30d61cbd96b2f098a7dc
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.EpsImagePlugin.Ghostscript ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: load(scale) with a large scale; gs is not installed, so the command
     fails to start'
 - advisory: GHSA-w889-685w-c8fh
@@ -2501,6 +3075,15 @@ labels:
       reached from an EPS child picture upload (/children/add/) and thumbnail generation (easy_thumbnails
       pil_image -> EpsImageFile.load). Vulnerable branch not observed: no gs executable is installed in
       the image, so the argument-injection command line is never executed; the label is function level.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-w889-685w-c8fh-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: b150def8db47f7be9afd0aa29bd475c28328e5718e638686baa72edc64621e99
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.EpsImagePlugin.Ghostscript ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: gs is not installed (python:3.8-slim, and neither the Dockerfile
     nor the Heroku buildpack installs it), so the command Ghostscript() builds fails to start'
 - advisory: GHSA-wjx4-4jcj-g98j
@@ -2529,6 +3112,18 @@ labels:
       grep finds no importer of ImageFont outside PIL (only pip''s vendored pygments), and within PIL
       only ImageDraw/ImageDraw2 import it, which production never imports. PIL.ImageFont and PIL._imagingft
       are absent from loaded_modules.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-wjx4-4jcj-g98j-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: bb87e8fcd0025ffcf3e66ec98bb01d7683881f7b2a5e01b3b47793538bd0d87c
+    result: 'steps: child form add (302), child form edit (302), api create child (201), admin add child
+      (302), children (200), dashboard (200), child probe-admin (200), child dashboard probe-admin (200),
+      child probe-api (200), child dashboard probe-api (200), child probe-edit (200), child dashboard
+      probe-edit (200), child probe-form (200), child dashboard probe-form (200); none of PIL.ImageFont,
+      PIL._imagingft ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-wqgw-9xfh-qf2g
   aliases: [BIT-pillow-2026-128066, CVE-2026-128066]
   package: pillow
@@ -2561,6 +3156,16 @@ labels:
       -> Image.open -> TiffImageFile._open -> _seek -> ImageFileDirectory_v2.load), and again when the
       thumbnail is generated. JPEG EXIF parsing also uses ImageFileDirectory_v2.load. Vulnerable branch
       not observed: overlapping or oversized tag data.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-wqgw-9xfh-qf2g-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: a41bd994631f8e93da8257f6adccfc3b4bfbdee25fec70675395374cf89c8e5b
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.TiffImagePlugin.ImageFileDirectory_v2.load, PIL.TiffImagePlugin.TiffImageFile._seek
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: overlapping tag data offsets'
 - advisory: GHSA-xcvg-w56q-r89m
   aliases: [BIT-pillow-2026-128067, CVE-2026-128067]
@@ -2584,6 +3189,19 @@ labels:
       through TiffImagePlugin._save when an image is saved as TIFF with libtiff (compression or tiffinfo/exif).
       Production writes only JPEG/PNG thumbnails (easy_thumbnails.engine.save_image; THUMBNAIL_PRESERVE_EXTENSIONS
       unset), and uploads are never re-encoded as TIFF. Entry: PIL.TiffImagePlugin._save.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-xcvg-w56q-r89m-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 0deba683a1fce452bbbe240c6dd4b14a3ab26173bf5314d5e4165d7e6fa79b94
+    result: 'steps: child form add (302), child form edit (302), api create child (201), admin add child
+      (302), children (200), dashboard (200), child probe-admin (200), child dashboard probe-admin (200),
+      child probe-api (200), child dashboard probe-api (200), child probe-edit (200), child dashboard
+      probe-edit (200), child probe-form (200), child dashboard probe-form (200); PIL.Image.Image.save
+      ran (for other inputs); judged on the specific function: none of PIL.TiffImagePlugin._save ran or
+      loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.save'
 - advisory: GHSA-xgh8-jp6q-p5x8
   aliases: [BIT-pillow-2026-112901, CVE-2026-112901, PYSEC-2026-4335]
@@ -2616,6 +3234,16 @@ labels:
       (and the ''add child picture xbm'' step uploads an XBM), through django.forms.fields.ImageField.to_python
       on /children/add/. Vulnerable branch not observed: a crafted header that makes the xbm_head regex
       backtrack.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-xgh8-jp6q-p5x8-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 3127c99ede17a9c3e6d928cf1d4de32a4bb8054a96987f5ed193b787610340e1
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.XbmImagePlugin.XbmImageFile._open, PIL.XbmImagePlugin._accept ran.
+      Agrees: reachable.'
   note: 'vulnerable branch not observed: a header crafted to backtrack'
 - advisory: GHSA-xj96-63gp-2gmr
   aliases: [BIT-pillow-2026-59197, CVE-2026-59197, PYSEC-2026-3454]
@@ -2643,6 +3271,19 @@ labels:
       applies ImageFilter.DETAIL/SHARPEN (BuiltinFilter kernels, no expand), and only when the ''detail''/''sharpen''
       options are given, which babybuddy''s templates do not use (''upscale crop'' only). The MedianFilter
       use in processors.autocrop is commented out (line 106). Entry: PIL.ImageFilter.RankFilter.filter.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-xj96-63gp-2gmr-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 9997781fe9e3ec4a62a9438c444cbd1375e07a389c5e291283a5050abdae95a0
+    result: 'steps: child form add (302), child form edit (302), api create child (201), admin add child
+      (302), children (200), dashboard (200), child probe-admin (200), child dashboard probe-admin (200),
+      child probe-api (200), child dashboard probe-api (200), child probe-edit (200), child dashboard
+      probe-edit (200), child probe-form (200), child dashboard probe-form (200); PIL.Image.Image.filter
+      did not run (for other inputs); judged on the specific functions: none of PIL.ImageFilter.RankFilter.__init__,
+      PIL.ImageFilter.RankFilter.filter ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.filter'
 - advisory: GHSA-xrcv-f9gm-v42c
   aliases: [BIT-pillow-2022-22816, CVE-2022-22816, PYSEC-2022-9]
@@ -2667,6 +3308,18 @@ labels:
       methods used by PIL.ImageDraw. Neither PIL.ImagePath nor PIL.ImageDraw is imported by the project
       or by any production package (site-packages grep; absent from loaded_modules), and easy_thumbnails''
       processors do not draw.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-xrcv-f9gm-v42c-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 73f730f25daf22ad264bcf49197dc479d396e9257f0998579479f7aec9da1132
+    result: 'steps: child form add (302), child form edit (302), api create child (201), admin add child
+      (302), children (200), dashboard (200), child probe-admin (200), child dashboard probe-admin (200),
+      child probe-api (200), child dashboard probe-api (200), child probe-edit (200), child dashboard
+      probe-edit (200), child probe-form (200), child dashboard probe-form (200); none of PIL.Image.Image.transform,
+      PIL.ImagePath, PIL.ImageDraw ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-xvh5-g6gv-559v
   aliases: [BIT-pillow-2026-112902, CVE-2026-112902, PYSEC-2026-4363]
   package: pillow
@@ -2691,6 +3344,19 @@ labels:
       the thumbnail filename extension (defaults; babybuddy/settings/base.py sets no THUMBNAIL_PRESERVE_EXTENSIONS).
       (The fix''s PyImaging_ZipEncoderNew hunk is PNG''s encoder but is not where this bug lies; PNG thumbnails
       would reach it only for transparent images.)'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-xvh5-g6gv-559v-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 3369eb126d69ef962a61ebc6f4f3fa7000eb3756d1101556627f0adf7e3e9b92
+    result: 'steps: child form add (302), child form edit (302), api create child (201), admin add child
+      (302), children (200), dashboard (200), child probe-admin (200), child dashboard probe-admin (200),
+      child probe-api (200), child dashboard probe-api (200), child probe-edit (200), child dashboard
+      probe-edit (200), child probe-form (200), child dashboard probe-form (200); PIL.Image.Image.save
+      ran (for other inputs); judged on the specific function: none of PIL.TiffImagePlugin._save ran or
+      loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.save'
 - advisory: PYSEC-2023-175
   aliases: []
@@ -2728,6 +3394,16 @@ labels:
       decodes it (easy_thumbnails pil_image -> WebPImageFile.load -> _webp decoder). For a lossless VP8L
       image that decode builds Huffman tables in BuildHuffmanTable. Entry: PIL.WebPImagePlugin.WebPImageFile._open,
       PIL.WebPImagePlugin.WebPImageFile.load.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/pysec-2023-175-poc.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: d795fe7f183686d85b686a4c7af5fc2036bf55bbf083965108698e3e4c9a4958
+    result: 'steps: child form add (302), children (200), dashboard (200), child probe-form (200), child
+      dashboard probe-form (200); PIL.WebPImagePlugin.WebPImageFile._open, PIL.WebPImagePlugin.WebPImageFile.load
+      ran. Agrees: reachable.'
   note: 'entry: PIL.WebPImagePlugin.WebPImageFile._open, PIL.WebPImagePlugin.WebPImageFile.load'
 - advisory: GHSA-4xh5-x5gv-qwph
   aliases: [CVE-2025-8869, PYSEC-2026-1795]
@@ -3197,6 +3873,15 @@ labels:
       sqlite backend''s alter/remove paths do not use; the observed release ''migrate'' ran no sqlparse
       function beyond import-time helpers (startup_functions: sqlparse.utils.recurse, tokens._TokenType.__getattr__).
       config: DATABASES ENGINE=sqlite3 (base.py).'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/babybuddy/probes/ghsa-f2ff-p2ww-7p4p-negative.json
+      image_id: sha256:0fae87d21ac3bed66187d067d304425c94c562b211cc376d3ca51e5f51a30000
+      workload_sha256: 3349a764a21356795feaf25de79ed6f3cb0a8004b45f4ad5e0ac84f36a47b15e
+    result: 'steps: /dashboard/ (302), /children/ (200), /feedings/ (200), /api/children/ (200), /admin/core/child/
+      (200); none of sqlparse.engine.grouping.group_comments, sqlparse.* ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-p5w8-wqhj-9hhf
   aliases: [CVE-2021-32839, PYSEC-2021-333]
   package: sqlparse
