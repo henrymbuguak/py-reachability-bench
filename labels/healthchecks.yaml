@@ -32,6 +32,16 @@ labels:
       has no GLOBALTRUST entry (case-insensitive grep finds 0 matches), which agrees with PYSEC-2024-230''s
       statement that the entry was added in 2021.05.30. So the vulnerable data is not in the installed
       file.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-248v-346w-9cwc-negative.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 1b250d86ea2ba65355876b4eec74e12a84fdd5eebd9106012a8d56f983352418
+    result: 'add webhook (302), test notification (302): certifi''s bundle (/usr/local/lib/python3.9/site-packages/certifi/cacert.pem)
+      has no GLOBALTRUST; requests handed urllib3 /usr/local/lib/python3.9/site-packages/certifi/cacert.pem,
+      None for the call. Agrees: not-reachable.'
   note: 'records disagree: PYSEC-2024-230 include 2020.12.5; GHSA-248v-346w-9cwc do not'
 - advisory: GHSA-43fp-rhv2-5gv8
   aliases: [CVE-2022-23491, PYSEC-2022-42986]
@@ -64,6 +74,15 @@ labels:
       and HTTPSConnection.connect ran; the TLS handshake (where the file is loaded) did not, because the
       network is off and the connection fails. That is why the method is code-path. docker/.env sets no
       REQUESTS_CA_BUNDLE.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-43fp-rhv2-5gv8-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 043d4579ac981ce8b9276d0a40264887508cdde0be4f21c962a27e1770b960e2
+    result: 'add webhook (302), test notification (302): requests handed urllib3 certifi''s bundle (/usr/local/lib/python3.9/site-packages/certifi/cacert.pem)
+      for the https webhook, and the bundle holds TrustCor. Agrees: reachable.'
 - advisory: GHSA-6q48-6c7w-9gw2
   aliases: [PYSEC-2026-4320]
   package: certifi
@@ -95,6 +114,15 @@ labels:
       which loads the bundle for TLS verification. In workload.json executed_functions, cert_verify and
       HTTPSConnection.connect ran, but the handshake did not because the network is off. So the method
       is code-path.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-6q48-6c7w-9gw2-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 2ca557c575014cb7d259826ac809eb071653e7896c5693dfb9cfbe44975e6aab
+    result: 'add webhook (302), test notification (302): requests handed urllib3 certifi''s bundle (/usr/local/lib/python3.9/site-packages/certifi/cacert.pem)
+      for the https webhook, and the bundle holds emSign ECC Root CA - G3. Agrees: reachable.'
 - advisory: GHSA-xqr8-7jwr-rhp7
   aliases: [CVE-2023-37920, PYSEC-2023-135]
   package: certifi
@@ -124,6 +152,15 @@ labels:
       this root is used for every HTTPS notification. In workload.json executed_functions, cert_verify
       and HTTPSConnection.connect ran, but the handshake did not because the network is off. So the method
       is code-path.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-xqr8-7jwr-rhp7-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 3d69d2cb554296005c43b4454c99ffc85dea92b734d60e92da650e3145ddeb47
+    result: 'add webhook (302), test notification (302): requests handed urllib3 certifi''s bundle (/usr/local/lib/python3.9/site-packages/certifi/cacert.pem)
+      for the https webhook, and the bundle holds E-Tugra. Agrees: reachable.'
 - advisory: GHSA-3ww4-gg4f-jr7f
   aliases: [CVE-2023-50782, PYSEC-2026-1283]
   package: cryptography
@@ -180,6 +217,17 @@ labels:
       so I could not identify the vulnerable OpenSSL function or confirm that 1.1.1k is affected. Because
       of that, neither a path to the function nor its absence can be shown. The bundled library is loaded
       on a production path: WebAuthn login (fido2 CoseKey.verify calls default_backend()).'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-537c-gmf6-5ccf-negative.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: de9246f8f90c9931a5c696853b741b9b2e9c551a45fe2f7515bb667940eab88c
+    result: 'steps: login (302), webauthn login (500), sudo code request (200), sudo code (302), add credential
+      form (404), add credential (404), profile (200); none of cryptography.hazmat.backends.openssl.ciphers.*,
+      fido2.server.Fido2Server.register*, fido2.server.Fido2Server.authenticate* ran or loaded. The label
+      is unknown; the run does not change it.'
   note: 'methods disagree (was not-reachable): unknown'
 - advisory: GHSA-5cpq-8wj7-hf2v
   aliases: []
@@ -212,6 +260,17 @@ labels:
       skips _verify_attestation and the attestation x5c certificates are never loaded. authenticate_complete
       only builds public keys from COSE numbers and verifies signatures. The x509 backend module (cryptography.hazmat.backends.openssl.x509)
       is not in either observation''s loaded_modules.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-5cpq-8wj7-hf2v-negative.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 53e7c7e0c272daa382736af4d4e647792d986167fabca4cf71138581b6d68ecd
+    result: 'steps: login (302), webauthn login (500), sudo code request (200), sudo code (302), add credential
+      form (404), add credential (404), profile (200); none of cryptography.hazmat.backends.openssl.decode_asn1._obj2txt,
+      cryptography.hazmat.backends.openssl.x509.*, fido2.server.Fido2Server.register*, fido2.server.Fido2Server.authenticate*
+      ran or loaded. Agrees: not-reachable.'
   note: 'config: RP_ID=''''; entry: cryptography''s openssl backend (fido2 attestation and signature verification)'
 - advisory: GHSA-9v9h-cgj8-h64p
   aliases: [CVE-2024-0727, PYSEC-2026-1285]
@@ -241,6 +300,17 @@ labels:
       (calls PKCS12_parse), reached from cryptography.hazmat.primitives.serialization.pkcs12.load_key_and_certificates.
       No healthchecks module and no installed package other than cryptography (fido2 included) references
       pkcs12. The pkcs12 module is not in loaded_modules of sweep.json or workload.json.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-9v9h-cgj8-h64p-negative.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: c30e04515670119e99ee5fb0204c456c2456d336b3702dc5473757e45488a351
+    result: 'steps: login (302), webauthn login (500), sudo code request (200), sudo code (302), add credential
+      form (404), add credential (404), profile (200); none of cryptography.hazmat.backends.openssl.backend.Backend.load_key_and_certificates_from_pkcs12,
+      fido2.server.Fido2Server.register*, fido2.server.Fido2Server.authenticate* ran or loaded. Agrees:
+      not-reachable.'
   note: 'config: RP_ID=''''; entry: cryptography''s openssl backend (fido2 attestation and signature verification)'
 - advisory: GHSA-jfhm-5ghh-2f97
   aliases: [CVE-2023-49083, PYSEC-2023-254]
@@ -269,6 +339,17 @@ labels:
       calls. No healthchecks code or other installed package, fido2 included (grep pkcs7 found nothing),
       calls these, and the pkcs7 module is in neither observation''s loaded_modules. fido2''s server path
       never parses PKCS7.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-jfhm-5ghh-2f97-negative.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: dceddd61e5c435893ddd0851ffffd693bcae6a36123831aded2679d654033068
+    result: 'steps: login (302), webauthn login (500), sudo code request (200), sudo code (302), add credential
+      form (404), add credential (404), profile (200); none of cryptography.hazmat.backends.openssl.backend.Backend._load_pkcs7_certificates,
+      cryptography.hazmat.primitives.serialization.pkcs7.*, fido2.server.Fido2Server.register*, fido2.server.Fido2Server.authenticate*
+      ran or loaded. Agrees: not-reachable.'
   note: 'config: RP_ID='''''
 - advisory: GHSA-jm77-qphf-c4w8
   aliases: []
@@ -299,6 +380,17 @@ labels:
       and Backend.dh_parameters_supported, which are reached through DH key and parameter APIs. healthchecks
       and fido2''s server code use no DH: fido2''s ECDH in ctap2/pin.py is client-side and is not called
       by the server. stdlib ssl uses the system OpenSSL, not this copy.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-jm77-qphf-c4w8-negative.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: a49aed5e857a84ffcd64b022135e5d2ae169d0c0c14862e675f2408204255bbd
+    result: 'steps: login (302), webauthn login (500), sudo code request (200), sudo code (302), add credential
+      form (404), add credential (404), profile (200); none of cryptography.hazmat.backends.openssl.dh.*,
+      fido2.server.Fido2Server.register*, fido2.server.Fido2Server.authenticate* ran or loaded. Agrees:
+      not-reachable.'
   note: 'config: RP_ID=''''; entry: cryptography''s openssl backend (fido2 attestation and signature verification)'
 - advisory: GHSA-jwv3-5hgf-82ww
   aliases: [CVE-2026-69249, PYSEC-2026-3553]
@@ -427,6 +519,17 @@ labels:
       The installed wheel is cp36-abi3-manylinux2014_x86_64, with OpenSSL 1.1.1k statically linked (backend.openssl_version_text();
       ldd shows no libssl). The Linux (ELF) build of that perlasm does not contain the Win64-only code.
       Separately, healthchecks never uses ChaCha20-Poly1305.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-v8gr-m533-ghj9-negative.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 7af25590162da0f7314b1e62c406d26171c083a537c762c362fd5c8fbf3bc9e5
+    result: 'steps: login (302), webauthn login (500), sudo code request (200), sudo code (302), add credential
+      form (404), add credential (404), profile (200); none of cryptography.hazmat.backends.openssl.poly1305.*,
+      cryptography.hazmat.primitives.poly1305.*, fido2.server.Fido2Server.register*, fido2.server.Fido2Server.authenticate*
+      ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-w7pp-m8wf-vj6r
   aliases: [CVE-2023-23931, PYSEC-2023-11]
   package: cryptography
@@ -489,6 +592,18 @@ labels:
       in any case. So no production path reaches the bundled GENERAL_NAME_cmp. The other 1.1.1 CVEs in
       the cited secadvs are also off any path: PEM_read_bio_ex (load_pem_*), BIO_new_NDEF (PKCS7 stream
       output) and RSA decryption timing.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-x4qr-2fvf-3mr5-negative.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 35e3da06448f98a4310e9e62e3ad283f930d5000e39f09dacd132af91303751f
+    result: 'steps: login (302), webauthn login (500), sudo code request (200), sudo code (302), add credential
+      form (404), add credential (404), profile (200); none of cryptography.hazmat.backends.openssl.backend.Backend.load_pem_x509_certificate,
+      cryptography.hazmat.backends.openssl.backend.Backend.load_der_x509_certificate, cryptography.hazmat.backends.openssl.x509.*,
+      cryptography.hazmat.backends.openssl.decode_asn1.*, fido2.server.Fido2Server.register*, fido2.server.Fido2Server.authenticate*
+      ran or loaded. Agrees: not-reachable.'
   note: 'config: RP_ID=''''; entry: cryptography''s openssl backend (fido2 attestation and signature verification)'
 - advisory: GHSA-2gwj-7jmv-h26r
   aliases: [BIT-django-2022-28346, CVE-2022-28346, PYSEC-2022-190]
@@ -514,6 +629,15 @@ labels:
       project calls annotate()/aggregate() in production code, e.g. hc/accounts/models.py Profile.annotated_projects
       (annotate n_down) and checks.aggregate(Max(''last_ping'')). Vulnerable branch not observed: an alias
       with forbidden characters; healthchecks'' aliases are fixed literals.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-2gwj-7jmv-h26r-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: c11c45b4aa401f0752b3486370e24ab330520cdd95c28dab4e122a32649b9dc6
+    result: 'steps: add check (302), checks (200), admin checks (200); django.db.models.sql.query.Query.add_annotation,
+      django.db.models.sql.query.Query.add_extra ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a dict from the request expanded as **kwargs into annotate(),
     aggregate() or extra(); healthchecks passes fixed names'
 - advisory: GHSA-2hrw-hx67-34x6
@@ -538,6 +662,15 @@ labels:
       executed_functions (called from HttpRequest._load_post_and_files / parse_file_upload, both also
       executed), so multipart POST bodies to the project''s form views are parsed. Vulnerable branch not
       observed: a request with an excessive number of file parts.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-2hrw-hx67-34x6-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 77c52cd2db3bd509db0baeb2fd88e084f7e1eee09c5f8ba7836ee0ae31ca72c7
+    result: 'steps: add check (302), rename (302); django.http.multipartparser.MultiPartParser.parse ran.
+      Agrees: reachable.'
   note: 'vulnerable branch not observed: a body with very many file parts'
 - advisory: GHSA-3h9f-r86x-qvjx
   aliases: [BIT-django-2026-48588, CVE-2026-48588, PYSEC-2026-2090]
@@ -589,6 +722,15 @@ labels:
       empty list). healthchecks'' own SetPasswordForm (hc/accounts/forms.py) is a plain CharField(min_length=8)
       and never calls password validation, and no installed package outside django references UserAttributeSimilarityValidator.
       No password_validation function is in either observation''s executed_functions.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-53qw-q765-4fww-negative.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 8e12086ecbcf5bb93ae2522b3cc8447b45b37a38d30adb78d90d73b329be9d59
+    result: 'steps: set password form (200), set password (200), signup (200); none of django.contrib.auth.password_validation.UserAttributeSimilarityValidator.validate
+      ran or loaded. Agrees: not-reachable.'
   note: 'config: AUTH_PASSWORD_VALIDATORS=[]'
 - advisory: GHSA-68w8-qjq3-2gfm
   aliases: [BIT-django-2021-33203, CVE-2021-33203, PYSEC-2021-98]
@@ -634,6 +776,15 @@ labels:
       (via HttpRequest._load_post_and_files and parse_file_upload), so production POST handling parses
       multipart bodies. Vulnerable branch not observed: a file part with Content-Transfer-Encoding base64
       whose stream ends mid-quantum.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-6cw3-g6wv-c2xv-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: a9f2b8fbe36e414ba927303788a3c50d6931a14e8c59ecf589082c74d88beb50
+    result: 'steps: add check (302), rename (302); django.http.multipartparser.MultiPartParser.parse ran.
+      Agrees: reachable.'
   note: 'vulnerable branch not observed: a crafted base64 part that never ends'
 - advisory: GHSA-6w2r-r2m5-xq5w
   aliases: [BIT-django-2025-57833, CVE-2025-57833, PYSEC-2025-105]
@@ -679,6 +830,15 @@ labels:
       repercent_broken_unicode is in workload.json executed_functions; Django calls it for every request''s
       path (WSGIRequest/get_path_info via the WSGI handler that uWSGI also serves). Vulnerable branch
       not observed: a path with many invalid UTF-8 sequences.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-7h4p-27mh-hmrw-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: fa2950809fe1f366c5b1af68ff2fa1d59ed635c140da83bd5cf722f88297af96
+    result: 'steps: login (302), broken utf-8 path (404); django.utils.encoding.repercent_broken_unicode
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a long run of invalid UTF-8 in a URI'
 - advisory: GHSA-7xr5-9hcq-chf9
   aliases: [BIT-django-2025-48432, CVE-2025-48432, PYSEC-2025-47]
@@ -702,6 +862,14 @@ labels:
       is in workload.json executed_functions (called for 4xx/5xx responses by the handler). Follow-up
       commits (b597d46b, 10ba3f78) extend escaping to other response logging, but log_response is the
       core fixed function. Vulnerable branch not observed: a path containing CR/LF.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-7xr5-9hcq-chf9-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: d6a3f862814fb4f48a44376920b40c95e2b987079885d57f8e812ec5409b76a3
+    result: 'steps: not found (404); django.utils.log.log_response ran. Agrees: reachable.'
   note: 'records disagree: GHSA-7xr5-9hcq-chf9 include 3.2.2; PYSEC-2025-47 do not; vulnerable branch
     not observed: a request path containing CR/LF'
 - advisory: GHSA-8c5j-9r9f-c6w8
@@ -733,6 +901,15 @@ labels:
       raises DisallowedHost in CommonMiddleware''s get_host(). response_for_exception then logs it at
       error level to django.security.DisallowedHost, so dictsort and _property_resolver run. Vulnerable
       branch not reached: the arg is 0, which takes the itemgetter branch rather than Variable(arg).resolve.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-8c5j-9r9f-c6w8-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: c3fe21ff859b9bb26f3e4d92dd191cb48d37122bf457841ed87f3df5789dd1c0
+    result: 'steps: disallowed host (400); django.template.defaultfilters.dictsort, django.template.defaultfilters._property_resolver
+      ran. Agrees: reachable.'
   note: 'config: LOGGING unset; config: DEBUG=False; reached only on an unhandled exception; vulnerable
     branch not observed: a sort key taken from the request'
 - advisory: GHSA-8cjm-8mp7-r2xf
@@ -901,6 +1078,15 @@ labels:
       is in workload.json executed_functions, along with QuerySet.filter, QuerySet.get and QuerySet._filter_or_exclude_inplace,
       and also in startup_functions. Vulnerable branch not observed: an attacker-controlled dict expanded
       as **kwargs carrying _connector.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-frmv-pr5f-9mcr-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 5e1cdd3db22f324f940de4dd3f34e2d917b1374d2a0ed892f165d7770f90e3bb
+    result: 'steps: add check (302), checks (200); django.db.models.query_utils.Q.__init__ ran. Agrees:
+      reachable.'
   note: 'records disagree: GHSA-frmv-pr5f-9mcr include 3.2.2; PYSEC-2025-108 do not; vulnerable branch
     not observed: a _connector keyword taken from request data'
 - advisory: GHSA-h7pc-vwp9-298g
@@ -926,6 +1112,15 @@ labels:
       does show django.core.signing.get_cookie_signer executed, but that call comes from contrib.messages
       CookieStorage with its own fixed key_salt, not from the vulnerable name+salt concatenation. Neither
       vulnerable function appears in any observation.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-h7pc-vwp9-298g-negative.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 226944ff7d069db9c62c5095d9b9b3ea204d6ae0def26e68b6fdd1371d4d773f
+    result: 'steps: login (302), checks (200), logout (302), magic link (302); none of django.http.request.HttpRequest.get_signed_cookie,
+      django.http.response.HttpResponseBase.set_signed_cookie ran or loaded. Agrees: not-reachable.'
   note: 'records disagree: GHSA-h7pc-vwp9-298g include 3.2.2; PYSEC-2026-199 do not'
 - advisory: GHSA-h8gc-pgj2-vjm3
   aliases: [BIT-django-2023-43665, CVE-2023-43665, PYSEC-2023-226]
@@ -954,6 +1149,16 @@ labels:
       contains Truncator.chars and Truncator._text_chars but not _truncate_html. Uncertain point: if chars()/words()
       themselves are taken as the vulnerable code (the advisory names them), Truncator.chars ran in workload.json
       and the label would be reachable with ''vulnerable branch not observed: html=True''.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-h8gc-pgj2-vjm3-negative.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 4479fd571cebcf5da2a6c6504b930511fa156c6e1941fc197ff454ed811816aa
+    result: 'steps: add check (302), rename (302), page /projects/49a2ba50-2b1d-4362-8cbc-e31f3a7558f6/checks/
+      (200), page /checks/efc281ce-bb54-46d5-8296-3b8c325a9cd1/details/ (200), page /checks/efc281ce-bb54-46d5-8296-3b8c325a9cd1/log/
+      (200); none of django.utils.text.Truncator._truncate_html ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-jh3w-4vvf-mjgr
   aliases: [BIT-django-2023-36053, CVE-2023-36053, PYSEC-2023-100]
   package: django
@@ -978,6 +1183,15 @@ labels:
       URLValidator.__call__ and django.forms.fields.EmailField.__init__ (sign-up/login e-mail forms and
       webhook/integration URL forms). Vulnerable branch not observed: a value with a huge number of domain
       labels.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-jh3w-4vvf-mjgr-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: b4f7970a204613d956e759e8d199a60794b79945f779dbfdaf197b555da2e242
+    result: 'steps: signup (200), add slack (302); django.core.validators.EmailValidator.__call__, django.core.validators.URLValidator.__call__,
+      django.forms.fields.EmailField.__init__ ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a very long domain label'
 - advisory: GHSA-jrh2-hc4r-7jwx
   aliases: [BIT-django-2021-45452, CVE-2021-45452, PYSEC-2022-3]
@@ -1004,6 +1218,15 @@ labels:
       compress'' (django-compressor writes its offline output through CompressorFileStorage). build-time:
       collectstatic, compress; the request-time run() saves no files, and file names there come from static/compress
       machinery, not users, so the traversal branch was not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-jrh2-hc4r-7jwx-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 0f7752fe2caed0a706825f8adf933f4943eeb1e14dd5b1dbb83c88fabed677bf
+    result: 'steps: manage.py collectstatic --clear (ok); django.core.files.storage.Storage.save, django.core.files.storage.Storage.get_available_name,
+      django.core.files.storage.FileSystemStorage._save ran. Agrees: reachable.'
   note: 'build-time: collectstatic, compress; vulnerable branch not observed: a file name with path elements'
 - advisory: GHSA-p64x-8rxx-wf6q
   aliases: [BIT-django-2022-34265, CVE-2022-34265, PYSEC-2022-213]
@@ -1057,6 +1280,15 @@ labels:
       contains django.core.validators.URLValidator.__call__ (webhook/integration URL forms). validate_ipv4_address
       did not run and is unaffected on the installed Python 3.9.17 (>= 3.9.5, ipaddress rejects leading
       zeros). Vulnerable branch not observed: a URL with a leading-zero IPv4 host.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-p99v-5w3c-jqq9-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: e08ac9a1bc0f2f2b7032ac5aa617e563f96cc1ffef535cec9684f59f56e4f3ba
+    result: 'steps: add email ip literal (302); django.core.validators.validate_ipv4_address ran. Agrees:
+      reachable.'
   note: 'vulnerable branch not observed: an IPv4 address with leading zeros'
 - advisory: GHSA-q238-5cxm-5c9h
   aliases: [BIT-django-2026-15830, CVE-2026-15830, PYSEC-2026-3717]
@@ -1102,6 +1334,15 @@ labels:
       contains django.utils.translation.trans_real.parse_accept_lang_header, reached from django.middleware.locale.LocaleMiddleware.process_request
       -> get_language_from_request; LocaleMiddleware is in MIDDLEWARE in hc/settings.py, so every request
       runs it. Vulnerable branch not observed: a very large Accept-Language value.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-q2jf-h9jm-m7p4-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: f4d6397e6c5d8829b50025dba46af0be51adefad31562b601fd1712c42cdbf18
+    result: 'steps: accept-language (200); django.utils.translation.trans_real.parse_accept_lang_header
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a very long Accept-Language header'
 - advisory: GHSA-qmf9-6jqf-j8fq
   aliases: [BIT-django-2023-46695, CVE-2023-46695, PYSEC-2023-222]
@@ -1175,6 +1416,15 @@ labels:
       label; the slow NFKC normalization the advisory describes is Windows-only, and the documented Docker
       deployment runs on Linux, so the DoS behaviour itself is not expected there (vulnerable branch not
       observed: over-long redirect URL).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-qw25-v68c-qjf3-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 7a570fca092aa2364195b67b0d9a5db0b6b608028cf00b7c659ccdc012f7421b
+    result: 'steps: add check (302); django.http.response.HttpResponseRedirectBase.__init__ ran. Agrees:
+      reachable.'
   note: 'records disagree: GHSA-qw25-v68c-qjf3 include 3.2.2; PYSEC-2025-107 do not; vulnerable branch
     not observed: the slow NFKC normalization is Windows-only'
 - advisory: GHSA-r3xc-prgr-mg9p
@@ -1248,6 +1498,15 @@ labels:
       are in workload.json executed_functions (_route_to_regex also in startup_functions and sweep executed_functions),
       together with RoutePattern.match, since every request is resolved through healthchecks'' path()
       routes.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-v6rh-hp5x-86rv-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: f664df3706b5f99c065f47a6eaaf91aa9ac29c34da19743dd84d913144d9da14
+    result: 'steps: admin app index (200); django.urls.resolvers.RegexPattern.match, django.urls.resolvers._route_to_regex
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a path ending in a newline, behind an upstream path-based access
     control'
 - advisory: GHSA-vm8q-m57g-pff3
@@ -1347,6 +1606,15 @@ labels:
       is in workload.json executed_functions and startup_functions (every order_by() call goes through
       it). Function-level label; vulnerable branch not observed: an order_by item containing ''.'' that
       is attacker-controlled.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-xpfp-f569-q3p2-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 237a90370a5e9d59a2c138ada2c716bc349f0573ff9530ce9380507addeefd08
+    result: 'steps: admin checks ordered (200); django.db.models.sql.query.Query.add_ordering ran. Agrees:
+      reachable.'
   note: 'vulnerable branch not observed: a dotted ''table.column'' order_by from the request'
 - advisory: GHSA-xxj9-f6rv-m3x4
   aliases: [BIT-django-2024-24680, CVE-2024-24680, PYSEC-2024-28]
@@ -1428,6 +1696,14 @@ labels:
       WebhookValidator. sendalerts sends to these URLs through HttpTransport._request. No idna.core function
       appears in executed_functions because the workload used only ASCII hosts. Vulnerable branch not
       observed: a long non-ASCII host.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-65pc-fj4g-8rjx-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 0d4db07eff9b97412d7fafb70e39f78bb0ed9583b8bed65c10c878c8a01fb72b
+    result: 'steps: add webhook (302), test notification (302); idna.core.encode ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a crafted internationalized host name'
 - advisory: GHSA-jjg7-2v4v-x38h
   aliases: [CVE-2024-3651, PYSEC-2024-60]
@@ -1460,6 +1736,14 @@ labels:
       to them via hc/api/transports.py HttpTransport._request. No idna.core function ran in workload.json
       because the workload used only ASCII hosts. Vulnerable branch not observed: a host label containing
       ZWNJ/ZWJ.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-jjg7-2v4v-x38h-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 695e5aae25b6661c83968529887d8e1016b61a984d0ec1269d62a805b701d806
+    result: 'steps: add webhook (302), test notification (302); idna.core.check_label ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a crafted internationalized host name'
 - advisory: GHSA-4xh5-x5gv-qwph
   aliases: [CVE-2025-8869, PYSEC-2026-1795]
@@ -1654,6 +1938,15 @@ labels:
       default and healthchecks passes no auth) for the outbound requests in hc/api/transports.py. Vulnerable
       branch not observed: the host parsing runs only after a ~/.netrc or ~/_netrc file is found, and
       the documented Docker image ships none.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-9hjg-9r4m-mvj7-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: e617da66cf565d71d33546907088babc0108391780339bef3c8ed9cea421071f
+    result: 'steps: add webhook (302), test notification (302); requests.utils.get_netrc_auth ran. Agrees:
+      reachable.'
   note: 'vulnerable branch not observed: a URL crafted to match another host''s .netrc entry (no .netrc
     in the image)'
 - advisory: GHSA-9wx4-h78v-vm56
@@ -1683,6 +1976,15 @@ labels:
       a verify=False request followed by a verified one to the same origin on one Session; healthchecks
       never passes verify=False (grep of hc/ finds none) and uses requests.request, which makes a fresh
       Session per call.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-9wx4-h78v-vm56-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: dae98fb6204f25ee3ebd4b3bb937a3dde39642aa7b0859385fd7183fa33647d9
+    result: 'steps: add webhook (302), test notification (302); requests.adapters.HTTPAdapter.send ran.
+      Agrees: reachable.'
   note: 'vulnerable branch not observed: a first request with verify=False on the same connection pool
     (healthchecks never sets verify)'
 - advisory: GHSA-gc5v-m9x4-r6x2
@@ -1712,6 +2014,15 @@ labels:
       Vulnerable branch not observed: the CA bundle path is a normal file in site-packages, not inside
       a zip, so the function returns the path early and the extraction branch the fix changes does not
       run.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-gc5v-m9x4-r6x2-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 6e734f587a5bf48751c069f8e00a124c3bf556488cf5192062188044356f7946
+    result: 'steps: add webhook (302), test notification (302); requests.utils.extract_zipped_paths ran.
+      Agrees: reachable.'
   note: 'vulnerable branch not observed: a bundle path inside a zip archive (certifi is installed unzipped)'
 - advisory: GHSA-j8r2-6x86-q33q
   aliases: [CVE-2023-32681, PYSEC-2023-74]
@@ -2145,6 +2456,15 @@ labels:
       calls raw.stream(chunk_size, decode_content=True) -> HTTPResponse.read(amt) -> _decode, decompressing
       per the remote server''s Content-Encoding. Not observed only because the network was off (workload.json
       executed_functions stop at HTTPConnection connect / MaxRetryError).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-2xpw-w6gg-jr37-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: f5c9e75c9f90f59dc300e4a5e3750888cb56c560868bdf0996ffd792c84905d7
+    result: 'steps: add webhook (302), test notification (302); urllib3.response.HTTPResponse.stream,
+      urllib3.response.HTTPResponse.read ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a highly compressed response body'
 - advisory: GHSA-34jh-p97f-mpxf
   aliases: [CVE-2024-37891, PYSEC-2026-1995]
@@ -2262,6 +2582,15 @@ labels:
       -> conn.urlopen for webhook notifications), so the label is reachable. Vulnerable branch not observed:
       the 303 redirect branch needs redirect=True, and requests 2.25.1 always passes redirect=False and
       does redirects itself.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-g4mx-q9vg-27p4-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 49cd7eaf2cdc7b0dd852f0a1ca40c9f7e9a90c25d7c8663e8c7ad838bb3a464b
+    result: 'steps: add webhook (302), test notification (302); urllib3.connectionpool.HTTPConnectionPool.urlopen
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a 303 redirect followed by urllib3 itself (requests passes redirect=False)'
 - advisory: GHSA-gm62-xv2j-4w53
   aliases: [CVE-2025-66418, PYSEC-2026-1998]
@@ -2318,6 +2647,15 @@ labels:
       passes retries to PoolManager and never calls PoolManager.urlopen (it uses connection_from_url then
       HTTPConnectionPool.urlopen with redirect=False), so the redirect behaviour the advisory describes
       cannot occur here.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-pq67-6m6q-mj2v-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 9200d5de5c7da44a3045fcc5c0280a4e828861e7817ec7e6d86419619be623af
+    result: 'steps: add webhook (302), test notification (302); urllib3.poolmanager.PoolManager.__init__
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: retries disabled on the PoolManager (requests passes retries
     per request)'
 - advisory: GHSA-qccp-gfcp-xxvc
@@ -2348,6 +2686,15 @@ labels:
       not observed: requests calls conn.urlopen(..., redirect=False) and follows redirects itself, and
       healthchecks never uses ProxyManager, so the cross-origin redirect branch the fix changes is not
       taken on this path.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-qccp-gfcp-xxvc-poc.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 54c04ae3529b19031301b81663f6882c6b269b9ebb589a5ee7838e263cea3a0e
+    result: 'steps: add webhook (302), test notification (302); urllib3.connectionpool.HTTPConnectionPool.urlopen
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a redirect through a proxy followed by urllib3 itself'
 - advisory: GHSA-v845-jxx5-vc9f
   aliases: [CVE-2023-43804, PYSEC-2023-192]
@@ -2434,6 +2781,15 @@ labels:
       2.0.19.1 install builds only the uwsgi binary (RECORD lists bin/uwsgi and uwsgidecorators.py). No
       mod_proxy_uwsgi file exists anywhere in the image, and its strings have no mod_proxy symbols. The
       documented deployment (docker/uwsgi.ini, http-socket) uses no Apache.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/healthchecks/probes/ghsa-vcph-37mh-fqrh-negative.json
+      image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
+      workload_sha256: 837613983876a5bda1f80efbbb01ce3cb7fb462df69f29f5a15d17d1ee95fe35
+    result: 'server uwsgi --master (started), via server GET / (200), via server GET /accounts/login/
+      (200), via server GET /api/v1/status/ (200); files found: none. Agrees: not-reachable.'
 - advisory: GHSA-8rrh-rw8j-w5fx
   aliases: [CVE-2026-24049, PYSEC-2026-2047]
   package: wheel
