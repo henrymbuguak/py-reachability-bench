@@ -61,6 +61,12 @@ labels:
       method: poc-request          # see "Second method"; never the same as evidence.method
       by: Curation (a session that did not write evidence)
       result: what was seen, and that it agrees
+    run_check:                     # see "Run check": a run, besides second_method
+      method: poc-request          # poc-request | negative-request | fix-test-trace
+      by: Curation
+      observation: {path: observations/<project>/probes/<id>.json, image_id: "sha256:...",
+                    workload_sha256: "..."}
+      result: what the run recorded, and that it agrees
     note: optional free text
 ```
 
@@ -202,3 +208,41 @@ the evidence. One of:
 
 `result` says what was seen. If the second method disagrees, the label is `unknown` and the
 note says why. A label without a second method is not used.
+
+## Run check
+
+A second reader can share the first reader's mistake, so before a release some labels are also
+confirmed by running something. `run_check` records that run, beside `second_method`, which
+stays as it is. These labels need one:
+
+- every `reachable` label;
+- every native-code label (`code` names a native function), whatever its value;
+- a random sample of the other `reachable`/`not-reachable` labels, at least 10% of each project's,
+  drawn with a recorded seed before any of them is run.
+
+The run is a probe (`harness/README.md`, "Probes"): it starts the app as the project's workload
+does and then does one thing, so every function it records is attributable to that one input.
+`run_check.method` is one of:
+
+- `poc-request`: an input that reaches the vulnerable code, sent to the project the way a user or
+  attacker would (test client, or `run.server` for server code). For `reachable`: the
+  observation's `executed_functions` hold a `vulnerable.code` entry. Server processes are
+  recorded by module only, so for code that runs in the server `result` names the module loaded
+  and the response that shows the vulnerable behaviour.
+- `negative-request`: for a native-code `not-reachable` label. The input that would reach the
+  native code if anything decoded it (a PCX file for a PCX decoder) is sent to every production
+  endpoint that accepts that kind of input; `result` names each endpoint. It agrees when none of
+  the entry points in `note` is in `executed_functions`. It supports the label's argument and
+  does not prove absence: the code-path evidence still carries the label.
+- `fix-test-trace`: the package's own regression test for the fix, ported into the probe's
+  `run()` with its source (repository, commit, test name) in the probe's docstring, run on the
+  installed version. It agrees when the test runs `vulnerable.code`, or for native code when it
+  fails the way the fix prevents (the crash, overread or hang), which `result` gives. It shows
+  the vulnerable code is the installed code; on its own it says nothing about the project's paths,
+  so for `reachable` it goes with `observed` or `code-path` evidence that does.
+
+If the run disagrees, the label becomes `unknown` and `note` says why; it is never flipped to the
+other value on a run alone. A run that could not be made (the input cannot be built offline, the
+test needs a network) is recorded with `result` saying why and does not count as agreeing.
+Labels that need a run check and have none, or whose run did not agree, are listed in the
+release notes; they are not dropped from the labels file.

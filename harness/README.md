@@ -13,10 +13,12 @@ uv run harness/trace.py sweep healthchecks     # import every production module
 uv run harness/trace.py workload shop          # run workloads/shop.py
 uv run harness/trace.py all shop               # both, for one project
 uv run harness/trace.py all                    # both, for every tuning project
+uv run harness/trace.py probe shop --probe ID  # run workloads/probes/shop/ID.py alone
 uv run harness/test_trace.py                   # tests of the config and command line (no Docker)
 ```
 
-Results go to `observations/<name>/<sweep|workload>.json`.
+Results go to `observations/<name>/<sweep|workload>.json`, and a probe's to
+`observations/<name>/probes/<ID>.json`.
 
 ## Two runs per project
 
@@ -215,3 +217,29 @@ The shared helpers in this repository's `workloads/`
 (`bench_server.py`, `bench_images.py`) are importable from a workload in any folder: every run
 mounts that folder read-only after the workload's own, and its modules, like the workload's, are
 left out of observations.
+
+## Probes
+
+A probe is a workload that does one thing: sends one input, or runs one regression test. It is
+how a label's run check is made (`labels/README.md`, "Run check"). It lives at
+`workloads/probes/<name>/<ID>.py` (in the sealed repository for held-out projects), where the ID
+is lower case and names the advisory and method, such as `ghsa-xxxx-xxxx-xxxx-poc`.
+
+```python
+"""What this sends and why. For fix-test-trace: the test's repository, commit and name."""
+
+def run(project, settings, scratch, state):    # the one input; every call is recorded
+    from django.test import Client
+    response = Client().post("/upload/", {"file": ...})
+    return [{"step": "upload pcx", "status": response.status_code}]
+```
+
+`trace.py probe` passes the project's workload as the probe's base: the app starts with the
+workload's `startup()` and `setup()`, and `state` is what that `setup()` returned, unless the
+probe defines either function itself. The run has the workload's services and server. The
+workload's own `run()` never runs, so `executed_functions` holds only what the probe's input
+reached. The observation records the probe's ID, its SHA-256 and the base workload's
+(`bench.probe`, `bench.workload_sha256`, `bench.base_sha256`).
+
+Files a probe needs (an input image, a test's data) go beside it in
+`workloads/probes/<name>/`, and are read from there; the run has no network.

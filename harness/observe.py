@@ -25,6 +25,11 @@ for start-up. The output holds:
   installed (from its RECORD), so "this package never loads" can be checked directly.
 - coverage: production modules loaded and production lines executed during run(), out of all
   of them (bench_production.py says which files count), so a reader can see how much a run left out.
+
+A probe is a workload whose run() does one thing: sends one input, or runs one regression test.
+Pass the project's workload with --base: the probe's own startup() and setup() are used if it
+defines them, the base's otherwise, so the app starts as it does for the workload and every
+function recorded under executed_functions is attributable to that one input.
 """
 
 import argparse
@@ -233,8 +238,8 @@ def other_processes():
     return files, processes
 
 
-def _load_workload(path):
-    spec = importlib.util.spec_from_file_location("bench_workload", str(path))
+def _load_workload(path, name="bench_workload"):
+    spec = importlib.util.spec_from_file_location(name, str(path))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -257,6 +262,9 @@ def main():
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--settings", required=True, help="Django settings module, or -")
     parser.add_argument("--workload", required=True, type=Path)
+    parser.add_argument("--base", type=Path,
+                        help="for a probe: the project's workload, whose startup() and setup() "
+                             "the probe uses unless it defines its own; never observed")
     parser.add_argument("--helpers", type=Path,
                         help="the public workloads folder, for shared helpers; never observed")
     parser.add_argument("--out", required=True, type=Path)
@@ -272,6 +280,13 @@ def main():
     if args.helpers:  # and the shared ones (bench_server, bench_images), wherever it is kept
         sys.path.insert(1, str(args.helpers.resolve()))
     workload = _load_workload(workload_path)
+    base_path = args.base.resolve() if args.base else None
+    if base_path is not None:
+        sys.path.insert(1, str(base_path.parent))  # the base may import its helpers too
+        base = _load_workload(base_path, "bench_base")
+        for phase in ("startup", "setup"):
+            if getattr(workload, phase, None) is None and getattr(base, phase, None) is not None:
+                setattr(workload, phase, getattr(base, phase))
     scratch = Path(tempfile.mkdtemp(prefix="bench-observe-"))
     sys.path.insert(0, str(project))
     os.chdir(str(scratch))
@@ -308,6 +323,7 @@ def main():
         files[name] = getattr(module, "__file__", None)
     # The harness and the workload are not the application: leave their own modules out.
     ours = tuple(str(d) + os.sep for d in (Path(__file__).resolve().parent, workload_path.parent,
+                                           base_path.parent if base_path else None,
                                            args.helpers.resolve() if args.helpers else None) if d)
     files = {m: f for m, f in files.items() if not str(f or "").startswith(ours)}
     loaded = sorted(files)
