@@ -9,7 +9,9 @@ reCAPTCHA uses django-recaptcha's test switch for the application form only (see
 Visitors read the site, an attendee applies and answers the RSVP, someone asks to organize an
 event through the multi-step wizard (its geocoding call fails offline), a visitor writes
 through the contact form (its reCAPTCHA check fails offline), and an organizer reviews applications, changes states, downloads the
-CSV and e-mails applicants. The admin (django-suit) covers the models.
+CSV and e-mails applicants. The admin (django-suit) covers the models; the organizer adds coaches
+and sponsors with a picture in every image format and attaches them to the event page, whose
+thumbnails easy_thumbnails makes.
 
 The project runs on PostgreSQL in production; SQLite stands in here. Scheduled management
 commands are left out: they read IMAP mailboxes or call third-party APIs.
@@ -18,6 +20,8 @@ commands are left out: they read IMAP mailboxes or call third-party APIs.
 import datetime as dt
 import os
 import sys
+
+from bench_images import FORMATS, make_images  # observe.py puts this folder on sys.path
 
 
 def startup(project, settings, scratch):
@@ -63,7 +67,7 @@ def setup(project, settings, scratch):
                                             open_until=now + dt.timedelta(days=30))
     organizer = User.objects.create_superuser("organizer@example.org", "s3cret-pass")
     event.team.add(organizer)
-    return {"city": event.page_url}
+    return {"city": event.page_url, "images": str(make_images(scratch))}
 
 
 def run(project, settings, scratch, state):
@@ -213,7 +217,60 @@ def run(project, settings, scratch, state):
                  "core/event/2/change/", "applications/form/1/change/"):
         step("admin " + (page or "index"), lambda: org.get("/admin/" + page))
     step("admin search", lambda: org.get("/admin/core/event/?q=amsterdam"))
+
+    # --- the organizer adds coaches and sponsors with pictures, in every image format -------
+    # Coach.photo and Sponsor.logo are ImageFields; the coach list (photo_display_for_admin)
+    # and the event page's coach and partner blocks (includes/_coach.html, _sponsor.html)
+    # thumbnail them with easy_thumbnails, keeping the source format
+    # (THUMBNAIL_PRESERVE_EXTENSIONS = True).
+    from coach.models import Coach
+    from sponsor.models import Sponsor
+
+    images = state["images"]
+    for fmt in FORMATS:
+        path = os.path.join(images, "upload." + fmt)
+        with open(path, "rb") as image:
+            step("admin add coach " + fmt, lambda: org.post("/admin/coach/coach/add/", {
+                "name": "Coach " + fmt, "twitter_handle": "", "url": "", "photo": image}))
+        with open(path, "rb") as image:
+            step("admin add sponsor " + fmt, lambda: org.post("/admin/sponsor/sponsor/add/", {
+                "name": "Sponsor " + fmt, "url": "", "description": "", "logo": image}))
+    coaches = [c.pk for c in Coach.objects.filter(name__startswith="Coach ")]
+    sponsors = [s.pk for s in Sponsor.objects.filter(name__startswith="Sponsor ")]
+    _attach(step, org, city, "coach", "coach", coaches)
+    _attach(step, org, city, "partners", "sponsor", sponsors)
+    step("admin coach list (thumbnails)", lambda: org.get("/admin/coach/coach/"))
+    step("admin sponsor list", lambda: org.get("/admin/sponsor/sponsor/"))
+    step("event page with coaches and sponsors", lambda: visitor.get("/{}/".format(city)))
+
     step("password reset", lambda: visitor.post("/account/password_reset/", {
         "email": "organizer@example.org"}))
     step("logout", lambda: org.get("/admin/logout/"))
     return steps
+
+
+def _attach(step, org, city, block, related, pks):
+    """Attach coaches or sponsors to one of the event's page blocks through the admin's inline
+    (core/admin.py EventPageContentAdmin: SponsorInline, CoachInline), as an organizer does.
+    The inline formsets' prefixes are read from the change form."""
+    import re
+
+    from core.models import EventPageContent
+
+    content = EventPageContent.objects.get(event__page_url=city, name=block)
+    url = "/admin/core/eventpagecontent/{}/change/".format(content.pk)
+    page = step("admin page block " + block, lambda: org.get(url))
+    if page is None:
+        return
+    prefixes = re.findall(r'name="([^"]+)-TOTAL_FORMS"', page.content.decode("utf-8"))
+    data = {"event": content.event_id, "name": content.name, "content": content.content,
+            "position": content.position, "is_public": "on" if content.is_public else ""}
+    for prefix in prefixes:
+        data.update({prefix + "-TOTAL_FORMS": "0", prefix + "-INITIAL_FORMS": "0",
+                     prefix + "-MIN_NUM_FORMS": "0", prefix + "-MAX_NUM_FORMS": "1000"})
+    mine = [p for p in prefixes if p.lower().endswith(related + "s")]
+    for prefix in mine:
+        data[prefix + "-TOTAL_FORMS"] = str(len(pks))
+        for i, pk in enumerate(pks):
+            data["{}-{}-{}".format(prefix, i, related)] = str(pk)
+    step("admin attach {}s to {}".format(related, block), lambda: org.post(url, data))
