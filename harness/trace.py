@@ -7,6 +7,7 @@
     uv run harness/trace.py sweep NAME              # import every production module
     uv run harness/trace.py workload NAME           # run workloads/NAME.py
     uv run harness/trace.py all [NAME]              # both, for NAME or every tuning project
+    uv run harness/trace.py probe NAME --probe ID   # run workloads/probes/NAME/ID.py alone
       [--clones DIR] [--workloads DIR] [--out DIR] [--rebuild]
 
 The project's code runs only in Docker, never on this machine:
@@ -16,7 +17,12 @@ The project's code runs only in Docker, never on this machine:
    it, and its requirements are installed with the network on. The result is kept as an image,
    prb/<name>:<commit12>-py<minor>, so later runs skip this step.
 2. Observe. harness/observe.py runs the sweep or the workload in that image with the network
-   off, all capabilities dropped and memory capped. It writes OUT/<name>/<kind>.json.
+   off, all capabilities dropped and memory capped. It writes OUT/<name>/<kind>.json, or
+   OUT/<name>/probes/<ID>.json for a probe.
+
+A probe sends one input, or runs one regression test, so that every function it records is
+attributable to that input (labels/README.md, "Run check"). It starts the app with the project's
+workload's startup() and setup() unless it defines its own, with the same services and server.
 
 The Python minor is `run.python` in projects.yaml if set, else `python.version`. `run.env` sets
 environment variables, `run.files` writes files into the tree before installing (a settings
@@ -402,21 +408,34 @@ def stop_services(p: dict[str, Any], services: list[dict[str, Any]], network: st
     subprocess.run(["docker", "network", "rm", network], capture_output=True)
 
 
+PROBE_ID = re.compile(r"[a-z0-9][a-z0-9._-]*")
+
+
 def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
+    base: list[str] = []
     if kind == "sweep":
         workload_dir, workload = HARNESS, "import_sweep.py"
+    elif kind == "probe":
+        workload_dir = args.workloads.resolve()
+        workload = f"probes/{p['name']}/{args.probe}.py"
+        if not (workload_dir / workload).is_file():
+            raise SystemExit(f"{p['name']}: no probe at {workload_dir / workload}")
+        if (workload_dir / f"{p['name']}.py").is_file():
+            base = ["--base", f"/workloads/{p['name']}.py"]
     else:
         workload_dir, workload = args.workloads.resolve(), f"{p['name']}.py"
         if not (workload_dir / workload).is_file():
             raise SystemExit(f"{p['name']}: no workload at {workload_dir / workload}")
     tag = build(p, args.clones, args.rebuild)
-    out_dir = (args.out / p["name"]).resolve()
+    out_dir = (args.out / p["name"] / ("probes" if kind == "probe" else "")).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
+    out_name = args.probe if kind == "probe" else kind
+    live = kind in ("workload", "probe")  # runs the app: its services and its server
     envs = [a for k, v in ((p.get("run") or {}).get("env") or {}).items()
             for a in ("-e", f"{k}={v}")]
-    services = ((p.get("run") or {}).get("services") or []) if kind == "workload" else []
+    services = ((p.get("run") or {}).get("services") or []) if live else []
     command = (p.get("run") or {}).get("server")
-    server = ["-e", "PRB_SERVER=" + json.dumps(command)] if command and kind == "workload" else []
+    server = ["-e", "PRB_SERVER=" + json.dumps(command)] if command and live else []
     network = start_services(p, services) if services else "none"
     print(f"{p['name']}: {kind} in {tag}, "
           + (f"internal network {network} with {', '.join(s['name'] for s in services)}"
@@ -433,13 +452,13 @@ def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
              "-e", "PRB_PROC_DIR=/tmp/prb-procs", *server, *envs, tag,
              "python", "/harness/observe.py", "--project", project_root(p),
              "--settings", settings_arg(p),
-             "--workload", f"/workloads/{workload}", "--helpers", "/helpers",
-             "--out", f"/out/{kind}.json"],
+             "--workload", f"/workloads/{workload}", *base, "--helpers", "/helpers",
+             "--out", f"/out/{out_name}.json"],
             check=True, timeout=3600)
     finally:
         if services:
             stop_services(p, services, network)
-    path = out_dir / f"{kind}.json"
+    path = out_dir / f"{out_name}.json"
     result = json.loads(path.read_text())
     labels = subprocess.run(
         ["docker", "image", "inspect", "-f", "{{.Id}}|{{json .Config.Labels}}", tag],
@@ -460,6 +479,9 @@ def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
         "os_packages": dict(v.split("=", 1) for v in os_versions),
         "os_from_image": [x for x in labels.get("prb.os_from_image", "").split(",") if x],
         "workload_sha256": hashlib.sha256((workload_dir / workload).read_bytes()).hexdigest(),
+        **({"probe": args.probe, "base_sha256": hashlib.sha256(
+            (workload_dir / f"{p['name']}.py").read_bytes()).hexdigest() if base else None}
+           if kind == "probe" else {}),
         "services": [s["image"] for s in services],
         "settings": settings_arg(p),
         "overrides_sha256": p.get("overrides"),
@@ -470,18 +492,24 @@ def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("kind", choices=["sweep", "workload", "all"])
+    parser.add_argument("kind", choices=["sweep", "workload", "probe", "all"])
     parser.add_argument("name", nargs="?",
                         help="project name; required unless kind is all, which without one runs "
                              "every tuning project")
     parser.add_argument("--clones", type=Path, default=ROOT / ".cache" / "clones")
     parser.add_argument("--workloads", type=Path, default=ROOT / "workloads")
     parser.add_argument("--out", type=Path, default=ROOT / "observations")
+    parser.add_argument("--probe", help="for kind probe: the probe's ID, the name of "
+                                        "workloads/probes/NAME/ID.py without .py")
     parser.add_argument("--rebuild", action="store_true", help="reinstall even if the image exists")
     args = parser.parse_args()
     known = projects(args.workloads / "projects.yaml")
     if args.name is not None and args.name not in known:
         parser.error(f"unknown project {args.name!r}")
+    if (args.kind == "probe") != (args.probe is not None):
+        parser.error("--probe goes with kind probe, and kind probe needs --probe")
+    if args.probe is not None and not PROBE_ID.fullmatch(args.probe):
+        parser.error(f"a probe ID is lower-case letters, digits, '.', '_' and '-': {args.probe!r}")
     if args.kind == "all":
         chosen = [known[args.name]] if args.name else [
             p for p in known.values() if p["role"] == "tuning"]

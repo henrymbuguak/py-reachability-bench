@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Probes (`harness/trace.py probe NAME --probe ID`, `workloads/probes/<name>/<ID>.py`): a
+  workload that sends one input or runs one regression test, after the app starts as the
+  project's workload starts it (`observe.py --base`), so every recorded function is attributable
+  to that input. Results go to `observations/<name>/probes/<ID>.json`.
+- `labels/README.md`, "Run check": the `run_check` field, beside `second_method`, for the run
+  every reachable and native-code label (and a seeded sample of the rest) needs before a
+  release: `poc-request`, `negative-request` (native code labelled not-reachable) or
+  `fix-test-trace`.
+
 ## 0.1.0 - 2026-12-09
 
 The first release. It holds:

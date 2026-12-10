@@ -137,5 +137,69 @@ def test_a_thread_from_setup_records_into_the_current_phase(observed: dict) -> N
     assert "startlib.used_at_request" not in observed["startup_functions"]
 
 
+# A project's workload, as a probe's base: start-up, test data, and requests the probe never makes.
+BASE = textwrap.dedent("""
+    def startup(project, settings, scratch):
+        import startlib
+
+    def setup(project, settings, scratch):
+        import startlib
+        startlib.make_fixture()
+        return {}
+
+    def run(project, settings, scratch, state):
+        import startlib
+        startlib.used_at_request()
+        return [{"step": "workload", "status": "ok"}]
+""")
+# A probe: one input in run(); start-up and test data come from the project's workload.
+PROBE = textwrap.dedent("""
+    def run(project, settings, scratch, state):
+        import latelib
+        return [{"step": "one input", "status": "ok"}]
+""")
+
+
+def probe(tmp_path: Path, probe_source: str) -> dict:
+    project = tmp_path / "app"
+    project.mkdir()
+    (project / "startlib.py").write_text(LIBRARY)
+    (project / "latelib.py").write_text(LATE)
+    workloads = tmp_path / "workloads"
+    (workloads / "probes" / "synthetic").mkdir(parents=True)
+    (workloads / "synthetic.py").write_text(BASE)
+    (workloads / "probes" / "synthetic" / "one.py").write_text(probe_source)
+    out = tmp_path / "out" / "one.json"
+    out.parent.mkdir()
+    subprocess.run([sys.executable, str(OBSERVE), "--project", str(project), "--settings", "-",
+                    "--workload", str(workloads / "probes" / "synthetic" / "one.py"),
+                    "--base", str(workloads / "synthetic.py"), "--out", str(out)],
+                   check=True, capture_output=True, timeout=120)
+    return json.loads(out.read_text())
+
+
+def test_a_probe_starts_the_app_as_its_workload_does(tmp_path: Path) -> None:
+    observed = probe(tmp_path, PROBE)
+    assert "startlib.where" in observed["startup_functions"]
+    assert "startlib.make_fixture" in observed["setup_functions"]
+
+
+def test_a_probe_records_only_its_own_input(tmp_path: Path) -> None:
+    observed = probe(tmp_path, PROBE)
+    assert "latelib.at_late_import" in observed["executed_functions"]
+    # the workload's run() never ran, so none of its requests is in the probe
+    assert "startlib.used_at_request" not in observed["executed_functions"]
+    assert observed["steps"] == [{"step": "one input", "status": "ok"}]
+
+
+def test_a_probes_own_setup_replaces_the_workloads(tmp_path: Path) -> None:
+    observed = probe(tmp_path, PROBE + textwrap.dedent("""
+        def setup(project, settings, scratch):
+            return {}
+    """))
+    assert "startlib.make_fixture" not in observed["setup_functions"]
+    assert "startlib.where" in observed["startup_functions"]  # startup still the workload's
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

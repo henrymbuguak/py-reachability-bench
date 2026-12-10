@@ -104,6 +104,58 @@ def test_overrides_come_from_the_workloads_folder(monkeypatch, tmp_path) -> None
     assert ran == [("shop", "workload", "myshop.other")]
 
 
+def test_a_probe_runs_alone_for_its_project(monkeypatch, tmp_path) -> None:
+    ran = jobs_for(monkeypatch, "probe", "shop", "--probe", "ghsa-xxxx-poc",
+                   "--workloads", str(tmp_path))
+    assert ran == [("shop", "probe", "myshop.settings")]
+
+
+@pytest.mark.parametrize("argv", [
+    ["probe", "shop"],                                   # no --probe
+    ["workload", "shop", "--probe", "ghsa-xxxx-poc"],    # --probe on another kind
+    ["probe", "shop", "--probe", "../workload"],         # not an ID: a path
+    ["probe", "shop", "--probe", "GHSA-X"],              # IDs are lower case
+])
+def test_bad_probe_arguments_are_refused(monkeypatch, argv) -> None:
+    monkeypatch.setattr(sys, "argv", ["trace.py", *argv])
+    with pytest.raises(SystemExit) as exc:
+        trace.main()
+    assert exc.value.code == 2
+
+
+def test_a_probe_runs_with_its_workloads_start_up_services_and_server(monkeypatch, tmp_path):
+    netbox = trace.projects()["netbox"]
+    (tmp_path / "probes" / "netbox").mkdir(parents=True)
+    (tmp_path / "probes" / "netbox" / "one.py").write_text("def run(**kw):\n    return []\n")
+    (tmp_path / "netbox.py").write_text("def setup(**kw):\n    return {}\n")
+    commands = []
+
+    def fake_run(cmd, **kwargs):
+        commands.append(cmd)
+        if "/harness/observe.py" in cmd:
+            out = tmp_path / "out" / "netbox" / "probes" / "one.json"
+            out.write_text("{}")
+        stdout = "sha256:abc|{}" if cmd[:3] == ["docker", "image", "inspect"] else ""
+        return trace.subprocess.CompletedProcess(cmd, 0, stdout, "")
+
+    monkeypatch.setattr(trace, "build", lambda p, clones, rebuild: "prb/netbox:test")
+    monkeypatch.setattr(trace, "start_services", lambda p, s: "net")
+    monkeypatch.setattr(trace, "stop_services", lambda p, s, n: None)
+    monkeypatch.setattr(trace.subprocess, "run", fake_run)
+    args = trace.argparse.Namespace(workloads=tmp_path, out=tmp_path / "out", clones=tmp_path,
+                                    rebuild=False, probe="one")
+    path = trace.observe(netbox, "probe", args)
+    assert path == tmp_path / "out" / "netbox" / "probes" / "one.json"
+    cmd = next(c for c in commands if "/harness/observe.py" in c)
+    assert cmd[cmd.index("--workload") + 1] == "/workloads/probes/netbox/one.py"
+    assert cmd[cmd.index("--base") + 1] == "/workloads/netbox.py"
+    assert cmd[cmd.index("--out") + 1] == "/out/one.json"
+    assert cmd[cmd.index("--network") + 1] == "net"
+    assert any(a.startswith("PRB_SERVER=") for a in cmd) == bool(netbox["run"].get("server"))
+    bench = json.loads(path.read_text())["bench"]
+    assert bench["kind"] == "probe" and bench["probe"] == "one" and len(bench["base_sha256"]) == 64
+
+
 @pytest.mark.parametrize("label, rebuild, expected", [
     (None, False, True),                       # no image yet
     ("", False, True),                         # built before requirements were recorded
