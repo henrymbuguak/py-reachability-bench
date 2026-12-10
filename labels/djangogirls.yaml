@@ -30,6 +30,16 @@ labels:
       2020'' root; that entry was added in certifi 2021.05.30 (git log -S). The installed certifi 2020.12.5
       cacert.pem (site/certifi/cacert.pem) has no GLOBALTRUST entry (grep -i finds none), so the distrusted
       certificate is not in the bundle that requests uses for the Mailchimp HTTPS calls.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-248v-346w-9cwc-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 8989b6ea576a75d3db79f2060047b1e321b4cb26826803ee115342fecd300835
+    result: 'apply with newsletter (error: ConnectionError): certifi''s bundle (/usr/local/lib/python3.5/site-packages/certifi/cacert.pem)
+      has no GLOBALTRUST; requests handed urllib3 /usr/local/lib/python3.5/site-packages/certifi/cacert.pem
+      for the call. Agrees: not-reachable.'
   note: 'records disagree: PYSEC-2024-230 include 2020.12.5; GHSA-248v-346w-9cwc do not'
 - advisory: GHSA-43fp-rhv2-5gv8
   aliases: [CVE-2022-23491, PYSEC-2022-42986]
@@ -58,6 +68,16 @@ labels:
       requests.get(''https://us8.api.mailchimp.com/...'') with default verify=True, and requests.adapters.HTTPAdapter.cert_verify
       sets ca_certs to extract_zipped_paths(certifi.where()) (both observed in workload.json on the ''apply''
       step, which failed offline at connect). No REQUESTS_CA_BUNDLE override in settings.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-43fp-rhv2-5gv8-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 094021533c8337a7196b8a1c53d9491b3cd3f2a3893c06b037cd6b3608a98471
+    result: 'apply with newsletter (error: ConnectionError): requests handed urllib3 certifi''s bundle
+      (/usr/local/lib/python3.5/site-packages/certifi/cacert.pem) for the https webhook, and the bundle
+      holds TrustCor. Agrees: reachable.'
 - advisory: GHSA-6q48-6c7w-9gw2
   aliases: [PYSEC-2026-4320]
   package: certifi
@@ -86,6 +106,16 @@ labels:
       requests.adapters.HTTPAdapter.cert_verify (in workload executed_functions) sets ca_certs to requests.utils.DEFAULT_CA_BUNDLE_PATH
       = certifi.where(), so production TLS is verified against this bundle (the offline run never completed
       the handshake).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-6q48-6c7w-9gw2-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 18ff10d6b0dd51ee36c5cabd937611cb3d1481ddc8ecc65eebb8d2272016c268
+    result: 'apply with newsletter (error: ConnectionError): requests handed urllib3 certifi''s bundle
+      (/usr/local/lib/python3.5/site-packages/certifi/cacert.pem) for the https webhook, and the bundle
+      holds emSign ECC Root CA - G3. Agrees: reachable.'
 - advisory: GHSA-xqr8-7jwr-rhp7
   aliases: [CVE-2023-37920, PYSEC-2023-135]
   package: certifi
@@ -113,6 +143,16 @@ labels:
       with default verify: applications/forms.py ApplicationForm.save -> requests.get(''https://us8.api.mailchimp.com/...'')
       when an applicant opts into the newsletter. The workload''s apply step ran requests.adapters.HTTPAdapter.cert_verify
       (workload.json executed_functions).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-xqr8-7jwr-rhp7-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 2c1a743873bbfa15cbdfa046be99c97c0a2f093dbcdb0b3da6a31df0dff0292c
+    result: 'apply with newsletter (error: ConnectionError): requests handed urllib3 certifi''s bundle
+      (/usr/local/lib/python3.5/site-packages/certifi/cacert.pem) for the https webhook, and the bundle
+      holds E-Tugra. Agrees: reachable.'
 - advisory: GHSA-3h9f-r86x-qvjx
   aliases: [BIT-django-2026-48588, CVE-2026-48588, PYSEC-2026-2090]
   package: django
@@ -199,6 +239,19 @@ labels:
       (django/db/models/query.py:997) when an annotation value is a FilteredRelation. No FilteredRelation
       is constructed anywhere in the project source or in any installed package other than Django''s own
       definition/re-export (grep of src/ and site/), so no production query reaches it.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-6w2r-r2m5-xq5w-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: bcbffb3a4148389ed264c3c16977536c9561441a64948f9e3da36155890b5ceb
+    result: 'steps: GET / (200), GET /events/ (200), GET /events/map/ (200), GET /events/calendar.ics
+      (200), GET /story/ (200), GET /amsterdam/ (200), GET /organize/ (200), GET /newsletter/ (200), admin
+      index (200), admin core/event/ (200), admin core/user/ (200), admin applications/application/ (200),
+      admin organize/eventapplication/ (200), admin story/story/ (200), admin sponsor/sponsor/ (200),
+      applications (200); none of django.db.models.sql.query.Query.add_filtered_relation ran or loaded.
+      Agrees: not-reachable.'
   note: 'records disagree: GHSA-6w2r-r2m5-xq5w include 2.0.12; PYSEC-2025-105 do not'
 - advisory: GHSA-7xr5-9hcq-chf9
   aliases: [BIT-django-2025-48432, CVE-2025-48432, PYSEC-2025-47]
@@ -223,6 +276,14 @@ labels:
       %s'', request.path) in BaseHandler.get_response (every 404) and response_for_exception/handle_uncaught_exception.
       All three are in workload.json executed_functions (GET /no/such/page/ 404, and the 500s from the
       offline Mailchimp/Nominatim calls). Labelled against the 2.0.12 equivalent, not log_response.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-7xr5-9hcq-chf9-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: ea8d19ec75c175ee6d41550abd37b3c57dea4dec0e6ff183b40edb38c7f414bc
+    result: 'steps: not found (404); django.core.handlers.base.BaseHandler.get_response ran. Agrees: reachable.'
   note: 'records disagree: GHSA-7xr5-9hcq-chf9 include 2.0.12; PYSEC-2025-47 do not; labelled against
     the 2.0 equivalent of log_response; vulnerable branch not observed: a path with CR/LF'
 - advisory: GHSA-8cjm-8mp7-r2xf
@@ -357,6 +418,15 @@ labels:
       is in workload.json executed_functions (and startup_functions) on admin/ORM requests. Vulnerable
       branch not observed: a request-controlled dict expanded into Q()/filter() with a ''_connector''
       key.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-frmv-pr5f-9mcr-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: bc9c7f815b218b7360ea6e79294d37274139dcde40109a90f1cebdb709be98be
+    result: 'steps: events (200), event page (200); django.db.models.query_utils.Q.__init__ ran. Agrees:
+      reachable.'
   note: 'records disagree: GHSA-frmv-pr5f-9mcr include 2.0.12; PYSEC-2025-108 do not; vulnerable branch
     not observed: a _connector keyword taken from request data'
 - advisory: GHSA-h7pc-vwp9-298g
@@ -448,6 +518,15 @@ labels:
       is in workload executed_functions (login, RSVP, admin add 302 responses). Vulnerable behaviour (slow
       NFKC normalisation) is Windows-only; the project runs on Linux (PythonAnywhere), and a very long
       redirect target was not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-qw25-v68c-qjf3-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 9ec35f02542fa88166a1ae8864d3d3827689cf46eeb8cd43692c6a65778b012f
+    result: 'steps: admin redirect (302); django.http.response.HttpResponseRedirectBase.__init__ ran.
+      Agrees: reachable.'
   note: 'records disagree: GHSA-qw25-v68c-qjf3 include 2.0.12; PYSEC-2025-107 do not; vulnerable branch
     not observed: the slow NFKC normalization is Windows-only'
 - advisory: GHSA-rrqc-c2jx-6jgv
@@ -472,6 +551,15 @@ labels:
       public. The workload''s ''password reset'' step ran django.contrib.auth.forms.PasswordResetForm.save
       and PasswordResetForm.send_mail (workload.json executed_functions). The enumeration needs consistently
       failing mail delivery, which is a branch condition not a reachability one.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-rrqc-c2jx-6jgv-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 98caf187fc7593c8b22d696022ba71bf1f1f5a07e4580b0b04240daa466586a8
+    result: 'steps: password reset form (200), password reset (302); django.contrib.auth.forms.PasswordResetForm.send_mail
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: an email-sending failure that reveals the address'
 - advisory: GHSA-vfq6-hq5r-27r6
   aliases: [CVE-2019-19844, PYSEC-2019-16]
@@ -494,6 +582,15 @@ labels:
       (and redirects admin/password_reset/ there), so the public password reset view uses PasswordResetForm.
       Both get_users and save are in workload.json executed_functions from the ''password reset'' POST
       step (302).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-vfq6-hq5r-27r6-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: c45eb2d95123d30c5972f40d7ada5f7c80545e8453c5e2da3bdf50e653aa53e5
+    result: 'steps: password reset form (200), password reset (302); django.contrib.auth.forms.PasswordResetForm.get_users,
+      django.contrib.auth.forms.PasswordResetForm.save ran. Agrees: reachable.'
   note: 'records disagree: GHSA-vfq6-hq5r-27r6 include 2.0.12; PYSEC-2019-16 do not; vulnerable branch
     not observed: an address that matches another user''s after Unicode case folding'
 - advisory: GHSA-wvqv-fj8w-qmhm
@@ -795,6 +892,19 @@ labels:
       which use etree.fromstring/lxml.html parsers; grep of site/ for iterparse/ETCompatXMLParser outside
       lxml finds only botocore''s stdlib xml.etree parsers. Compiled Cython code, so the argument is from
       callers.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-vfmq-68hx-4jfw-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 3b43ffdc7bbde8f8a38b43af674527b3c024febdc9ee2423155b16f907c73468
+    result: 'steps: GET / (200), GET /events/ (200), GET /events/map/ (200), GET /events/calendar.ics
+      (200), GET /story/ (200), GET /amsterdam/ (200), GET /organize/ (200), GET /newsletter/ (200), admin
+      index (200), admin core/event/ (200), admin core/user/ (200), admin applications/application/ (200),
+      admin organize/eventapplication/ (200), admin story/story/ (200), admin sponsor/sponsor/ (200),
+      applications (200), apply (200); none of pyquery.*, patreonmanager.utils.download.*, lxml.html.*
+      ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-wrxv-2j5q-m38w
   aliases: [CVE-2022-2309, PYSEC-2022-230]
   package: lxml
@@ -817,6 +927,19 @@ labels:
       (fix 86368e9 guards against NULL nsDef href that those libxml2 versions produce). The image''s lxml
       4.4.0 wheel reports LIBXML_VERSION and LIBXML_COMPILED_VERSION (2, 9, 9), so the vulnerable libxml2
       is not installed. In addition, nothing in src/ or site/ calls iterwalk or canonicalize.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-wrxv-2j5q-m38w-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 96662a12d021bc1c7ef4ef58696f86ffab26d718f8f4b6b91020219d8c560dc4
+    result: 'steps: GET / (200), GET /events/ (200), GET /events/map/ (200), GET /events/calendar.ics
+      (200), GET /story/ (200), GET /amsterdam/ (200), GET /organize/ (200), GET /newsletter/ (200), admin
+      index (200), admin core/event/ (200), admin core/user/ (200), admin applications/application/ (200),
+      admin organize/eventapplication/ (200), admin story/story/ (200), admin sponsor/sponsor/ (200),
+      applications (200), apply (200); none of lxml.etree.iterwalk, pyquery.*, patreonmanager.utils.download.*,
+      lxml.html.* ran or loaded. Agrees: not-reachable.'
   note: 'entry: lxml.etree.iterwalk'
 - advisory: GHSA-7984-qgvg-3j9c
   aliases: [CVE-2026-118669]
@@ -952,6 +1075,24 @@ labels:
       processors.py has MedianFilter commented out; its filters processor uses DETAIL/SHARPEN kernels
       and only when options are set, which THUMBNAIL_ALIASES do not). entry: PIL.ImageFilter.RankFilter.filter,
       PIL.Image.Image._expand.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-27h8-gf7j-v5hc-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 5447374b0700c719b65aec8cdcac0ddd6b868f202778d945ae993dc278439b2e
+    result: 'steps: admin form /admin/coach/coach/add/ (200), admin upload /admin/coach/coach/add/ (302),
+      admin form /admin/sponsor/sponsor/add/ (200), admin upload /admin/sponsor/sponsor/add/ (302), admin
+      form /admin/core/event/2/change/ (200), admin upload /admin/core/event/2/change/ (302), admin form
+      /admin/core/eventpagecontent/8/change/ (200), admin upload /admin/core/eventpagecontent/8/change/
+      (302), admin form /admin/story/story/add/ (200), admin upload /admin/story/story/add/ (200), admin
+      form /admin/pictures/stockpicture/add/ (200), admin upload /admin/pictures/stockpicture/add/ (200),
+      admin page block coach (200), admin attach coachs to coach (302), admin page block partners (200),
+      admin attach sponsors to partners (302), admin coach list (200), admin sponsor list (200), event
+      page (200); PIL.Image.Image.filter did not run (for other inputs); judged on the specific functions:
+      none of PIL.ImageFilter.Kernel.__init__, PIL.ImageFilter.BuiltinFilter.filter, PIL.ImageFilter.RankFilter.filter
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.filter'
 - advisory: GHSA-332p-7hrc-92wf
   aliases: [BIT-pillow-2026-112393, CVE-2026-112393]
@@ -961,16 +1102,16 @@ labels:
     scope: function
     code: ['src/libImaging/TiffDecode.c:_tiffWriteProc']
     source: fix-diff https://github.com/python-pillow/Pillow/commit/11582e5ffbdceb973d5ee593f3105af5a9852b40
-  label: reachable
+  label: unknown
   evidence:
-    method: code-path
-    detail: 'A picture whose file name ends in .tif or .tiff passes Django''s extension validator and
-      is thumbnailed by engine.save_image as TIFF. TiffImagePlugin._save uses the libtiff encoder when
-      the source TIFF was compressed (im.info[''compression''], kept by convert and resize), and engine.save_image
-      saves into a BytesIO, which libtiff writes through _tiffWriteProc. Every upload is fully decoded
-      (load()) when it is thumbnailed. Organizers upload coach photos (coach.Coach.photo) and sponsor
-      logos (sponsor.Sponsor.logo) in the admin; Django 2.0''s forms.ImageField runs Image.open() and
-      verify() and validate_image_file_extension, which accepts any extension in Pillow''s Image.EXTENSION.
+    method: none
+    detail: 'Before the run check: reachable (code-path). A picture whose file name ends in .tif or .tiff
+      passes Django''s extension validator and is thumbnailed by engine.save_image as TIFF. TiffImagePlugin._save
+      uses the libtiff encoder when the source TIFF was compressed (im.info[''compression''], kept by
+      convert and resize), and engine.save_image saves into a BytesIO, which libtiff writes through _tiffWriteProc.
+      Every upload is fully decoded (load()) when it is thumbnailed. Organizers upload coach photos (coach.Coach.photo)
+      and sponsor logos (sponsor.Sponsor.logo) in the admin; Django 2.0''s forms.ImageField runs Image.open()
+      and verify() and validate_image_file_extension, which accepts any extension in Pillow''s Image.EXTENSION.
       The pictures are thumbnailed by easy_thumbnails 2.6 (Coach.photo_url, alias ''coach'' 160x160 crop
       ''smart'', in the admin list and the event page; sponsor logos with |thumbnail_url:''sponsor'' 204x204
       on the event page): source_generators.pil_image runs Image.open() and a full load(), then exif_orientation,
@@ -995,7 +1136,17 @@ labels:
       TiffImagePlugin._save takes the libtiff branch (compression != ''raw''); BytesIO.fileno raises UnsupportedOperation
       so _fp=0 and libtiff writes through _tiffWriteProc into the growing memory buffer. Entry: PIL.TiffImagePlugin._save,
       PIL.ImageFile._save; config: THUMBNAIL_PRESERVE_EXTENSIONS=True.'
-  note: 'entry: PIL.TiffImagePlugin._save, PIL.ImageFile._save'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-332p-7hrc-92wf-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 74ce6b55a5c80eab084dca28e1f2446d7bfb53769c6cdb1d87d52e0c1c657d1f
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: ValueError), admin sponsor list (200), event page (200); PIL.TiffImagePlugin._save
+      ran (wanted: PIL.TiffImagePlugin._save, PIL.ImageFile._save). Disagrees with reachable.'
+  note: 'entry: PIL.TiffImagePlugin._save, PIL.ImageFile._save; run check disagrees (was reachable): unknown'
 - advisory: GHSA-3f63-hfp8-52jq
   aliases: [BIT-pillow-2023-50447, CVE-2023-50447, PYSEC-2026-457]
   package: pillow
@@ -1019,6 +1170,22 @@ labels:
       imports PIL.ImageMath (grep of src/ and site/ finds only PIL/ImageMath.py itself), and PIL.ImageMath
       is absent from loaded_modules in both observations. Image plugins and easy_thumbnails do not use
       it.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-3f63-hfp8-52jq-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 8837fd8007c113a80d2298bba4116563714f73c90c754ff684d0a96cba3c912f
+    result: 'steps: admin form /admin/coach/coach/add/ (200), admin upload /admin/coach/coach/add/ (302),
+      admin form /admin/sponsor/sponsor/add/ (200), admin upload /admin/sponsor/sponsor/add/ (302), admin
+      form /admin/core/event/2/change/ (200), admin upload /admin/core/event/2/change/ (302), admin form
+      /admin/core/eventpagecontent/8/change/ (200), admin upload /admin/core/eventpagecontent/8/change/
+      (302), admin form /admin/story/story/add/ (200), admin upload /admin/story/story/add/ (200), admin
+      form /admin/pictures/stockpicture/add/ (200), admin upload /admin/pictures/stockpicture/add/ (200),
+      admin page block coach (200), admin attach coachs to coach (302), admin page block partners (200),
+      admin attach sponsors to partners (302), admin coach list (200), admin sponsor list (200), event
+      page (200); none of PIL.ImageMath.eval, PIL.ImageMath ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-3j72-p6qg-6xp7
   aliases: [BIT-pillow-2026-96642, CVE-2026-96642, PYSEC-2026-4341]
   package: pillow
@@ -1078,6 +1245,16 @@ labels:
       file IcnsImageFile.load -> IcnsFile.getimage -> dataforsize -> read_png_or_jpeg2000 (installed PIL/IcnsImagePlugin.py:101,
       unchanged signature). Not observed: the workload uploaded no ICNS. The same commit also fixes IcoImagePlugin.IcoFile.frame
       (CVE-2021-27923), which is observed in workload.json executed_functions.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-3wvg-mj6g-m9cv-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 3d36e994add4df967178f6ba5b2bcd556b5d0905a74ab564e6b5219298186724
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: KeyError), admin sponsor list (200), event page (200); PIL.IcnsImagePlugin.read_png_or_jpeg2000
+      ran. Agrees: reachable.'
 - advisory: GHSA-3xv8-3j54-hgrp
   aliases: [BIT-pillow-2020-10378, CVE-2020-10378, PYSEC-2020-77]
   package: pillow
@@ -1116,6 +1293,16 @@ labels:
       A PCX upload is decoded by ImageFile.load with the ''pcx'' decoder (ImagingPcxDecode); the workload
       uploaded a PCX and PcxImageFile._open, ImageFile.load and PcxImagePlugin._save all ran, showing
       a PCX thumbnail was decoded and written. Entry: PIL.PcxImagePlugin.PcxImageFile._open, PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-3xv8-3j54-hgrp-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 8d053988ac160a4821db537768040e04b41848bebf2edce48e48fd05dd34f1e3
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.PcxImagePlugin.PcxImageFile._open,
+      PIL.ImageFile.ImageFile.load ran. Agrees: reachable.'
   note: 'entry: PIL.PcxImagePlugin.PcxImageFile._open, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-43fq-w8qq-v88h
   aliases: [BIT-pillow-2020-11538, CVE-2020-11538, PYSEC-2020-80]
@@ -1154,6 +1341,16 @@ labels:
       opened by PIL.SgiImagePlugin.SgiImageFile._open, which selects the ''sgi_rle'' tile, and the thumbnail''s
       PIL.ImageFile.ImageFile.load runs ImagingSgiRleDecode (present in Pillow 6.2.0). Native code; SGI
       was not among the workload''s uploads.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-43fq-w8qq-v88h-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 4377ca9fd8c3bc3e9c7874f5e93d42b075a5dbb57fb77c822fb6df63fd944af0
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: ValueError), admin sponsor list (200), event page (200); PIL.SgiImagePlugin.SgiImageFile._open,
+      PIL.ImageFile.ImageFile.load ran. Agrees: reachable.'
   note: 'entry: PIL.SgiImagePlugin.SgiImageFile._open, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-44wm-f244-xhp3
   aliases: [BIT-pillow-2024-28219, CVE-2024-28219, PYSEC-2026-1793]
@@ -1178,6 +1375,22 @@ labels:
       loads (PIL.features names it only as a string for check_module). Nothing in src/ or site/ imports
       PIL.ImageCms, and neither ImageCms nor _imagingcms is in any observation''s loaded_modules, so no
       production path calls the entry points (PIL.ImageCms.buildTransform/ImageCmsTransform).'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-44wm-f244-xhp3-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: c9ddf94513c7d11e91c2bfe89096dae246d36ec72abe4065d51a93472530c1b9
+    result: 'steps: admin form /admin/coach/coach/add/ (200), admin upload /admin/coach/coach/add/ (302),
+      admin form /admin/sponsor/sponsor/add/ (200), admin upload /admin/sponsor/sponsor/add/ (302), admin
+      form /admin/core/event/2/change/ (200), admin upload /admin/core/event/2/change/ (302), admin form
+      /admin/core/eventpagecontent/8/change/ (200), admin upload /admin/core/eventpagecontent/8/change/
+      (302), admin form /admin/story/story/add/ (200), admin upload /admin/story/story/add/ (200), admin
+      form /admin/pictures/stockpicture/add/ (200), admin upload /admin/pictures/stockpicture/add/ (200),
+      admin page block coach (200), admin attach coachs to coach (302), admin page block partners (200),
+      admin attach sponsors to partners (302), admin coach list (200), admin sponsor list (200), event
+      page (200); none of PIL.ImageCms, PIL._imagingcms ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-4558-3h8r-v8xp
   aliases: [BIT-pillow-2026-112394, CVE-2026-112394, PYSEC-2026-4327]
   package: pillow
@@ -1212,6 +1425,16 @@ labels:
       them only in Unpack.c''s table); they are reachable only by explicit Image.frombytes/frombuffer/putdata
       calls with that rawmode, which neither the project nor easy_thumbnails makes. entry: PIL.Image.frombytes,
       PIL.Image.Image.frombytes (not executed in workload).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-4558-3h8r-v8xp-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 38967a6782d8fcae7b940cb409e5c3c264ac46231ad1dc1f28fa55d17118a529
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.BmpImagePlugin.BmpImageFile._open,
+      PIL.ImageFile.ImageFile.load ran. The label is unknown; the run does not change it.'
   note: 'entry: PIL.BmpImagePlugin.BmpImageFile._open, PIL.ImageFile.ImageFile.load; vulnerable branch
     not observed: the P;2L and P;4L rawmodes; methods disagree (was reachable): unknown'
 - advisory: GHSA-45hq-cxwh-f6vc
@@ -1270,6 +1493,16 @@ labels:
       when the uploaded JPEG coach photo/sponsor logo was thumbnailed by easy_thumbnails (workload.json
       executed_functions: PIL.JpegImagePlugin.JpegImageFile.load_read). The infinite-loop branch (a truncated
       file whose appended EOF marker is not detected) was not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-4fx9-vc88-q2xc-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 6f1f178444c9ffa6fb9bf9c1a062f9eead7f9bed50329fedf8ec18f6121b6708
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.JpegImagePlugin.JpegImageFile.load_read
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a truncated JPEG read past its end'
 - advisory: GHSA-4rm8-3hmm-39fg
   aliases: [BIT-pillow-2026-96641, CVE-2026-96641, PYSEC-2026-4340]
@@ -1293,6 +1526,22 @@ labels:
       reached through PIL.ImageFont.ImageFont.getsize/getmask (fonts loaded with ImageFont.load). PIL.ImageFont
       is imported only by PIL.ImageDraw/ImageDraw2, which nothing in src/ or site/ imports; none of them
       is in loaded_modules. The project draws no text.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-4rm8-3hmm-39fg-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 09543f6e06eb927e5dc19ac252622b00e01d530a7e6686607313977533a1b8f4
+    result: 'steps: admin form /admin/coach/coach/add/ (200), admin upload /admin/coach/coach/add/ (302),
+      admin form /admin/sponsor/sponsor/add/ (200), admin upload /admin/sponsor/sponsor/add/ (302), admin
+      form /admin/core/event/2/change/ (200), admin upload /admin/core/event/2/change/ (302), admin form
+      /admin/core/eventpagecontent/8/change/ (200), admin upload /admin/core/eventpagecontent/8/change/
+      (302), admin form /admin/story/story/add/ (200), admin upload /admin/story/story/add/ (200), admin
+      form /admin/pictures/stockpicture/add/ (200), admin upload /admin/pictures/stockpicture/add/ (200),
+      admin page block coach (200), admin attach coachs to coach (302), admin page block partners (200),
+      admin attach sponsors to partners (302), admin coach list (200), admin sponsor list (200), event
+      page (200); none of PIL.ImageFont, PIL.ImageDraw ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-4x4j-2g7c-83w6
   aliases: [BIT-pillow-2026-55798, CVE-2026-55798, PYSEC-2026-2257]
   package: pillow
@@ -1336,6 +1585,11 @@ labels:
       in _decodeStripYCbCr, which was introduced in Pillow 8.1.0 (the fix commit says ''since Pillow 8.1.0'';
       the function is absent from the 6.2.0 and 8.0.1 tags). The 6.2.0 equivalent, ReadStrip''s YCbCr
       branch, checks ''if (ok == 0)'' correctly, so the bug is not in the installed code.'
+  run_check:
+    method: negative-request
+    by: Curation
+    result: 'could not run: no probe: the label is not-installed (_decodeStripYCbCr, the fixed function,
+      is not in Pillow 6.2.0), so there is no entry point a request could be judged on'
 - advisory: GHSA-58r4-6rv3-gfh8
   aliases: [BIT-pillow-2026-112397, CVE-2026-112397, PYSEC-2026-4329]
   package: pillow
@@ -1358,6 +1612,22 @@ labels:
     result: 'agrees: not-reachable (code-path). The native apply() is only reached through PIL.ImageMorph.MorphOp.apply.
       No module in the project or installed packages imports PIL.ImageMorph (grep of src/ and site/),
       and it is absent from loaded_modules; the upload/thumbnail path only decodes, resizes and saves.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-58r4-6rv3-gfh8-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: f1de82462b2d8b4030a543654cb6e49da7df01a0e28bc95ec9fa4d24c0444adb
+    result: 'steps: admin form /admin/coach/coach/add/ (200), admin upload /admin/coach/coach/add/ (302),
+      admin form /admin/sponsor/sponsor/add/ (200), admin upload /admin/sponsor/sponsor/add/ (302), admin
+      form /admin/core/event/2/change/ (200), admin upload /admin/core/event/2/change/ (302), admin form
+      /admin/core/eventpagecontent/8/change/ (200), admin upload /admin/core/eventpagecontent/8/change/
+      (302), admin form /admin/story/story/add/ (200), admin upload /admin/story/story/add/ (200), admin
+      form /admin/pictures/stockpicture/add/ (200), admin upload /admin/pictures/stockpicture/add/ (200),
+      admin page block coach (200), admin attach coachs to coach (302), admin page block partners (200),
+      admin attach sponsors to partners (302), admin coach list (200), admin sponsor list (200), event
+      page (200); none of PIL.ImageMorph, PIL._imagingmorph ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-5gm3-px64-rw72
   aliases: [CVE-2019-19911, PYSEC-2020-172]
   package: pillow
@@ -1421,6 +1691,16 @@ labels:
       JpegImageFile._open/load_read). entry: PIL.JpegImagePlugin.JpegImageFile._open, PIL.ImageFile.ImageFile.load.
       Vulnerable branch not reachable as described: the FPX path needs olefile, which is not installed
       (FpxImagePlugin absent from loaded_modules), so only plain JPEG input reaches the function.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-5x8w-8jj5-q52h-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 5c86ef2165273c15bf6ae3afc46d80729204e9160ec1a6f2405948bd57b5275a
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.JpegImagePlugin.JpegImageFile._open,
+      PIL.ImageFile.ImageFile.load ran. Agrees: reachable.'
   note: 'entry: PIL.JpegImagePlugin.JpegImageFile._open, PIL.ImageFile.ImageFile.load; vulnerable branch
     not observed: FlashPix JPEG tiles (FpxImagePlugin needs olefile, not installed)'
 - advisory: GHSA-5x94-69rx-g8h2
@@ -1479,6 +1759,16 @@ labels:
       path, easy_thumbnails.source_generators.pil_image, opens BytesIO(source.read()), so filename is
       unset; Django''s forms ImageField.to_python may open a temporary file path for large uploads but
       only calls verify(), never load(). No other production code opens images by path and loads them.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-62p4-gmf7-7g93-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 579c59cb82ef866e4a46750cdd69e47d09b3a8f49e5a1eeb37d63ac80e411ac2
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.IcoImagePlugin.IcoFile.frame,
+      PIL.Image.frombuffer ran. The label is unknown; the run does not change it.'
   note: 'entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.frombuffer; vulnerable branch not observed:
     a stride smaller than a row (ICO passes stride 0, which is computed); methods disagree (was reachable):
     unknown'
@@ -1519,6 +1809,16 @@ labels:
       on any non-square photo larger than the target; PIL.Image.Image.crop -> _imaging _crop -> libImaging/Crop.c
       ImagingCrop calls ImagingPaste. Entry: PIL.Image.Image.crop via easy_thumbnails.processors.scale_and_crop.
       Vulnerable branch (coordinates near INT32 limits) not reached by thumbnail coordinates.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-6r8x-57c9-28j4-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 79cbced848eef2b8c3414a94061908ee9953b146d62cd37fbcb7bf43cf11e295
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.Image.Image.crop
+      ran. Agrees: reachable.'
   note: 'entry: PIL.Image.Image.crop, easy_thumbnails.processors.scale_and_crop; vulnerable branch not
     observed: coordinates that overflow a signed int'
 - advisory: GHSA-74r2-7ff9-mjj2
@@ -1555,6 +1855,16 @@ labels:
       workload''s GIF coach/sponsor upload and thumbnail ran it: PIL.GifImagePlugin.GifImageFile._seek
       is in workload.json executed_functions (Image.open of an upload in Django''s ImageField and easy_thumbnails
       pil_image). Vulnerable branch not observed: the test GIF had no comment extensions.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-74r2-7ff9-mjj2-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 521af3824c7588fe1d2106680c27c952b1381b1bdd4f88f04aa30e4c43c9002e
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.GifImagePlugin.GifImageFile._seek
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: many comment blocks'
 - advisory: GHSA-7534-mm45-c74v
   aliases: [BIT-pillow-2021-34552, CVE-2021-34552, PYSEC-2021-331]
@@ -1596,6 +1906,16 @@ labels:
       ran in the workload, reaching ImagingConvert -> convert(). Entry: PIL.Image.Image.convert. Vulnerable
       branch not observed: an unsupported conversion with an attacker-chosen long mode string (modes here
       are fixed).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-7534-mm45-c74v-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: e46df642f801560ecf51b18be8b4cf7c725b83db6182a1bba83b4dd886da5d45
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.Image.Image.convert
+      ran. Agrees: reachable.'
   note: 'entry: PIL.Image.Image.convert, easy_thumbnails.processors.colorspace; vulnerable branch not
     observed: the overflow needs mode strings the caller controls; the conversions use fixed modes'
 - advisory: GHSA-77gc-v2xv-rvvh
@@ -1636,6 +1956,16 @@ labels:
       features jpg_2000=True in the image) is opened by PIL.Jpeg2KImagePlugin.Jpeg2KImageFile._open and
       decoded by ImageFile.load -> ImagingJpeg2KDecode -> j2k_decode_entry, which uses j2ku_graya_la for
       LA images. Native code; not among the workload''s uploads.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-77gc-v2xv-rvvh-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: f85a6873665d7b01fc758b1522abef4975dc5b6e48798a32fa3d458c485f2b3e
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: OSError), admin sponsor list (200), event page (200); PIL.Jpeg2KImagePlugin.Jpeg2KImageFile._open,
+      PIL.ImageFile.ImageFile.load ran. Agrees: reachable.'
   note: 'entry: PIL.Jpeg2KImagePlugin.Jpeg2KImageFile._open, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-7mwm-ghpf-9vrm
   aliases: [BIT-pillow-2026-112402, CVE-2026-112402, PYSEC-2026-4331]
@@ -1669,6 +1999,16 @@ labels:
       branch is not reached on this path because colorspace converts to L/LA/RGB/RGBA and the filter is
       ANTIALIAS (vulnerable branch not observed: NEAREST resize/affine scale with allocation failure).
       Entry: PIL.Image.Image.resize.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-7mwm-ghpf-9vrm-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: d71a17a5bdecc85c85021db81009c22d49c5e2b170ff983cdaaa7d2a2bc2cb68
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); none of PIL.Image.Image.transform
+      ran (wanted: PIL.Image.Image.transform). The label is unknown; the run does not change it.'
   note: 'entry: PIL.Image.Image.transform; methods disagree (was not-reachable): unknown'
 - advisory: GHSA-7r7m-5h27-29hp
   aliases: [BIT-pillow-2021-28676, CVE-2021-28676, PYSEC-2021-92]
@@ -1708,6 +2048,16 @@ labels:
       load() -> ImageFile.load runs ImagingFliDecode (decoding happens before easy_thumbnails'' save,
       which may then fail as it did for DCX). entry: PIL.FliImagePlugin.FliImageFile._open, PIL.ImageFile.ImageFile.load.
       Not observed (no FLI upload in the workload).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-7r7m-5h27-29hp-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: abfeb1ec0092bfa3dd06ffb118dc6fa6abeabebd9a1d7b764c01d799268fd560
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: KeyError), admin sponsor list (200), event page (200); PIL.FliImagePlugin.FliImageFile._open,
+      PIL.ImageFile.ImageFile.load ran. Agrees: reachable.'
   note: 'entry: PIL.FliImagePlugin.FliImageFile._open, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-8843-m7mw-mxqm
   aliases: [BIT-pillow-2020-10379, CVE-2020-10379, PYSEC-2020-78]
@@ -1748,6 +2098,16 @@ labels:
       decoder (ImagingLibTiffDecode -> ReadStrip/ReadTile) for any TIFF whose compression is not ''raw'',
       so a compressed TIFF upload is decoded there when its thumbnail is made. Entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff,
       PIL.TiffImagePlugin.TiffImageFile.load.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-8843-m7mw-mxqm-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 611b0bb8d2c645f7d827cbd909f0eb319fe04b2c24db5dffe09b023f077342f0
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: ValueError), admin sponsor list (200), event page (200); PIL.TiffImagePlugin.TiffImageFile._load_libtiff,
+      PIL.TiffImagePlugin.TiffImageFile.load_end ran. Agrees: reachable.'
   note: 'entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-8g5g-8vmr-9782
   aliases: [BIT-pillow-2026-112403, CVE-2026-112403, PYSEC-2026-4332]
@@ -1788,6 +2148,16 @@ labels:
       in the workload). Vulnerable branch not reachable as described: the overflow needs JpegImageFile.draft()
       scaling, which easy_thumbnails never requests (it loads full size and resizes), and a libjpeg that
       ignores scaling for lossless streams (the wheel bundles libjpeg 9.3.0, not libjpeg-turbo 3.x).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-8g5g-8vmr-9782-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: ac95f093908987f0d5cc50656fdd7e93bb666c4c6d6b5c8ce8cb2b192f87a540
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.JpegImagePlugin.JpegImageFile._open,
+      PIL.ImageFile.ImageFile.load ran. Agrees: reachable.'
   note: 'entry: PIL.JpegImagePlugin.JpegImageFile._open, PIL.ImageFile.ImageFile.load; the wheel bundles
     IJG libjpeg 9, not libjpeg-turbo, which the advisory says rejects the input'
 - advisory: GHSA-8ghj-p4vj-mr35
@@ -1812,6 +2182,22 @@ labels:
     result: 'agrees: not-reachable (not-importable). PIL.ImageFont is imported only by PIL.ImageDraw and
       ImageDraw2, and nothing in src/ or site/ imports those (grep -w ImageFont/ImageDraw); none is in
       loaded_modules of workload or sweep.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-8ghj-p4vj-mr35-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 79f04dae2cd0eec01f8578b684f5632e6fb0f0b284bbfbf9c40791d9148e91c6
+    result: 'steps: admin form /admin/coach/coach/add/ (200), admin upload /admin/coach/coach/add/ (302),
+      admin form /admin/sponsor/sponsor/add/ (200), admin upload /admin/sponsor/sponsor/add/ (302), admin
+      form /admin/core/event/2/change/ (200), admin upload /admin/core/event/2/change/ (302), admin form
+      /admin/core/eventpagecontent/8/change/ (200), admin upload /admin/core/eventpagecontent/8/change/
+      (302), admin form /admin/story/story/add/ (200), admin upload /admin/story/story/add/ (200), admin
+      form /admin/pictures/stockpicture/add/ (200), admin upload /admin/pictures/stockpicture/add/ (200),
+      admin page block coach (200), admin attach coachs to coach (302), admin page block partners (200),
+      admin attach sponsors to partners (302), admin coach list (200), admin sponsor list (200), event
+      page (200); none of PIL.ImageFont.FreeTypeFont.getmask2, PIL.ImageFont ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-8v84-f9pq-wr9x
   aliases: [BIT-pillow-2026-54059, CVE-2026-54059, PYSEC-2026-2253]
   package: pillow
@@ -1895,6 +2281,16 @@ labels:
       choose libtiff (use_load_libtiff when compression != raw); the thumbnail''s load -> TiffImageFile._load_libtiff
       opens the BytesIO (no fileno) through TIFFClientOpen, so ImagingLibTiffDecode reads via _tiffReadProc.
       libtiff is bundled (features libtiff=True). Native code; the workload''s TIFF was uncompressed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-8xjq-8fcg-g5hw-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: dc192448cc5a63b8820b95cade59b938f9d2ca50ce241691b775363c24ae4d8e
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: ValueError), admin sponsor list (200), event page (200); PIL.TiffImagePlugin.TiffImageFile._load_libtiff,
+      PIL.TiffImagePlugin.TiffImageFile.load_end ran. Agrees: reachable.'
   note: 'entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-95q3-8gr9-gm8w
   aliases: [BIT-pillow-2021-27923, CVE-2021-27923, PYSEC-2021-42]
@@ -1932,6 +2328,16 @@ labels:
       stored file (easy_thumbnails.source_generators.pil_image: Image.open + image.load()), then colorspace/scale_and_crop/save.
       PIL.IcoImagePlugin.IcoFile.frame (the ICO embedded-image size check the fix adds) is in workload.json
       executed_functions from the admin coach/sponsor ICO upload and thumbnail steps.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-95q3-8gr9-gm8w-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 5c2bf280ba248e28bc670902b26f6210938bd4a68c5c408079fc62ae0ba487c6
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.IcoImagePlugin.IcoFile.frame
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a frame whose reported size is huge'
 - advisory: GHSA-98vv-pw6r-q6q4
   aliases: [BIT-pillow-2021-23437, CVE-2021-23437, PYSEC-2021-317, SNYK-PYTHON-PILLOW-1319443]
@@ -2060,6 +2466,23 @@ labels:
       only under #ifdef _WIN32 (src/display.c); the installed linux/amd64 Pillow 6.2.0 wheel has no such
       code, and WmfStubImageFile has no load handler on Linux. WmfStubImageFile._open (Python) can parse
       an uploaded WMF/EMF header, but the vulnerable native copy does not exist in this install.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-9v9v-9qvf-h2hj-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 2d39328a7d373104a60d1e8adab44cdd1215d11f5898761cc4875bb1a502cec0
+    result: 'steps: admin form /admin/coach/coach/add/ (200), admin upload /admin/coach/coach/add/ (302),
+      admin form /admin/sponsor/sponsor/add/ (200), admin upload /admin/sponsor/sponsor/add/ (302), admin
+      form /admin/core/event/2/change/ (200), admin upload /admin/core/event/2/change/ (302), admin form
+      /admin/core/eventpagecontent/8/change/ (200), admin upload /admin/core/eventpagecontent/8/change/
+      (302), admin form /admin/story/story/add/ (200), admin upload /admin/story/story/add/ (200), admin
+      form /admin/pictures/stockpicture/add/ (200), admin upload /admin/pictures/stockpicture/add/ (200),
+      admin page block coach (200), admin attach coachs to coach (302), admin page block partners (200),
+      admin attach sponsors to partners (302), admin coach list (200), admin sponsor list (200), event
+      page (200); PIL.ImageFile.StubImageFile.load ran (for other inputs); judged on the specific function:
+      none of PIL.WmfImagePlugin.WmfHandler.load ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-cqhg-xjhh-p8hf
   aliases: [BIT-pillow-2020-10177, CVE-2020-10177, PYSEC-2020-76]
   package: pillow
@@ -2097,6 +2520,16 @@ labels:
       of the source extension (THUMBNAIL_PRESERVE_EXTENSIONS=True). A .fli/.flc upload opens with FliImageFile._open
       (Image.verify is a no-op for FLI, so the form accepts it), and pil_image''s load() runs the ''fli''
       decoder. Entry: PIL.FliImagePlugin.FliImageFile._open, PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-cqhg-xjhh-p8hf-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 753729398f036dbc478944ec4064123260db6a9ee65b9bef6695450cd354e8fc
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: KeyError), admin sponsor list (200), event page (200); PIL.FliImagePlugin.FliImageFile._open,
+      PIL.ImageFile.ImageFile.load ran. Agrees: reachable.'
   note: 'entry: PIL.FliImagePlugin.FliImageFile._open, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-f2g6-542v-9j58
   aliases: [BIT-pillow-2026-112406, CVE-2026-112406]
@@ -2178,6 +2611,16 @@ labels:
       BLP1 file with JPEG compression passes ImageField validation (open+verify does not decode) and the
       thumbnail''s image.load() runs _BLPBaseDecoder.decode -> BLP1Decoder._load -> _decode_jpeg_stream.
       Not observed (the workload uploads no BLP).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-f4w8-cv6p-x6r5-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: bb275102294b1aca3880a2c5fc8bb7ae6f2e144ca317edf11544df10792c50f5
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: KeyError), admin sponsor list (200), event page (200); PIL.BlpImagePlugin.BLP1Decoder._load
+      ran. Agrees: reachable.'
 - advisory: GHSA-f5g8-5qq7-938w
   aliases: [BIT-pillow-2020-35653, CVE-2020-35653, PYSEC-2021-69]
   package: pillow
@@ -2211,6 +2654,16 @@ labels:
       trusts it in 6.2.0. The workload''s PCX coach/sponsor upload (admin) and thumbnail ran it: PIL.PcxImagePlugin.PcxImageFile._open
       is in workload.json executed_functions. Vulnerable branch (a stride inconsistent with width) not
       observed; the test file was well formed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-f5g8-5qq7-938w-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 4b0a21f16fa3d02080053d2c4eb45d4536740a559e067270b6b22e7cbcf8c899
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.PcxImagePlugin.PcxImageFile._open
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a header stride smaller than the row'
 - advisory: GHSA-fj7v-r99m-22gq
   aliases: [BIT-pillow-2026-59198, CVE-2026-59198, PYSEC-2026-3494]
@@ -2254,6 +2707,16 @@ labels:
       calling TgaImagePlugin._save; config: THUMBNAIL_PRESERVE_EXTENSIONS=True. Vulnerable branch not
       observed and probably not reachable here: RLE plus mode ''1'', since colorspace converts mode ''1''
       to RGB first.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-fj7v-r99m-22gq-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 5c9eb2ab6d40522e4674134457a8cb9b64420109e3b5a9304d430b8e843776f0
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.TgaImagePlugin._save
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: RLE output of a crafted image'
 - advisory: GHSA-g6rj-rv7j-xwp4
   aliases: [BIT-pillow-2021-28675, CVE-2021-28675, PYSEC-2021-139]
@@ -2288,6 +2751,16 @@ labels:
       and PIL.PsdImagePlugin._layerinfo (and ImageFile._safe_read) (workload.json executed_functions),
       via Django''s ImageField Image.open and easy_thumbnails'' thumbnail generation. The DoS branch (layer
       count larger than the layer block) was not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-g6rj-rv7j-xwp4-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 77aae1f000fc056cdb4d98b60388984a6f10459d299a1c7985962601b1351f21
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: KeyError), admin sponsor list (200), event page (200); PIL.PsdImagePlugin.PsdImageFile._open,
+      PIL.PsdImagePlugin._layerinfo ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a layer count larger than the data block'
 - advisory: GHSA-g842-9rc4-69pw
   aliases: [BIT-pillow-2026-96637, CVE-2026-96637, PYSEC-2026-4338]
@@ -2359,6 +2832,16 @@ labels:
       thumbnail_url), whose source_generators.pil_image calls Image.open and image.load(); for a version-2
       MSP file MspImageFile._open sets the ''MSP'' tile and ImageFile.load calls MspDecoder.decode. Not
       observed (the workload uploaded no MSP file; only MspImagePlugin._accept ran).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-gg2r-wvfm-q9rx-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: dc6f08addff295763dc8bbc981999db9949ec81f63d95587951c58f17f9651e2
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: OSError), admin sponsor list (200), event page (200); PIL.MspImagePlugin.MspDecoder.decode
+      ran. Agrees: reachable.'
 - advisory: GHSA-hf64-x4gq-p99h
   aliases: [BIT-pillow-2020-35655, CVE-2020-35655, PYSEC-2021-71]
   package: pillow
@@ -2390,6 +2873,16 @@ labels:
       (the fix''s change). PIL.PcxImagePlugin.PcxImageFile._open is in workload executed_functions (admin
       add coach/sponsor pcx). The SGI part is also reached by code path: an SGI RLE upload is decoded
       by the ''sgi_rle'' decoder when easy_thumbnails loads it.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-hf64-x4gq-p99h-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 92dcb5821514fe44b46e5e3568b0f3379f1597832bae059416bbb8aad73ede6d
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: ValueError), admin sponsor list (200), event page (200); PIL.SgiImagePlugin.SgiImageFile._open,
+      PIL.ImageFile.ImageFile.load ran. Agrees: reachable.'
   note: 'entry: PIL.SgiImagePlugin.SgiImageFile._open, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-hj69-c76v-86wr
   aliases: [BIT-pillow-2020-5313, CVE-2020-5313, PYSEC-2020-84]
@@ -2427,6 +2920,16 @@ labels:
       format (THUMBNAIL_PRESERVE_EXTENSIONS=True). An FLI/FLC upload (.fli/.flc are registered) is opened
       by PIL.FliImagePlugin.FliImageFile._open (tile ''fli'') and decoded by ImageFile.load -> ImagingFliDecode,
       present in 6.2.0. Native code; not among the workload''s uploads.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-hj69-c76v-86wr-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: fed2863ba49d8547b17a0e7dd28079409e2dc8beb80dc1e9042741933f241782
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: KeyError), admin sponsor list (200), event page (200); PIL.FliImagePlugin.FliImageFile._open,
+      PIL.ImageFile.ImageFile.load ran. Agrees: reachable.'
   note: 'entry: PIL.FliImagePlugin.FliImageFile._open, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-hjfx-8p6c-g7gx
   aliases: [BIT-pillow-2021-28678, CVE-2021-28678, PYSEC-2021-94]
@@ -2464,6 +2967,16 @@ labels:
       by the thumbnail''s image.load(), which runs _BLPBaseDecoder.decode and the BLP1/BLP2 _load methods.
       Not observed (no BLP upload in the workload). ImageFile._safe_read belongs to the PSD fix in the
       same merge and is not counted here.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-hjfx-8p6c-g7gx-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 158075220bb17d4f51a550a947a45d85cef46b4ba4a79bcc67980c26f9a61bd3
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: KeyError), admin sponsor list (200), event page (200); PIL.BlpImagePlugin._BLPBaseDecoder.decode
+      ran. Agrees: reachable.'
 - advisory: GHSA-j7hp-h8jx-5ppr
   aliases: [A-299477569, ASB-A-299477569, CVE-2023-4863, CVE-2023-5129, PYSEC-2026-1794, RUSTSEC-2023-0060,
     RUSTSEC-2023-0061]
@@ -2504,6 +3017,16 @@ labels:
       upload WebPImageFile._open creates _webp.WebPAnimDecoder and load() -> _get_next decodes the frame,
       running the VP8L decoder that builds Huffman tables. entry: PIL.WebPImagePlugin.WebPImageFile._open,
       PIL.WebPImagePlugin.WebPImageFile.load. Not observed (no WebP upload in the workload).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-j7hp-h8jx-5ppr-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 116471e622ed6306010cf0f56a57427cccc62469c6cc4d4b59bd5ff8115ed967
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.WebPImagePlugin.WebPImageFile._open,
+      PIL.WebPImagePlugin.WebPImageFile.load ran. Agrees: reachable.'
   note: 'entry: PIL.WebPImagePlugin.WebPImageFile._open, PIL.WebPImagePlugin.WebPImageFile.load'
 - advisory: GHSA-jg86-v3jv-hrpm
   aliases: [BIT-pillow-2026-112894, CVE-2026-112894]
@@ -2547,6 +3070,16 @@ labels:
       and calls next_object_id (checked in the image: saving a thumbnail-sized RGB image to BytesIO as
       PDF works). Vulnerable branch not observed: quadratic cost needs save_all with many frames; here
       it is one frame.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-jg86-v3jv-hrpm-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 81e188fc1ddfbc157d034731715a2d61dca52d46cd79a55c63e8dcd0ec688454
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.PdfParser.PdfParser.next_object_id,
+      PIL.PdfParser.XrefTable.__setitem__ ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: save_all with many frames'
 - advisory: GHSA-jjj6-mw9f-p565
   aliases: [BIT-pillow-2026-59200, CVE-2026-59200, PYSEC-2026-3495]
@@ -2619,6 +3152,16 @@ labels:
       stored file (easy_thumbnails.source_generators.pil_image: Image.open + image.load()), then colorspace/scale_and_crop/save.
       PIL.GifImagePlugin.GifImageFile._seek (where the fix bounds decompression) is in workload.json executed_functions
       from the admin GIF upload/thumbnail steps.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-m2vv-5vj5-2hm7-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 1d072cb6071e33233c1c2c9106cdddf15f72d9d69afd536ceb252627b287072d
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.GifImagePlugin.GifImageFile._seek
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: highly compressed frame data'
 - advisory: GHSA-mrfp-p49p-3hf2
   aliases: [BIT-pillow-2026-96640, CVE-2026-96640]
@@ -2693,6 +3236,16 @@ labels:
       then processors.colorspace/scale_and_crop, then engine.save_image saves to a BytesIO in the format
       of the source extension (THUMBNAIL_PRESERVE_EXTENSIONS=True). Compressed TIFF uploads are decoded
       by libtiff through ImagingLibTiffDecode when the thumbnail is generated. Entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-mvg9-xffr-p774-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: c5e1ac958631f30bfc352c5923ef7145b4fd29e9a7762dcb3cba12114c7e1781
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: ValueError), admin sponsor list (200), event page (200); PIL.TiffImagePlugin.TiffImageFile._load_libtiff,
+      PIL.TiffImagePlugin.TiffImageFile.load_end ran. Agrees: reachable.'
   note: 'entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-p43w-g3c5-g5mq
   aliases: [BIT-pillow-2021-25293, CVE-2021-25293, PYSEC-2021-39]
@@ -2730,6 +3283,16 @@ labels:
       format (THUMBNAIL_PRESERVE_EXTENSIONS=True). An RLE SGI upload is opened by PIL.SgiImagePlugin.SgiImageFile._open
       (tile ''sgi_rle'') and the thumbnail''s ImageFile.load runs ImagingSgiRleDecode/expandrow (present
       since 4.3.0, installed 6.2.0). Native code; not among the workload''s uploads.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-p43w-g3c5-g5mq-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 782b06dbb754fd90620f566cc2dfa5f376d2328b3d913bf56cd8c272ec8edb7d
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: ValueError), admin sponsor list (200), event page (200); PIL.SgiImagePlugin.SgiImageFile._open,
+      PIL.ImageFile.ImageFile.load ran. Agrees: reachable.'
   note: 'entry: PIL.SgiImagePlugin.SgiImageFile._open, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-p49h-hjvm-jg3h
   aliases: [BIT-pillow-2020-5312, CVE-2020-5312, PYSEC-2020-83]
@@ -2768,6 +3331,16 @@ labels:
       runs the ''pcx'' decoder, ImagingPcxDecode; a palette (P mode) PCX reaches the fixed overflow. Entry:
       PIL.PcxImagePlugin.PcxImageFile._open, PIL.ImageFile.ImageFile.load. Native code, so not counted
       as observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-p49h-hjvm-jg3h-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 57bf4b50bc32f54f194f5e7a65798d4e9f43954a04a07cbd54ed38ed0333a21b
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.PcxImagePlugin.PcxImageFile._open,
+      PIL.ImageFile.ImageFile.load ran. Agrees: reachable.'
   note: 'entry: PIL.PcxImagePlugin.PcxImageFile._open, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-p4wg-p73j-c528
   aliases: [BIT-pillow-2026-112895, CVE-2026-112895]
@@ -2837,6 +3410,16 @@ labels:
       is in workload executed_functions: the admin add coach/sponsor DCX upload opens the file in Django''s
       forms.ImageField (DcxImageFile._open calls seek(0)) and again in easy_thumbnails. MPO goes the same
       way via JPEG uploads with MPO data.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-p8hx-v2p6-rp84-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: c45295a6b0fd31cf8922e8237ff6fdb57dffa4896e654301a56c4293f1d8b304
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: KeyError), admin sponsor list (200), event page (200); PIL.DcxImagePlugin.DcxImageFile.seek
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a seek to a later, oversized frame'
 - advisory: GHSA-pchr-8j38-3x4p
   aliases: [BIT-pillow-2026-112896, CVE-2026-112896, PYSEC-2026-4334]
@@ -2872,6 +3455,16 @@ labels:
       and encode.c has no TIFFTAG_COLORMAP branch; passing ColorMap to libtiff was added by d728cd587
       ''Allow libtiff to write COLORMAP tag'' (first in 7.2.0). The non-libtiff writer is pure Python
       and has no such read.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-pchr-8j38-3x4p-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 302d40b7254c26d6042666b070a1feb9d9df525f023186a1acb471df48568c14
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: ValueError), admin sponsor list (200), event page (200); PIL.TiffImagePlugin._save
+      ran. The label is unknown; the run does not change it.'
   note: 'vulnerable branch not observed: the libtiff encoder (used when the source TIFF is compressed)
     with a ColorMap plane-size mismatch; methods disagree (was reachable): unknown'
 - advisory: GHSA-phj9-mv4w-65pm
@@ -2918,6 +3511,23 @@ labels:
       (PyPath_Flatten in _imaging.c''s draw functions). Nothing in production draws or builds paths: PIL.ImagePath/ImageDraw
       are not imported by the project, easy_thumbnails or any loaded PIL module, and are absent from loaded_modules.
       entry: PIL.ImagePath.Path, PIL.ImageDraw.ImageDraw.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-pw3c-h7wp-cvhx-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: c826afcb14c5f7c3c2c771af844e3f2a3b74045131adbf4d89dd7edbd97d9485
+    result: 'steps: admin form /admin/coach/coach/add/ (200), admin upload /admin/coach/coach/add/ (302),
+      admin form /admin/sponsor/sponsor/add/ (200), admin upload /admin/sponsor/sponsor/add/ (302), admin
+      form /admin/core/event/2/change/ (200), admin upload /admin/core/event/2/change/ (302), admin form
+      /admin/core/eventpagecontent/8/change/ (200), admin upload /admin/core/eventpagecontent/8/change/
+      (302), admin form /admin/story/story/add/ (200), admin upload /admin/story/story/add/ (200), admin
+      form /admin/pictures/stockpicture/add/ (200), admin upload /admin/pictures/stockpicture/add/ (200),
+      admin page block coach (200), admin attach coachs to coach (302), admin page block partners (200),
+      admin attach sponsors to partners (302), admin coach list (200), admin sponsor list (200), event
+      page (200); none of PIL.Image.Image.transform, PIL.ImagePath, PIL.ImageDraw ran or loaded. Agrees:
+      not-reachable.'
 - advisory: GHSA-q45j-58j2-45rg
   aliases: [BIT-pillow-2026-112897, CVE-2026-112897]
   package: pillow
@@ -2959,6 +3569,16 @@ labels:
       then processors.colorspace/scale_and_crop, then engine.save_image saves to a BytesIO in the format
       of the source extension (THUMBNAIL_PRESERVE_EXTENSIONS=True). A JPEG-compressed TIFF upload is decoded
       by libtiff there.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-q45j-58j2-45rg-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 6147c75d64ceb275868c2c733e12b9f737f8c803cd4f1489eae1df5d05441d7b
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: ValueError), admin sponsor list (200), event page (200); PIL.TiffImagePlugin.TiffImageFile._load_libtiff,
+      PIL.TiffImagePlugin.TiffImageFile.load_end ran. Agrees: reachable.'
   note: 'entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load; labelled
     against 6.2.0''s equivalents of _decodeStrip and _decodeTile; vulnerable branch not observed: a JPEG-compressed
     strip shorter than its rows'
@@ -3024,6 +3644,16 @@ labels:
       Any opened file not matched by preinit plugins goes through EpsImagePlugin._accept/_open, and an
       EPS upload runs PSFile.readline (the quadratic line reader the fix replaces); PSFile.readline is
       in workload.json executed_functions from the admin EPS upload/thumbnail steps.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-q5hq-fp76-qmrc-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 607fec8c985e087f42285a065546f157d3a98abf4870b92b5e5046d36ce8eb53
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.EpsImagePlugin.PSFile.readline
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: long runs of mixed line endings'
 - advisory: GHSA-r73j-pqj5-w3x7
   aliases: [BIT-pillow-2026-42310, CVE-2026-42310, PYSEC-2026-2874]
@@ -3097,6 +3727,16 @@ labels:
       to a BytesIO in the format of the source extension (THUMBNAIL_PRESERVE_EXTENSIONS=True). An SGI
       RLE upload (.sgi/.rgb/.bw) is accepted by the form and decoded by ImagingSgiRleDecode when the thumbnail
       is made. Entry: PIL.SgiImagePlugin.SgiImageFile._open, PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-r7rm-8j6h-r933-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 191a6982d386cde734d4ea5ac9f4568ad6e3b0b336a2a7cf86fc8bf937f0db1d
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: ValueError), admin sponsor list (200), event page (200); PIL.SgiImagePlugin.SgiImageFile._open,
+      PIL.ImageFile.ImageFile.load ran. Agrees: reachable.'
   note: 'entry: PIL.SgiImagePlugin.SgiImageFile._open, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-rwv7-3v45-hg29
   aliases: [BIT-pillow-2021-25288, CVE-2021-25288, PYSEC-2021-138]
@@ -3136,6 +3776,16 @@ labels:
       bundled) is opened by PIL.Jpeg2KImagePlugin.Jpeg2KImageFile._open and decoded by ImageFile.load
       -> ImagingJpeg2KDecode -> j2k_decode_entry using the j2ku_gray_i unpacker. Native code; not among
       the workload''s uploads.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-rwv7-3v45-hg29-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 182220c6b055eaf4a810a3851f029547ed23a3fee9b77f03920af344d2601749
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: OSError), admin sponsor list (200), event page (200); PIL.Jpeg2KImagePlugin.Jpeg2KImageFile._open,
+      PIL.ImageFile.ImageFile.load ran. Agrees: reachable.'
   note: 'entry: PIL.Jpeg2KImagePlugin.Jpeg2KImageFile._open, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-vcqg-3p29-xw73
   aliases: [BIT-pillow-2020-5310, CVE-2020-5310, PYSEC-2020-81]
@@ -3174,6 +3824,16 @@ labels:
       thumbnail''s load runs TiffImageFile._load_libtiff with the ''libtiff'' decoder, ImagingLibTiffDecode
       (libtiff is enabled in the image''s Pillow). Entry: PIL.TiffImagePlugin.TiffImageFile._open/_setup,
       PIL.TiffImagePlugin.TiffImageFile.load. Native code, so code-path, not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-vcqg-3p29-xw73-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: e26abe1a7b6a2858effc916f23b62a6cadf1cc1b72d0d7d6e5a9e52b7ee49e22
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: ValueError), admin sponsor list (200), event page (200); PIL.TiffImagePlugin.TiffImageFile._load_libtiff,
+      PIL.TiffImagePlugin.TiffImageFile.load_end ran. Agrees: reachable.'
   note: 'entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-vj42-xq3r-hr3r
   aliases: [BIT-pillow-2020-10994, CVE-2020-10994, PYSEC-2020-79]
@@ -3213,6 +3873,16 @@ labels:
       and image.load(); for a JPEG 2000 file Jpeg2KImageFile._open sets the ''jpeg2k'' tile and ImageFile.load
       runs ImagingJpeg2KDecode -> j2k_decode_entry and the j2ku_* unpackers. entry: PIL.Jpeg2KImagePlugin.Jpeg2KImageFile._open,
       PIL.ImageFile.ImageFile.load. Not observed (no JPEG 2000 upload in the workload).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-vj42-xq3r-hr3r-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: d02507e032099b9b4342e1601422b85f4b64394d880d3686cc7a0f8c720cacad
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: OSError), admin sponsor list (200), event page (200); PIL.Jpeg2KImagePlugin.Jpeg2KImageFile._open,
+      PIL.ImageFile.ImageFile.load ran. Agrees: reachable.'
   note: 'entry: PIL.Jpeg2KImagePlugin.Jpeg2KImageFile._open, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-vqcj-wrf2-7v73
   aliases: [BIT-pillow-2020-35654, CVE-2020-35654, PYSEC-2021-70]
@@ -3251,6 +3921,16 @@ labels:
       then processors.colorspace/scale_and_crop, then engine.save_image saves to a BytesIO in the format
       of the source extension (THUMBNAIL_PRESERVE_EXTENSIONS=True). Compressed (e.g. YCbCr/JPEG) TIFF
       uploads go through the libtiff decoder, ImagingLibTiffDecode -> ReadStrip/ReadTile.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-vqcj-wrf2-7v73-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 7acfa052ce0d323504a69ef9ba38a93b22c8c40041bf139c47d124246b5b9df5
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: ValueError), admin sponsor list (200), event page (200); PIL.TiffImagePlugin.TiffImageFile._load_libtiff,
+      PIL.TiffImagePlugin.TiffImageFile.load_end ran. Agrees: reachable.'
   note: 'entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-vx6w-vv9f-6gvg
   aliases: [BIT-pillow-2026-112899, CVE-2026-112899]
@@ -3286,6 +3966,16 @@ labels:
       executed_functions. Vulnerable branch not observed and not reachable as described: easy_thumbnails
       calls load() with the default scale=1, so no upscaled render. The gs binary is not in the run image
       (it would be needed for any render).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-vx6w-vv9f-6gvg-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: c26391ceab665680b2d3e82052791d03e12c625e560135a250a9701d5dd28319
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.EpsImagePlugin.Ghostscript
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: load(scale) with a large scale; gs is not installed in the image'
 - advisory: GHSA-w889-685w-c8fh
   aliases: [BIT-pillow-2026-112900, CVE-2026-112900]
@@ -3325,6 +4015,16 @@ labels:
       executed_functions. Vulnerable branch not observed: easy_thumbnails passes a BytesIO, so Ghostscript
       writes a mkstemp temp file rather than using an attacker-named fp.name; also the image has no gs
       binary, so the call fails.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-w889-685w-c8fh-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: be14a94bb23960ca7a1c9b15b384e12502f3c923e037adbb24b161bebb7a62dd
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.EpsImagePlugin.Ghostscript
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: gs is not installed in the image, so the command Ghostscript()
     builds fails to start'
 - advisory: GHSA-wjx4-4jcj-g98j
@@ -3351,6 +4051,22 @@ labels:
       never renders text: PIL.ImageFont/ImageDraw are not imported by the project, easy_thumbnails or
       any loaded PIL module, and are absent from loaded_modules. entry: PIL.ImageFont.FreeTypeFont.getsize,
       PIL.ImageFont.FreeTypeFont.getmask2.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-wjx4-4jcj-g98j-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 53a11f453f615a2bf2280fb349fcf2cb0c9388767994d506b4755dc37a8a8143
+    result: 'steps: admin form /admin/coach/coach/add/ (200), admin upload /admin/coach/coach/add/ (302),
+      admin form /admin/sponsor/sponsor/add/ (200), admin upload /admin/sponsor/sponsor/add/ (302), admin
+      form /admin/core/event/2/change/ (200), admin upload /admin/core/event/2/change/ (302), admin form
+      /admin/core/eventpagecontent/8/change/ (200), admin upload /admin/core/eventpagecontent/8/change/
+      (302), admin form /admin/story/story/add/ (200), admin upload /admin/story/story/add/ (200), admin
+      form /admin/pictures/stockpicture/add/ (200), admin upload /admin/pictures/stockpicture/add/ (200),
+      admin page block coach (200), admin attach coachs to coach (302), admin page block partners (200),
+      admin attach sponsors to partners (302), admin coach list (200), admin sponsor list (200), event
+      page (200); none of PIL.ImageFont, PIL._imagingft ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-wqgw-9xfh-qf2g
   aliases: [BIT-pillow-2026-128066, CVE-2026-128066]
   package: pillow
@@ -3383,6 +4099,16 @@ labels:
     result: 'agrees: reachable (observed). 6.2.0''s ImageFileDirectory_v2.load reads tag data with no
       total budget. PIL.TiffImagePlugin.ImageFileDirectory_v2.load and TiffImageFile._open are in workload
       executed_functions (admin TIFF uploads, and JPEG EXIF parsing via JpegImageFile._getexif).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-wqgw-9xfh-qf2g-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: f2477a5d8b1a11e3b4e74c086bc4e197353b8ab59d7c2f7f509e38ffa87acdee
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.TiffImagePlugin.ImageFileDirectory_v2.load,
+      PIL.TiffImagePlugin.TiffImageFile._seek ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: overlapping tag data offsets'
 - advisory: GHSA-xcvg-w56q-r89m
   aliases: [BIT-pillow-2026-128067, CVE-2026-128067]
@@ -3392,21 +4118,22 @@ labels:
     scope: function
     code: ['src/libImaging/TiffDecode.c:ImagingLibTiffEncode']
     source: fix-diff https://github.com/python-pillow/Pillow/commit/53318b50e8e9e85a57d033d4d879e1398d97aeb1
-  label: reachable
+  label: unknown
   evidence:
-    method: code-path
-    detail: 'A picture whose file name ends in .tif or .tiff passes Django''s extension validator and
-      is thumbnailed by engine.save_image as TIFF. TiffImagePlugin._save uses the libtiff encoder (ImagingLibTiffEncode)
-      when the source TIFF was compressed (im.info[''compression''], kept by convert and resize). Every
-      upload is fully decoded (load()) when it is thumbnailed. Organizers upload coach photos (coach.Coach.photo)
-      and sponsor logos (sponsor.Sponsor.logo) in the admin; Django 2.0''s forms.ImageField runs Image.open()
-      and verify() and validate_image_file_extension, which accepts any extension in Pillow''s Image.EXTENSION.
-      The pictures are thumbnailed by easy_thumbnails 2.6 (Coach.photo_url, alias ''coach'' 160x160 crop
-      ''smart'', in the admin list and the event page; sponsor logos with |thumbnail_url:''sponsor'' 204x204
-      on the event page): source_generators.pil_image runs Image.open() and a full load(), then exif_orientation,
-      processors.colorspace (convert to L, LA, RGB or RGBA), scale_and_crop (resize with ANTIALIAS, crop
-      for ''coach'') and engine.save_image. THUMBNAIL_PRESERVE_EXTENSIONS is True, so the thumbnail is
-      saved in the format Image.EXTENSION gives the uploaded file''s extension.'
+    method: none
+    detail: 'Before the run check: reachable (code-path). A picture whose file name ends in .tif or .tiff
+      passes Django''s extension validator and is thumbnailed by engine.save_image as TIFF. TiffImagePlugin._save
+      uses the libtiff encoder (ImagingLibTiffEncode) when the source TIFF was compressed (im.info[''compression''],
+      kept by convert and resize). Every upload is fully decoded (load()) when it is thumbnailed. Organizers
+      upload coach photos (coach.Coach.photo) and sponsor logos (sponsor.Sponsor.logo) in the admin; Django
+      2.0''s forms.ImageField runs Image.open() and verify() and validate_image_file_extension, which
+      accepts any extension in Pillow''s Image.EXTENSION. The pictures are thumbnailed by easy_thumbnails
+      2.6 (Coach.photo_url, alias ''coach'' 160x160 crop ''smart'', in the admin list and the event page;
+      sponsor logos with |thumbnail_url:''sponsor'' 204x204 on the event page): source_generators.pil_image
+      runs Image.open() and a full load(), then exif_orientation, processors.colorspace (convert to L,
+      LA, RGB or RGBA), scale_and_crop (resize with ANTIALIAS, crop for ''coach'') and engine.save_image.
+      THUMBNAIL_PRESERVE_EXTENSIONS is True, so the thumbnail is saved in the format Image.EXTENSION gives
+      the uploaded file''s extension.'
     refs: [coach/models.py Coach.photo_url, templates/includes/_sponsor.html, 'djangogirls/settings.py
         THUMBNAIL_PRESERVE_EXTENSIONS, THUMBNAIL_ALIASES', easy_thumbnails/source_generators.py pil_image
         (2.6), easy_thumbnails/engine.py save_image (2.6), easy_thumbnails/processors.py (2.6)]
@@ -3425,8 +4152,19 @@ labels:
       Vulnerable branch: a source SAMPLESPERPIXEL tag reaches libtiff only when the saved image is still
       the TiffImageFile (tag_v2), i.e. small images that easy_thumbnails neither resizes nor crops; not
       observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-xcvg-w56q-r89m-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 07c731b35f93e888059521ec159fa7954d1fa57c05d072db8c838b835cb811c1
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: ValueError), admin sponsor list (200), event page (200); PIL.TiffImagePlugin._save
+      ran (wanted: PIL.TiffImagePlugin._save, PIL.ImageFile._save). Disagrees with reachable.'
   note: 'entry: PIL.TiffImagePlugin._save, PIL.ImageFile._save; vulnerable branch not observed: tags that
-    override the image size (the thumbnail carries no TIFF tags)'
+    override the image size (the thumbnail carries no TIFF tags); run check disagrees (was reachable):
+    unknown'
 - advisory: GHSA-xgh8-jp6q-p5x8
   aliases: [BIT-pillow-2026-112901, CVE-2026-112901, PYSEC-2026-4335]
   package: pillow
@@ -3464,6 +4202,16 @@ labels:
       XbmImagePlugin._accept and XbmImageFile._open (the regex the fix replaces) are in workload.json
       executed_functions; _accept runs for every upload not matched by preinit formats, and _open ran
       on the admin XBM upload.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-xgh8-jp6q-p5x8-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 6e73e411a9d58415bf1ece17f923e1239919cb1d97e2488543d9690b7933eabb
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: OSError), admin sponsor list (200), event page (200); PIL.XbmImagePlugin.XbmImageFile._open,
+      PIL.XbmImagePlugin._accept ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a header crafted to backtrack'
 - advisory: GHSA-xj96-63gp-2gmr
   aliases: [BIT-pillow-2026-59197, CVE-2026-59197, PYSEC-2026-3454]
@@ -3489,6 +4237,24 @@ labels:
       a huge size; RankFilter.filter is the only caller of the core expand(). Neither the project nor
       easy_thumbnails constructs or applies a rank filter (MedianFilter is commented out in easy_thumbnails/processors.py);
       PIL.ImageFilter is loaded but no RankFilter function ran. entry: PIL.ImageFilter.RankFilter.filter.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-xj96-63gp-2gmr-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: a04381ce16f9a6dcd6bc012a03a940ae75c2f17da10fa167455e0a8fecef57be
+    result: 'steps: admin form /admin/coach/coach/add/ (200), admin upload /admin/coach/coach/add/ (302),
+      admin form /admin/sponsor/sponsor/add/ (200), admin upload /admin/sponsor/sponsor/add/ (302), admin
+      form /admin/core/event/2/change/ (200), admin upload /admin/core/event/2/change/ (302), admin form
+      /admin/core/eventpagecontent/8/change/ (200), admin upload /admin/core/eventpagecontent/8/change/
+      (302), admin form /admin/story/story/add/ (200), admin upload /admin/story/story/add/ (200), admin
+      form /admin/pictures/stockpicture/add/ (200), admin upload /admin/pictures/stockpicture/add/ (200),
+      admin page block coach (200), admin attach coachs to coach (302), admin page block partners (200),
+      admin attach sponsors to partners (302), admin coach list (200), admin sponsor list (200), event
+      page (200); PIL.Image.Image.filter did not run (for other inputs); judged on the specific functions:
+      none of PIL.ImageFilter.RankFilter.__init__, PIL.ImageFilter.RankFilter.filter ran or loaded. Agrees:
+      not-reachable.'
   note: 'entry: PIL.Image.Image.filter'
 - advisory: GHSA-xrcv-f9gm-v42c
   aliases: [BIT-pillow-2022-22816, CVE-2022-22816, PYSEC-2022-9]
@@ -3513,6 +4279,23 @@ labels:
       No project module or installed package outside PIL (except easy_thumbnails'' own tests) imports
       ImageDraw or ImagePath, and easy_thumbnails'' processors use convert/resize/crop/getbbox/paste only.
       Entry: PIL.ImagePath.Path, PIL.ImageDraw.ImageDraw.polygon (none called).'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-xrcv-f9gm-v42c-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 4d845f3a487acdb6bc0c5f64546fd5438a90935531eb3f989c83042e073acaa2
+    result: 'steps: admin form /admin/coach/coach/add/ (200), admin upload /admin/coach/coach/add/ (302),
+      admin form /admin/sponsor/sponsor/add/ (200), admin upload /admin/sponsor/sponsor/add/ (302), admin
+      form /admin/core/event/2/change/ (200), admin upload /admin/core/event/2/change/ (302), admin form
+      /admin/core/eventpagecontent/8/change/ (200), admin upload /admin/core/eventpagecontent/8/change/
+      (302), admin form /admin/story/story/add/ (200), admin upload /admin/story/story/add/ (200), admin
+      form /admin/pictures/stockpicture/add/ (200), admin upload /admin/pictures/stockpicture/add/ (200),
+      admin page block coach (200), admin attach coachs to coach (302), admin page block partners (200),
+      admin attach sponsors to partners (302), admin coach list (200), admin sponsor list (200), event
+      page (200); none of PIL.Image.Image.transform, PIL.ImagePath, PIL.ImageDraw ran or loaded. Agrees:
+      not-reachable.'
 - advisory: GHSA-xvh5-g6gv-559v
   aliases: [BIT-pillow-2026-112902, CVE-2026-112902, PYSEC-2026-4363]
   package: pillow
@@ -3553,6 +4336,16 @@ labels:
       branch and PyImaging_LibTiffEncoderNew runs. Crafted custom tags from the source reach it only when
       the saved image is still the original TiffImageFile (images small enough that easy_thumbnails neither
       resizes nor crops), a branch not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-xvh5-g6gv-559v-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: ad931ed194995510d6190e4d3e62fba59194cfcf0d84c439d5ab0ee5d6deff3d
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (error: ValueError), admin sponsor list (200), event page (200); PIL.TiffImagePlugin._save
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: the libtiff encoder (used when the source TIFF is compressed)
     with crafted tags'
 - advisory: PYSEC-2023-175
@@ -3594,6 +4387,16 @@ labels:
       load runs PIL.WebPImagePlugin.WebPImageFile._open (WebPAnimDecoder) and WebPImageFile.load/_get_next,
       which decodes with the bundled libwebp (lossless VP8L -> BuildHuffmanTable). Entry: PIL.WebPImagePlugin.WebPImageFile._open,
       PIL.WebPImagePlugin.WebPImageFile.load. Not observed (no WebP upload in the workload).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/pysec-2023-175-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: ab32eb2efb227a2395a57f9bbc2c1a1110e58052f205e15a9e2434b1cacdad04
+    result: 'steps: admin add coach (302), admin page block coach (200), admin attach coachs to coach
+      (302), admin coach list (200), admin sponsor list (200), event page (200); PIL.WebPImagePlugin.WebPImageFile._open,
+      PIL.WebPImagePlugin.WebPImageFile.load ran. Agrees: reachable.'
   note: 'entry: PIL.WebPImagePlugin.WebPImageFile._open, PIL.WebPImagePlugin.WebPImageFile.load'
 - advisory: GHSA-4xh5-x5gv-qwph
   aliases: [CVE-2025-8869, PYSEC-2026-1795]
@@ -3802,6 +4605,19 @@ labels:
       INTEGERs, OID, NULL, OCTET STRING, no BIT STRING), so the BIT STRING decoder never runs; X.509 parsing
       (RsaVerifier) is used only for id-token verification, which the project never does. Startup only
       ran decoder construction. config: GAPPS_PRIVATE_KEY is a standard PKCS#8 service-account key.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-2qm8-x737-gmw5-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 94ca4198c456e8a3d9eee598f1e8119d80c1bdcfbbdec5fd009268cef83df57b
+    result: 'steps: GET / (200), GET /events/ (200), GET /events/map/ (200), GET /events/calendar.ics
+      (200), GET /story/ (200), GET /amsterdam/ (200), GET /organize/ (200), GET /newsletter/ (200), admin
+      index (200), admin core/event/ (200), admin core/user/ (200), admin applications/application/ (200),
+      admin organize/eventapplication/ (200), admin story/story/ (200), admin sponsor/sponsor/ (200),
+      applications (200), apply (200); none of pyasn1.codec.ber.decoder.BitStringDecoder.valueDecoder,
+      pyasn1.codec.ber.decoder.BitStringDecoder.indefLenValueDecoder ran or loaded. Agrees: not-reachable.'
   note: 'config: GAPPS_PRIVATE_KEY='''' (unset)'
 - advisory: GHSA-8ppf-4f7h-5ppj
   aliases: [CVE-2026-59885, PYSEC-2026-3456]
@@ -4077,6 +4893,19 @@ labels:
       for setup data. The only other FullLoader/Loader callers are sendgrid/helpers/inbound/config.py
       (the inbound-parse app, not imported by sendgrid/__init__ or sendgrid_backend) and vcrpy (tests
       only).'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-8q59-q68h-6hv4-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 4cf46b20574f5984aad1ea16540ee58ba3468a4f09f5f75bd36f38879b116621
+    result: 'steps: GET / (200), GET /events/ (200), GET /events/map/ (200), GET /events/calendar.ics
+      (200), GET /story/ (200), GET /amsterdam/ (200), GET /organize/ (200), GET /newsletter/ (200), admin
+      index (200), admin core/event/ (200), admin core/user/ (200), admin applications/application/ (200),
+      admin organize/eventapplication/ (200), admin story/story/ (200), admin sponsor/sponsor/ (200),
+      applications (200), apply (200); none of yaml.constructor.FullConstructor.set_python_instance_state,
+      yaml.constructor.UnsafeConstructor.set_python_instance_state ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-9hjg-9r4m-mvj7
   aliases: [CVE-2024-47081, PYSEC-2026-1872]
   package: requests
@@ -4102,6 +4931,14 @@ labels:
       apply with newsletter opt-in) and core/utils.py get_coordinates_for_city (organize wizard). The
       workload''s apply step ran requests.utils.get_netrc_auth (workload.json executed_functions). Leak
       branch needs a ~/.netrc and a crafted URL; URLs here are constant hosts, not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-9hjg-9r4m-mvj7-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 8ada51a9417632173a58137ef5526fa1572912aa79a1c1de26b00623983f7565
+    result: 'steps: apply with newsletter (200); requests.utils.get_netrc_auth ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a URL crafted to match another host''s .netrc entry'
 - advisory: GHSA-9wx4-h78v-vm56
   aliases: [CVE-2024-35195, PYSEC-2026-1873]
@@ -4128,6 +4965,14 @@ labels:
       (requests.get); requests.adapters.HTTPAdapter.send is in workload.json executed_functions from the
       ''apply'' and organize steps. Vulnerable branch not observed: the project never sends verify=False,
       so the stale-unverified-connection case does not arise.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-9wx4-h78v-vm56-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: d92fbf55b85b8ad660c0cfe5ec7f6ccccfb7e77cae64c974165e1d24d1fc13ca
+    result: 'steps: apply with newsletter (200); requests.adapters.HTTPAdapter.send ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a Session that first sent with verify=False'
 - advisory: GHSA-gc5v-m9x4-r6x2
   aliases: [CVE-2026-25645, PYSEC-2026-2275]
@@ -4154,6 +4999,15 @@ labels:
       opt-in calls requests.get to Mailchimp (applications/forms.py), and requests.utils.extract_zipped_paths
       is in workload.json executed_functions. Vulnerable branch (path inside a zip archive, temp-file
       extraction) not observed: certifi''s bundle is a regular file.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-gc5v-m9x4-r6x2-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 92d16148253de16f31d6a210d4dbbbb7a3beb15b5388916197c94be28b0d5d63
+    result: 'steps: apply with newsletter (error: ConnectionError); requests.utils.extract_zipped_paths
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a CA path inside a zip archive'
 - advisory: GHSA-j8r2-6x86-q33q
   aliases: [CVE-2023-32681, PYSEC-2023-74]
@@ -4181,6 +5035,15 @@ labels:
       a plain-http URL that Nominatim redirects to https, so production follows a redirect through rebuild_proxies.
       Offline the call failed before any response, so it is not observed. This depends on the remote server''s
       redirect. Vulnerable branch (proxy credentials from the environment) not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-j8r2-6x86-q33q-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: c0dd0565d2c846b67b254cc8da5cad8777584f38ee297015283de4d6a0550f96
+    result: 'steps: apply with newsletter (200); requests.sessions.SessionRedirectMixin.rebuild_proxies
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a redirect with an authenticated proxy configured in the environment'
 - advisory: GHSA-29pr-6jr8-q5jm
   aliases: [CVE-2023-28117, PYSEC-2026-920]
@@ -4421,6 +5284,16 @@ labels:
       -> iter_content -> urllib3 HTTPResponse.stream -> read(decode_content=True), which decompresses
       gzip/deflate responses via the fixed decoders. Not observed because the outbound calls fail offline
       (ConnectionError) before a response exists.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-2xpw-w6gg-jr37-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: e9faf796e13ac7eabdd1dade3e4e4e6197e70d1a8c640f4a359fa2bb384ca53c
+    result: 'steps: apply with newsletter (200); urllib3.response.HTTPResponse.stream, urllib3.response.HTTPResponse.read,
+      urllib3.response.GzipDecoder.decompress, urllib3.response.DeflateDecoder.decompress ran. Agrees:
+      reachable.'
   note: 'vulnerable branch not observed: a highly compressed response body'
 - advisory: GHSA-34jh-p97f-mpxf
   aliases: [CVE-2024-37891, PYSEC-2026-1995]
@@ -4473,6 +5346,15 @@ labels:
       (the only urllib3 user on production paths; httplib2, python_http_client and the unconfigured boto
       do not use these branches) calls urlopen with redirect=False and Retry(0, read=False), and Retry.is_retry
       is then False (no status_forcelist; total=0). Not in observations either.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-38jv-5279-wg99-negative.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 51e9263ff78fd940960ecf3c81270b7a799a48517ac4a46d8f2ce5190b3964f0
+    result: 'steps: apply with newsletter (200); none of urllib3.response.HTTPResponse.drain_conn ran
+      or loaded. Agrees: not-reachable.'
 - advisory: GHSA-g4mx-q9vg-27p4
   aliases: [CVE-2023-45803, PYSEC-2023-212]
   package: urllib3
@@ -4498,6 +5380,15 @@ labels:
       workload''s apply/organize steps ran urllib3.connectionpool.HTTPConnectionPool.urlopen (workload.json
       executed_functions). Vulnerable branch not reached: requests passes redirect=False (requests/adapters.py:444)
       and handles redirects itself.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-g4mx-q9vg-27p4-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 23ce709db96ff2aacb6e47e929190af23ebf0156ba821a84ab97c13f3b52eca5
+    result: 'steps: apply with newsletter (200); urllib3.connectionpool.HTTPConnectionPool.urlopen ran.
+      Agrees: reachable.'
   note: 'vulnerable branch not observed: a 303 redirect followed by urllib3 itself (requests passes redirect=False)'
 - advisory: GHSA-gm62-xv2j-4w53
   aliases: [CVE-2025-66418, PYSEC-2026-1998]
@@ -4523,6 +5414,14 @@ labels:
       Nominatim over plain HTTP in core/utils.py), HTTPResponse._init_decoder builds a MultiDecoder whenever
       the server''s Content-Encoding contains a comma, with an unbounded chain. The input is server/MITM
       controlled (Nominatim is http://). Not observed: the calls fail offline.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-gm62-xv2j-4w53-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 60cc99a03125ac85837494614c9a9b10694506a927f287a92f4edec46e11b513
+    result: 'steps: apply with newsletter (200); urllib3.response.MultiDecoder.__init__ ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a response with many chained encodings'
 - advisory: GHSA-pq67-6m6q-mj2v
   aliases: [CVE-2025-50181, PYSEC-2026-1999]
@@ -4549,6 +5448,15 @@ labels:
       and is in workload.json executed_functions (apply and organize steps). Vulnerable branch not observed:
       requests passes no retries to PoolManager and never calls PoolManager.urlopen; only sentry_sdk (SENTRY_DSN
       set) calls urlopen, also without retries.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-pq67-6m6q-mj2v-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 9204417b00ddc1c53b5795fe8d34ae3ad4008b467e3c025e8c3d9a3490eefd37
+    result: 'steps: apply with newsletter (200); urllib3.poolmanager.PoolManager.__init__ ran. Agrees:
+      reachable.'
   note: 'vulnerable branch not observed: retries disabled on the PoolManager'
 - advisory: GHSA-q2q7-5pp4-w6pg
   aliases: [CVE-2021-33503, PYSEC-2021-108]
@@ -4574,6 +5482,14 @@ labels:
       (introduced by 5b047b645f, in 1.25.4); the rpartition fix 2d4a3fee6d arrived in 1.26.5. urllib3.util.url.parse_url
       is in workload executed_functions (the Mailchimp and Nominatim requests made by the apply and organize
       steps). Vulnerable branch not observed: a URL with many ''@'' (e.g. from a redirect Location).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-q2q7-5pp4-w6pg-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: c408c2984810b3e6f246877f7cf3babb87cc948734f7cd076bff5cd1e09572c8
+    result: 'steps: apply with newsletter (200); urllib3.util.url.parse_url ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a URL authority with many @ characters'
 - advisory: GHSA-qccp-gfcp-xxvc
   aliases: [CVE-2026-44431, PYSEC-2026-141]
@@ -4601,6 +5517,15 @@ labels:
       without it. HTTPConnectionPool.urlopen ran in the workload via requests (workload.json executed_functions).
       Vulnerable branch not reached: it needs a ProxyManager pool with redirects enabled, while requests
       uses no proxy here and passes redirect=False.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-qccp-gfcp-xxvc-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: 45a3ed8ae4ee11aa501a157e0d0efa8dd31303eeec32d726a73a5cdacacb3efa
+    result: 'steps: apply with newsletter (200); urllib3.connectionpool.HTTPConnectionPool.urlopen ran.
+      Agrees: reachable.'
   note: 'vulnerable branch not observed: a redirect through a proxy followed by urllib3 itself'
 - advisory: GHSA-v845-jxx5-vc9f
   aliases: [CVE-2023-43804, PYSEC-2023-192]
@@ -4653,6 +5578,15 @@ labels:
       and the organize form''s geocoding over plain http to nominatim (core/utils.py get_coordinates_for_city
       via organize/models.py), where a network attacker can answer chunked. Not observed: offline requests
       failed at connect.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/djangogirls/probes/ghsa-vxq7-64xx-v4gw-poc.json
+      image_id: sha256:c6284a324140be358c8f63987ea2b0914e146536223bad1c840deb5e3f209454
+      workload_sha256: a7d2732271b47ae7d20b321eb613ce895be53c2743461f27d674276b5c5cc54f
+    result: 'steps: apply with newsletter (200); urllib3.response.HTTPResponse.read_chunked, urllib3.response.HTTPResponse._update_chunk_length
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a malformed chunk length'
 - advisory: GHSA-rpj2-4hq8-938g
   aliases: []
