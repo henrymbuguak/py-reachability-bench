@@ -441,6 +441,10 @@ projects:
     role: held-out
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [Pipfile.lock]
+    also_installs:
+      packages: [mysqlclient, cx-Oracle]
+      os: [libopenjp2-7, libjpeg-turbo-progs, libjpeg62-turbo-dev, libtiff5-dev, libxcb1]
+      source: "Dockerfile.autobuild (python:3.7-slim-buster): pip install --user mysqlclient cx-Oracle (unpinned) in its build stage, copied into the image; apt-get installs the Pillow dependencies listed in os. Left out: nginx (not Python) and pwgen (docker/scripts/gen_key.sh), and gcc and default-libmysqlclient-dev (build only; the full image has them)."
     settings: pinry.settings.development # set by manage.py; wsgi.py sets none, and the Docker image uses pinry.settings.docker
   - name: aswan
     repo: https://github.com/momosecurity/aswan
@@ -477,6 +481,10 @@ projects:
     role: held-out
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [requirements.txt]
+    also_installs:
+      packages: [lxml==4.6.3, pysaml2==6.5.1, python-ldap==3.3.1]
+      os: [libldap2-dev, libsasl2-dev, libxmlsec1-dev, xmlsec1]
+      source: "Dockerfile (python:3.8-alpine): pip install -r requirements.txt, then -r requirements-ci.txt (the packages list, as pinned there), then pip install . (the project itself, which the harness does not install). apk's openldap-dev and xmlsec-dev mapped to libldap2-dev, libsasl2-dev (python-ldap's build), libxmlsec1-dev and xmlsec1 (the binary pysaml2 runs). Left out: bash, build-base, libffi-dev, openssl-dev, postgresql-dev, python3-dev (build tools the full image has)."
     settings: null
   - name: bookwyrm
     repo: https://github.com/bookwyrm-social/bookwyrm
@@ -501,6 +509,9 @@ projects:
     role: held-out
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [Pipfile.lock]
+    also_installs:
+      os: [ffmpeg, libmariadb3]
+      source: "Dockerfile (debian:buster-slim): downloads a static ffmpeg 4.3.2 build (tubesync.sfo2.digitaloceanspaces.com), which youtube-dl runs to merge separate video and audio downloads; mapped to buster's ffmpeg package (4.1, as no package of that build exists). apt-get installs libmariadb3 (mysqlclient's runtime library). Left out: s6-overlay (the process supervisor, not Python), nginx-light, and gcc, make, python3-dev and default-libmysqlclient-dev (build only; the full image has them)."
     settings: tubesync.settings # manage.py lives in tubesync/
   - name: indico
     repo: https://github.com/indico/indico
@@ -513,6 +524,7 @@ projects:
     role: held-out
     python: {version: "3.9", source: selection/log.yaml}
     requirements: [requirements.txt]
+    also_installs: {packages: [uwsgi], source: "docs/source/installation/production (Debian and CentOS, nginx and Apache): pip install uwsgi (unpinned) beside indico, and uWSGI serves indico/web/indico.wsgi"}
     settings: null
   - name: django-crm
     repo: https://github.com/Django-CRM/Django-CRM
