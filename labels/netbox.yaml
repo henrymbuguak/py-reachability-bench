@@ -37,6 +37,16 @@ labels:
       then uses DEFAULT_CA_BUNDLE_PATH = requests.certs.where() = certifi.where() for https payload URLs.
       process_webhook, HTTPAdapter.send and cert_verify are in workload.json executed_functions. Holds
       for https webhooks without ca_file_path.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-248v-346w-9cwc-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 3406e9cebd43dcafca4d2714a0ddb03b839d21e3c56f8ff7b817b7ca2e2fc572
+    result: 'api create extras/webhooks (201), api create extras/webhooks (201), api create extras/webhooks
+      (201), api create dcim/sites (201): requests handed urllib3 certifi''s bundle (/usr/local/lib/python3.6/site-packages/certifi/cacert.pem)
+      for the https webhook, and the bundle holds GLOBALTRUST. Agrees: reachable.'
 - advisory: GHSA-43fp-rhv2-5gv8
   aliases: [CVE-2022-23491, PYSEC-2022-42986]
   package: certifi
@@ -66,6 +76,16 @@ labels:
       and cert_verify, but against an http:// URL, so TLS verification itself was not observed; config:
       webhook payload_url https with default ssl_verification/ca_file_path (the RELEASE_CHECK_URL path
       is another, off by default).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-43fp-rhv2-5gv8-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 9c6554dd4cd9ff504460cb1fe8b6eddce27af762448f121e8ec18069af37a5cf
+    result: 'api create extras/webhooks (201), api create extras/webhooks (201), api create extras/webhooks
+      (201), api create dcim/sites (201): requests handed urllib3 certifi''s bundle (/usr/local/lib/python3.6/site-packages/certifi/cacert.pem)
+      for the https webhook, and the bundle holds TrustCor. Agrees: reachable.'
 - advisory: GHSA-6q48-6c7w-9gw2
   aliases: [PYSEC-2026-4320]
   package: certifi
@@ -93,6 +113,16 @@ labels:
       worker, contrib/netbox-rq.service) sends via requests.Session with session.verify = webhook.ssl_verification
       (default True), so for an https payload_url requests.adapters.HTTPAdapter.cert_verify uses DEFAULT_CA_BUNDLE_PATH
       = certifi.where(). The workload''s webhook used http:// and failed offline, so this rests on code-path.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-6q48-6c7w-9gw2-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 667cdc48803e57c2d0f1f89117ebb7db664b5458ab5a1563b60de9779c1fae0c
+    result: 'api create extras/webhooks (201), api create extras/webhooks (201), api create extras/webhooks
+      (201), api create dcim/sites (201): requests handed urllib3 certifi''s bundle (/usr/local/lib/python3.6/site-packages/certifi/cacert.pem)
+      for the https webhook, and the bundle holds emSign ECC Root CA - G3. Agrees: reachable.'
 - advisory: GHSA-xqr8-7jwr-rhp7
   aliases: [CVE-2023-37920, PYSEC-2023-135]
   package: certifi
@@ -121,6 +151,16 @@ labels:
       (observed in workload executed_functions) uses DEFAULT_CA_BUNDLE_PATH = certifi.where() for any
       https payload_url. The workload''s webhook URL is http, so TLS verification against the file was
       not itself observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-xqr8-7jwr-rhp7-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: f7e932ad05b646352d7ec1ab1faa8f9498b6371d5e128ea2a8c6cd3939544178
+    result: 'api create extras/webhooks (201), api create extras/webhooks (201), api create extras/webhooks
+      (201), api create dcim/sites (201): requests handed urllib3 certifi''s bundle (/usr/local/lib/python3.6/site-packages/certifi/cacert.pem)
+      for the https webhook, and the bundle holds E-Tugra. Agrees: reachable.'
 - advisory: GHSA-2gwj-7jmv-h26r
   aliases: [BIT-django-2022-28346, CVE-2022-28346, PYSEC-2022-190]
   package: django
@@ -142,6 +182,18 @@ labels:
       (and join_parent_model). All three are in workload.json executed_functions (NetBox''s views/querysets
       use annotate() and extra() heavily). Vulnerable branch not observed: alias names in NetBox are code-defined,
       never crafted kwargs from users.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-2gwj-7jmv-h26r-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: de908c55226e05f12067965eaca7f249cfa48a8e5ea15c85d56ca69146f1ab45
+    result: 'steps: api create dcim/sites (201), api create ipam/prefixes (201), api create ipam/ip-addresses
+      (201), GET /dcim/sites/ (200), GET /dcim/regions/ (200), GET /dcim/devices/ (200), GET /dcim/interfaces/
+      (200), GET /ipam/prefixes/ (200), GET /ipam/ip-addresses/ (200), GET /api/dcim/sites/ (200), GET
+      /api/dcim/regions/ (200), GET /api/ipam/prefixes/ (200); django.db.models.sql.query.Query.add_annotation,
+      django.db.models.sql.query.Query.add_extra ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a dict from the request expanded as **kwargs into annotate(),
     aggregate() or extra()'
 - advisory: GHSA-2hrw-hx67-34x6
@@ -164,6 +216,15 @@ labels:
       _load_post_and_files and response_for_exception, all present in Django 3.2.3. All three are in workload.json
       executed_functions: multipart POSTs (the image-attachment upload steps and form posts) ran MultiPartParser.parse
       via HttpRequest._load_post_and_files. Vulnerable branch (very many parts) not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-2hrw-hx67-34x6-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 12953dc56cb3fd5df31450c4e940cb8d49475914bce7ed1a6b565f66bd7bb5b2
+    result: 'steps: api create dcim/sites (201), image attachment (302); django.http.multipartparser.MultiPartParser.parse
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a body with very many file parts'
 - advisory: GHSA-3h9f-r86x-qvjx
   aliases: [BIT-django-2026-48588, CVE-2026-48588, PYSEC-2026-2090]
@@ -253,6 +314,15 @@ labels:
       handling loop), which exists in 3.2.3. MultiPartParser.parse is in workload.json executed_functions,
       run by the image-attachment upload steps (multipart/form-data POSTs through the extras image-attachment
       form). The crafted input that loops was not sent (vulnerable branch not observed).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-6cw3-g6wv-c2xv-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: e7927adad3d84e89de93258e4bd33dee8fe23a3c7cd0c26762f3af4d35c86470
+    result: 'steps: api create dcim/sites (201), image attachment (302); django.http.multipartparser.MultiPartParser.parse
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a crafted base64 part that never ends'
 - advisory: GHSA-6w2r-r2m5-xq5w
   aliases: [BIT-django-2025-57833, CVE-2025-57833, PYSEC-2025-105]
@@ -295,6 +365,15 @@ labels:
       which the installed 3.2.3 has. django.core.handlers.wsgi.get_path_info calls it for every request''s
       PATH_INFO, and workload.json executed_functions holds django.utils.encoding.repercent_broken_unicode
       (and get_path_info). Vulnerable branch not observed: a path with many invalid UTF-8 octets.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-7h4p-27mh-hmrw-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 5d9955e6469bc5fb5922ffe3d1faa2000a480e2ad9fc230fd29f2740bf8888c8
+    result: 'steps: login (302), broken utf-8 path (404); django.utils.encoding.repercent_broken_unicode
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a long run of invalid UTF-8 in a URI'
 - advisory: GHSA-7xr5-9hcq-chf9
   aliases: [BIT-django-2025-48432, CVE-2025-48432, PYSEC-2025-47]
@@ -316,6 +395,14 @@ labels:
       which the request handler calls for every 4xx/5xx response. django.utils.log.log_response is in
       workload.json executed_functions (e.g. the 404/403 steps). The installed 3.2.3 log_response passes
       arguments to the logger unescaped.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-7xr5-9hcq-chf9-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 8033a26b9144a6d6cc9f24acc86de6ca934ae66922d536097223dec25652465d
+    result: 'steps: not found (404); django.utils.log.log_response ran. Agrees: reachable.'
   note: 'records disagree: GHSA-7xr5-9hcq-chf9 include 3.2.3; PYSEC-2025-47 do not; vulnerable branch
     not observed: a request path containing CR/LF'
 - advisory: GHSA-8c5j-9r9f-c6w8
@@ -339,6 +426,15 @@ labels:
       handler (django.utils.log.AdminEmailHandler.emit, observed, DEBUG=False), whose ExceptionReporter.get_traceback_text
       renders technical_500.txt with ''|dictsort:0''. The key there is a template constant, so the crafted-key
       branch is not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-8c5j-9r9f-c6w8-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 4a60e7f1f7063193e81c4fbf6fb344ef01d11965e31e522c7f303bbf945886a6
+    result: 'steps: disallowed host (400); django.template.defaultfilters.dictsort, django.template.defaultfilters._property_resolver
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a sort key from the request'
 - advisory: GHSA-8cjm-8mp7-r2xf
   aliases: [BIT-django-2026-8404, CVE-2026-8404, PYSEC-2026-201]
@@ -381,6 +477,18 @@ labels:
       4971a9afe5, ''Fixed #18119 -- Added a DomainNameValidator validator'', first in 5.1a1). The installed
       django/core/validators.py (3.2.3) contains no DomainNameValidator and has no equivalent domain-name
       validator class, so the vulnerable code is not installed.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-8qcx-xf44-272x-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: c5e6a4efc4e5c2997c42afcac20650ce708bdbfb987cce1d1870f7bfe033380d
+    result: 'steps: api create dcim/sites (201), GET / (200), GET /dcim/sites/ (200), GET /dcim/sites/1/
+      (200), GET /dcim/devices/ (200), GET /ipam/prefixes/ (200), GET /extras/journal-entries/ (200),
+      GET /user/profile/ (200), GET /search/?q=probe (200), GET /api/ (200), GET /api/dcim/sites/ (200),
+      GET /api/status/ (200), api create dcim/sites (201), api create circuits/providers (201); none of
+      django.core.validators.DomainNameValidator.__init__ ran or loaded. Agrees: not-reachable.'
   note: 'records disagree: GHSA-8qcx-xf44-272x include 3.2.3; PYSEC-2026-2092 do not'
 - advisory: GHSA-8x94-hmjh-97hq
   aliases: [BIT-django-2022-36359, CVE-2022-36359, PYSEC-2022-245]
@@ -405,6 +513,15 @@ labels:
       FileResponse._set_streaming_content calls self.set_headers(filelike), which builds Content-Disposition
       from the file name (site/django/http/response.py:453-492). Every request for an uploaded image attachment
       under /media/ runs it. Not observed: the workload never fetched /media/.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-8x94-hmjh-97hq-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: b0b54980ee5bf793541824c955f0bf03750d275b1b9b66750d24a07084915e7b
+    result: 'steps: api create dcim/sites (201), image attachment (302), media /media/image-attachments/site_1_probe.png
+      (200); django.http.response.FileResponse.set_headers ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a file name taken from the request in Content-Disposition'
 - advisory: GHSA-923m-gv2p-w5qp
   aliases: [BIT-django-2026-48587, CVE-2026-48587, PYSEC-2026-198]
@@ -495,6 +612,18 @@ labels:
       Q.__init__ accepts _connector. django.db.models.query_utils.Q.__init__ is in workload.json executed_functions
       and startup_functions (Q objects in NetBox filtersets/querysets). Vulnerable branch (user-supplied
       _connector via dict expansion) not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-frmv-pr5f-9mcr-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 3b2d17df8b749b6b01ca5a52f20ba18be3c1597139f0add01338d0a8a66f59ae
+    result: 'steps: api create dcim/sites (201), api create ipam/prefixes (201), api create ipam/ip-addresses
+      (201), GET /dcim/sites/ (200), GET /dcim/regions/ (200), GET /dcim/devices/ (200), GET /dcim/interfaces/
+      (200), GET /ipam/prefixes/ (200), GET /ipam/ip-addresses/ (200), GET /api/dcim/sites/ (200), GET
+      /api/dcim/regions/ (200), GET /api/ipam/prefixes/ (200); django.db.models.query_utils.Q.__init__
+      ran. Agrees: reachable.'
   note: 'records disagree: GHSA-frmv-pr5f-9mcr include 3.2.3; PYSEC-2025-108 do not; vulnerable branch
     not observed: a _connector keyword taken from request data'
 - advisory: GHSA-h7pc-vwp9-298g
@@ -518,6 +647,18 @@ labels:
       no caller of get_signed_cookie/set_signed_cookie other than their definitions. Sessions use the
       db backend (or file backend, settings.py:255), and the signed_cookies session backend and messages
       CookieStorage call django.core.signing directly, not these methods. Not observed either.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-h7pc-vwp9-298g-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: f30cc815011cca0589b88638be40b950464429d0c3566c1a00e6123efe48277b
+    result: 'steps: login (302), api create dcim/sites (201), GET / (200), GET /dcim/sites/ (200), GET
+      /dcim/sites/1/ (200), GET /dcim/devices/ (200), GET /ipam/prefixes/ (200), GET /extras/journal-entries/
+      (200), GET /user/profile/ (200), GET /search/?q=probe (200), GET /api/ (200), GET /api/dcim/sites/
+      (200), GET /api/status/ (200), logout (302); none of django.http.request.HttpRequest.get_signed_cookie,
+      django.http.response.HttpResponseBase.set_signed_cookie ran or loaded. Agrees: not-reachable.'
   note: 'records disagree: GHSA-h7pc-vwp9-298g include 3.2.3; PYSEC-2026-199 do not'
 - advisory: GHSA-h8gc-pgj2-vjm3
   aliases: [BIT-django-2023-43665, CVE-2023-43665, PYSEC-2023-226]
@@ -539,6 +680,15 @@ labels:
       .words and .chars, plus django.template.defaultfilters.truncatewords_html. The call comes from extras/tables.py:110
       (journal entry comments column: render_markdown|truncatewords_html:50), rendered on the journal
       pages the workload visits through the test client.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-h8gc-pgj2-vjm3-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: ebde057e2f53ae1133858022159aeea8ecad976f9008f8166b0ac930da73d54f
+    result: 'steps: api create dcim/sites (201), api create extras/journal-entries (201), site journal
+      (200), journal entries (200); django.utils.text.Truncator._truncate_html ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: deeply nested or unclosed HTML'
 - advisory: GHSA-jh3w-4vvf-mjgr
   aliases: [BIT-django-2023-36053, CVE-2023-36053, PYSEC-2023-100]
@@ -564,6 +714,15 @@ labels:
       value; Provider.portal_url (circuits/models.py:48, circuits/forms.py:80) and LaxURLField (EnhancedURLValidator
       subclass without its own __call__) run URLValidator.__call__. Only the validators'' __init__ were
       observed; the workload sent no email/URL values.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-jh3w-4vvf-mjgr-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 8c5dadf298e99aee88394f6d92cb78775b9e5b16d48cf9e7462bca3d63e8ecb6
+    result: 'steps: api create dcim/sites (201), api create circuits/providers (201); django.core.validators.EmailValidator.__call__,
+      django.core.validators.URLValidator.__call__ ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a very long domain label'
 - advisory: GHSA-jrh2-hc4r-7jwx
   aliases: [BIT-django-2021-45452, CVE-2021-45452, PYSEC-2022-3]
@@ -587,6 +746,16 @@ labels:
       are all in workload.json executed_functions, from the image attachment upload steps (extras ImageAttachment.image,
       upload_to extras.utils.image_upload). Vulnerable branch (a crafted name with path components passed
       directly to save()) not observed; NetBox builds the name itself.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-jrh2-hc4r-7jwx-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 00c14ce4bffd07a77e8a3692251756b83a47045a2ce5b256cd665f5659f0e94e
+    result: 'steps: api create dcim/sites (201), image attachment (302); django.core.files.storage.Storage.save,
+      django.core.files.storage.Storage.get_available_name, django.core.files.storage.Storage.generate_filename,
+      django.core.files.storage.FileSystemStorage._save ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a file name with path elements'
 - advisory: GHSA-p64x-8rxx-wf6q
   aliases: [BIT-django-2022-34265, CVE-2022-34265, PYSEC-2022-213]
@@ -635,6 +804,15 @@ labels:
       which subclasses URLValidator and embeds the same ipv4_re. Only URLValidator.__init__ was observed
       because the workload''s provider had no portal_url. validate_ipv4_address is reached only through
       ipam.formfields.IPAddressFormField, which is used by custom-script IPAddressVar.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-p99v-5w3c-jqq9-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: cbf18eebaf00c32e5b61e0be263d8af36b3820e7618d055b7bf5c7ecfc5ca99f
+    result: 'steps: api create dcim/sites (201); django.core.validators.validate_ipv4_address ran. Agrees:
+      reachable.'
   note: 'vulnerable branch not observed: an IPv4 literal with leading zeros'
 - advisory: GHSA-q238-5cxm-5c9h
   aliases: [BIT-django-2026-15830, CVE-2026-15830, PYSEC-2026-3717]
@@ -702,6 +880,14 @@ labels:
       subclass). The slowness is Windows-specific and the image is linux/amd64, so the DoS branch is not
       reproducible here (note: platform Windows-only impact), but the vulnerable function runs on the
       login path.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-qmf9-6jqf-j8fq-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: e1f82946d600690db55d2ea8032aa8073d9b7d127eb57683829a20ecd1932dac
+    result: 'steps: login (302); django.contrib.auth.forms.UsernameField.to_python ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: the slow NFKC normalization is Windows-only'
 - advisory: GHSA-qrw5-5h28-6cmg
   aliases: [BIT-django-2022-41323, CVE-2022-41323, PYSEC-2022-304]
@@ -744,6 +930,15 @@ labels:
       holds django.http.response.HttpResponseRedirectBase.__init__. Note: the slow NFKC normalization
       is Windows-specific and this deployment is linux/amd64; vulnerable branch (a huge Unicode redirect
       target on Windows) not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-qw25-v68c-qjf3-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 9c85ad05eef1f0800ef89ed41b0b1c1c90f064f558d7fcc95bd6cef8bbc69548
+    result: 'steps: profile redirect (302), login (302); django.http.response.HttpResponseRedirectBase.__init__
+      ran. Agrees: reachable.'
   note: 'records disagree: GHSA-qw25-v68c-qjf3 include 3.2.3; PYSEC-2025-107 do not; vulnerable branch
     not observed: the slow NFKC normalization is Windows-only'
 - advisory: GHSA-r3xc-prgr-mg9p
@@ -766,6 +961,15 @@ labels:
       are in workload.json executed_functions from the image attachment form POSTs (/dcim/sites/<pk>/images/add/).
       The fix changes FileInput.value_from_datadict to handle multiple files; vulnerable branch (multiple
       files on one field) not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-r3xc-prgr-mg9p-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: b292d2c566aeddc46b592d9eb2fa59bd9ee2c7c57b01ddd872f85d26c0e152ad
+    result: 'steps: api create dcim/sites (201), image attachment (302); django.forms.widgets.FileInput.value_from_datadict
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: several files posted under the one field name'
 - advisory: GHSA-rrqc-c2jx-6jgv
   aliases: [BIT-django-2024-45231, CVE-2024-45231, PYSEC-2026-1297]
@@ -808,6 +1012,15 @@ labels:
     result: 'agrees: reachable (observed). workload.json executed_functions contains django.urls.resolvers.RegexPattern.match
       and _route_to_regex, and _route_to_regex is also in startup_functions. Every request NetBox serves
       is resolved through these. The trailing-newline URL itself was not sent.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-v6rh-hp5x-86rv-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 5b28094be7f8c34b905da1cca08fae387315c0618962f10d57aeebf37634e356
+    result: 'steps: api root (200), sites (200); django.urls.resolvers.RegexPattern.match, django.urls.resolvers._route_to_regex
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a path ending in a newline, behind an upstream path-based access
     control'
 - advisory: GHSA-vm8q-m57g-pff3
@@ -831,6 +1044,15 @@ labels:
       comments with `render_markdown|truncatewords_html:50` (extras/tables.py:110), and workload.json
       executed_functions holds django.template.defaultfilters.truncatewords_html, django.utils.text.Truncator.words
       and Truncator._truncate_html. Vulnerable branch not observed: text with long runs of ''<''.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-vm8q-m57g-pff3-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 2ab4190b99531e88477fd1232fbf2f7dc76d3577ce97d2c99ac9a025f5e6d85f
+    result: 'steps: api create dcim/sites (201), api create extras/journal-entries (201), site journal
+      (200), journal entries (200); django.utils.text.Truncator._truncate_html ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: very long or malformed HTML'
 - advisory: GHSA-w24h-v9qh-8gxj
   aliases: [BIT-django-2022-28347, CVE-2022-28347, PYSEC-2022-191]
@@ -893,6 +1115,15 @@ labels:
     result: 'agrees: reachable (observed). Query.add_ordering is in workload.json executed_functions and
       startup_functions, and in sweep.json. It runs for every ordered queryset in the list views and the
       API. The injection branch, an order_by name containing ''.'', was not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-xpfp-f569-q3p2-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 9d7ac1a9476eaac61772ee71cfc54362c22eea5a8679db21a546146c0f1f703e
+    result: 'steps: api create dcim/sites (201), sites sorted (200), api sites ordered (200); django.db.models.sql.query.Query.add_ordering
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a dotted ''table.column'' order_by from the request'
 - advisory: GHSA-xxj9-f6rv-m3x4
   aliases: [BIT-django-2024-24680, CVE-2024-24680, PYSEC-2024-28]
@@ -915,6 +1146,15 @@ labels:
       applies `|intcomma` to ipv4_total/ipv6_total. workload.json executed_functions holds django.contrib.humanize.templatetags.humanize.intcomma,
       the function the fix changes. Vulnerable branch not observed: a very long numeric string (here the
       input is computed integers).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-xxj9-f6rv-m3x4-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: acbfbf880824015647c76b86bf019d23b99d896f78e1d4f75969a96a14649df5
+    result: 'steps: api create ipam/rirs (201), api create ipam/aggregates (201), aggregates (200); django.contrib.humanize.templatetags.humanize.intcomma
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a very long number string'
 - advisory: GHSA-2m8g-3cmr-wg3w
   aliases: [CVE-2026-73228, PYSEC-2026-3827]
@@ -936,6 +1176,14 @@ labels:
       every REST API POST/PUT/PATCH (the workload''s API create/update/bulk steps) reaches request.data
       -> Request._load_data_and_files -> _parse, which streams the body to JSONParser without DATA_UPLOAD_MAX_MEMORY_SIZE.
       The fix changes _parse in 3.12.4''s successor; the installed 3.12.4 has the same function.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-2m8g-3cmr-wg3w-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: e9db995dde96578a930920bd0fb356c2e301df7d38864e8b07f087ee040db7c1
+    result: 'steps: api create dcim/sites (201); rest_framework.request.Request._parse ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a body larger than DATA_UPLOAD_MAX_MEMORY_SIZE'
 - advisory: GHSA-33wh-fxxf-88vv
   aliases: [CVE-2026-114138]
@@ -958,6 +1206,15 @@ labels:
       executed_functions: every REST API request (the ''api create ...'' steps) goes through DefaultContentNegotiation.select_renderer/get_accept_list
       and _MediaType parsing (NetBox keeps DRF''s default content negotiation). The large crafted Accept
       header was not sent (vulnerable branch not observed). The endpoint needs no auth to reach negotiation.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-33wh-fxxf-88vv-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 9f27ae48643478726245d0946063d57790f8f87a373d1a4af93cb71a01636206
+    result: 'steps: api sites json (200), api sites any (200); rest_framework.negotiation.DefaultContentNegotiation.select_renderer,
+      rest_framework.negotiation.DefaultContentNegotiation.get_accept_list ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: an Accept header with many large quoted parameters'
 - advisory: GHSA-3547-9m27-7rxg
   aliases: [CVE-2026-114136]
@@ -978,6 +1235,15 @@ labels:
     result: 'agrees: reachable (observed). rest_framework.parsers.JSONParser.parse is in workload.json
       executed_functions; every ''api create'' step POSTs JSON to the REST API. The attacker-named codec
       in the Content-Type charset was not sent.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-3547-9m27-7rxg-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: a4d248bc53996d626e8eec85b4f263d2913dd8bda0a144f9224b11ac80f74a5f
+    result: 'steps: api create dcim/sites (201); rest_framework.parsers.JSONParser.parse ran. Agrees:
+      reachable.'
   note: 'vulnerable branch not observed: a compression codec named as the charset'
 - advisory: GHSA-g47c-3xmw-q6m2
   aliases: [CVE-2026-73229, PYSEC-2026-3828]
@@ -1025,6 +1291,15 @@ labels:
       179 applies {{ val|break_long_headers|urlize }} to every response header. Any browser (Accept: text/html)
       GET of /api/... renders it. Not observed: the workload''s API steps request JSON, so only the module
       load is recorded.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-gw84-84pc-xp82-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: fa3f96700e38cd45a1c27e35265e6d436a79344302e1a072e01e9ea02393f7a6
+    result: 'steps: browsable api (200); rest_framework.templatetags.rest_framework.break_long_headers
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a long response header carrying markup'
 - advisory: GHSA-xw6w-gcfp-cf8m
   aliases: [CVE-2026-114137]
@@ -1074,6 +1349,16 @@ labels:
       -> Message.parse_headers -> set_body_reader, which choose the Transfer-Encoding/Content-Length body
       reader. The workload''s server processes loaded gunicorn.http.message and answered the ''via server''
       requests (200/302/404). Server processes are recorded by module only, so the evidence is code-path.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-hc5x-x2vx-497g-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: dc917dfd349b6bd11b1a7997ffba74b1ec7694a927d0e643987409e7273828eb
+    result: 'steps: server gunicorn --pythonpath (started), via server GET / (200), via server GET /login/
+      (200), via server GET /api/ (200), via server GET /dcim/sites/ (302), via server GET /login/?next=/dcim/sites/
+      (200); server processes loaded gunicorn.http.message. Agrees: reachable.'
   note: 'vulnerable branch not observed: a Transfer-Encoding header gunicorn should reject'
 - advisory: GHSA-w3h3-4rj7-4ph4
   aliases: [CVE-2024-1135, PYSEC-2026-1434]
@@ -1101,6 +1386,16 @@ labels:
       installed set_body_reader treats any Transfer-Encoding value ''chunked'' as chunked without rejecting
       conflicting/duplicate TE (message.py:133-135). The workload''s gunicorn processes loaded gunicorn.http.message/body/parser
       and gunicorn.workers.gthread (server processes are recorded by module only).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-w3h3-4rj7-4ph4-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 9db11da38af47c000caefa7af5dca03c8bb53a097c2ba432ea38ef61c69024a6
+    result: 'steps: server gunicorn --pythonpath (started), via server GET / (200), via server GET /login/
+      (200), via server GET /api/ (200), via server GET /dcim/sites/ (302), via server GET /login/?next=/dcim/sites/
+      (200); server processes loaded gunicorn.http.message. Agrees: reachable.'
   note: 'vulnerable branch not observed: conflicting Transfer-Encoding headers'
 - advisory: GHSA-65pc-fj4g-8rjx
   aliases: [CVE-2026-45409, PYSEC-2026-215]
@@ -1128,6 +1423,16 @@ labels:
       for a non-ASCII host. payload_url is a plain CharField (extras/models/models.py:68) set by users
       through UI/API. Only runs for webhooks whose URL host is non-ASCII; not observed (the workload''s
       webhook host is ASCII).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-65pc-fj4g-8rjx-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 229e9b78ee2d56f13dc8a7c4033b271382098ed33178a82c3fa60aee8b760f8d
+    result: 'steps: api create extras/webhooks (201), api create extras/webhooks (201), api create extras/webhooks
+      (201), api create dcim/sites (201), manage.py rqworker --burst (ok); idna.core.encode ran. Agrees:
+      reachable.'
   note: 'vulnerable branch not observed: a webhook URL with a crafted non-ASCII host'
 - advisory: GHSA-jjg7-2v4v-x38h
   aliases: [CVE-2024-3651, PYSEC-2024-60]
@@ -1156,6 +1461,16 @@ labels:
       -> alabel -> check_label -> valid_contextj for ZWJ/ZWNJ code points. payload_url is a free CharField(max_length=500)
       set by any user with webhook-add permission. Note: needs a webhook URL whose host contains joiner
       characters; not observed (workload URL is ASCII).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-jjg7-2v4v-x38h-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 433f3911feaec13ed370f0c3245cf72d6a7a9531f5072f263007016ce0036ad9
+    result: 'steps: api create extras/webhooks (201), api create extras/webhooks (201), api create extras/webhooks
+      (201), api create dcim/sites (201), manage.py rqworker --burst (ok); idna.core.check_label ran.
+      Agrees: reachable.'
   note: 'vulnerable branch not observed: a webhook URL with a crafted non-ASCII host'
 - advisory: GHSA-cpwx-vrp4-4pq7
   aliases: [CVE-2025-27516, PYSEC-2026-1471]
@@ -1182,6 +1497,15 @@ labels:
       the fixed branch (environment.sandboxed / is_safe_attribute) can never apply. The sandbox breakout
       is moot because these templates are already unsandboxed. do_attr was not observed because the workload''s
       export template does not use |attr.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-cpwx-vrp4-4pq7-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 1b117d71ee2b1a51d8410e73f81879957b8fabd3cbf8756301adbf5d824e3e92
+    result: 'steps: api create dcim/sites (201), api create extras/export-templates (201), export sites
+      (200); jinja2.filters.do_attr ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: the sandbox check, which a plain Environment does not apply'
 - advisory: GHSA-gmj6-6f8f-6699
   aliases: [CVE-2024-56201, PYSEC-2026-1472]
@@ -1208,6 +1532,15 @@ labels:
       containing `{% from ... import ... %}` makes the compiler run CodeGenerator.visit_FromImport, unchanged
       in 3.0.1. Not observed (the workload''s templates have no from-import). Vulnerable branch not reachable
       as written: from_string gives the template name None, so position() embeds no attacker-chosen filename.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-gmj6-6f8f-6699-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: efd4fdc7c45c77ee2126e3f39ae203b16aa9d1319c7df055362c894dd9d61a6d
+    result: 'steps: api create dcim/sites (201), api create extras/export-templates (201), export sites
+      (200); jinja2.compiler.CodeGenerator.visit_FromImport ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a template filename the attacker chooses; from_string templates
     have none'
 - advisory: GHSA-h5c8-rqwp-cp95
@@ -1235,6 +1568,15 @@ labels:
       executed_functions (the workload''s template used |upper, so jinja2.filters.do_upper ran). do_xmlattr
       runs only when a stored template uses |xmlattr, which any user allowed to edit templates can write;
       not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-h5c8-rqwp-cp95-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: e9d768ed939914b8c373953256fbaf9c94f0b60cfac039a9362d16ea9154e034
+    result: 'steps: api create dcim/sites (201), api create extras/export-templates (201), export sites
+      (200); jinja2.filters.do_xmlattr ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: attribute keys containing spaces'
 - advisory: GHSA-h75v-3vvj-5mfj
   aliases: [CVE-2024-34064, PYSEC-2026-1474]
@@ -1261,6 +1603,15 @@ labels:
       custom links (extras/templatetags/custom_links.py) and webhook body/headers (models.py:154,165).
       A template using ''|xmlattr'' with user-controlled keys therefore runs do_xmlattr (present in 3.0.1).
       Not observed: the workload''s templates don''t use xmlattr.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-h75v-3vvj-5mfj-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 4be5273755b75a7ae216be9704a84c22116de9faae2099a4c72914562e397a87
+    result: 'steps: api create dcim/sites (201), api create extras/export-templates (201), export sites
+      (200); jinja2.filters.do_xmlattr ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: attribute keys containing /, > or ='
 - advisory: GHSA-q2x7-8rv6-6q7h
   aliases: [CVE-2024-56326, PYSEC-2026-1475]
@@ -1310,6 +1661,16 @@ labels:
       calls parse_html_declaration at every ''<!''. strip_tags runs first, but it leaves text such as
       ''<!x'' untouched when there is no ''>'', so the input reaches the parser. md_in_html is not enabled,
       so only the HTMLExtractor variant applies; not observed in the workload (its markdown had no ''<!'').'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-5wmx-573v-2qwq-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: a3fca477366eb86e9f88d20985a843bcabf0e5da45a17480ec81f52198a4d691
+    result: 'steps: api create dcim/sites (201), api create extras/journal-entries (201), site journal
+      (200), journal entries (200); markdown.htmlparser.HTMLExtractor.parse_html_declaration ran. Agrees:
+      reachable.'
   note: 'vulnerable branch not observed: an incomplete markup declaration'
 - advisory: GHSA-22hg-r758-rrw9
   aliases: [BIT-pillow-2026-112390, CVE-2026-112390]
@@ -1346,6 +1707,15 @@ labels:
       forms.ImageField.to_python -> Image.open). Vulnerable branch not observed and not reachable on this
       install: the hang needs a MIC file, and MicImagePlugin needs olefile, which is not installed (MicImagePlugin
       is not in loaded_modules), and nothing reads n_frames.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-22hg-r758-rrw9-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 4d54fede3399cdfa35072a40722b884e152634a074d35f4262c359cc2907d13c
+    result: 'steps: api create dcim/sites (201), image attachment (302), site page (200); PIL.TiffImagePlugin.TiffImageFile._seek,
+      PIL.TiffImagePlugin.TiffImageFile._open ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a MIC container (MicImagePlugin needs olefile, not installed)'
 - advisory: GHSA-254f-3936-288h
   aliases: [BIT-pillow-2026-112391, CVE-2026-112391]
@@ -1395,6 +1765,21 @@ labels:
       returns as soon as Image.open succeeds, before any decoder.decode; NetBox itself never imports PIL.
       ImagingExpand is reached only through Image.filter() with a RankFilter/MedianFilter/MinFilter/MaxFilter
       (entry PIL.ImageFilter.RankFilter.filter). Nothing in NetBox or Django calls Image.filter.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-27h8-gf7j-v5hc-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 11e423d0b0d69f9200e87564c2791a18112156f305dcfcbf55dc996443400c10
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api.png (200), media /media/image-attachments/site_1_ui.png
+      (200), media /media/devicetype-images/plain_NvrdqnH.png (200), media /media/devicetype-images/plain_6hxPUD6.png
+      (200); PIL.Image.Image.filter did not run (for other inputs); judged on the specific functions:
+      none of PIL.ImageFilter.Kernel.__init__, PIL.ImageFilter.BuiltinFilter.filter, PIL.ImageFilter.RankFilter.filter
+      ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.filter'
 - advisory: GHSA-332p-7hrc-92wf
   aliases: [BIT-pillow-2026-112393, CVE-2026-112393]
@@ -1418,6 +1803,20 @@ labels:
       never encodes or saves images: the only Pillow use is Django''s ImageField validation (forms.ImageField.to_python:
       Image.open + verify) and get_image_dimensions (ImageFile.Parser.feed, header parse only), and no
       NetBox module or loaded package calls Image.save. note entry: PIL.TiffImagePlugin._save, PIL.ImageFile._save.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-332p-7hrc-92wf-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 3ea43a5887493bea937d42c4e55f1ecc5dd8be56435e982d41bb9a06e850df39
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api (200), media /media/image-attachments/site_1_ui
+      (200), media /media/devicetype-images/lzw_X58qaa1.tiff (200), media /media/devicetype-images/lzw_u26o3Jk.tiff
+      (200); PIL.Image.Image.save did not run (for other inputs); judged on the specific function: none
+      of PIL.TiffImagePlugin._save ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.save'
 - advisory: GHSA-3f63-hfp8-52jq
   aliases: [BIT-pillow-2023-50447, CVE-2023-50447, PYSEC-2026-457]
@@ -1462,6 +1861,19 @@ labels:
     result: 'agrees: not-reachable (not-importable). PIL.TarIO is a standalone helper. No Pillow plugin
       imports it (grep of site/PIL finds only TarIO.py itself), NetBox does not import PIL, and Django/DRF
       only use PIL.Image and PIL.ImageFile. PIL.TarIO is absent from both observations'' loaded_modules.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-3j72-p6qg-6xp7-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 2e8c6e7550735358b1b26313113644358c7a031324bb269d93f5a5b582353005
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api.png (200), media /media/image-attachments/site_1_ui.png
+      (200), media /media/devicetype-images/plain_3OpvjyM.png (200), media /media/devicetype-images/plain_YsBCW8m.png
+      (200); none of PIL.TarIO.TarIO.__init__, PIL.TarIO ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-44wm-f244-xhp3
   aliases: [BIT-pillow-2024-28219, CVE-2024-28219, PYSEC-2026-1793]
   package: pillow
@@ -1485,6 +1897,19 @@ labels:
       PIL.ImageCms (buildTransform/ImageCmsTransform -> PIL._imagingcms). PIL.ImageCms is in neither observation''s
       loaded_modules. No module in NetBox, Django or the other installed packages imports it; PIL.features
       mentions _imagingcms only for version checks. NetBox''s ImageField handling never does colour management.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-44wm-f244-xhp3-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 366e177913b59d80710951ae7364adb3d04d439693d82be55fc463ac8b04beb8
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api.jpeg (200), media /media/image-attachments/site_1_ui.jpeg
+      (200), media /media/devicetype-images/icc_khUdDKO.jpeg (200), media /media/devicetype-images/icc_pHRYqwi.jpeg
+      (200); none of PIL.ImageCms, PIL._imagingcms ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-4558-3h8r-v8xp
   aliases: [BIT-pillow-2026-112394, CVE-2026-112394, PYSEC-2026-4327]
   package: pillow
@@ -1520,6 +1945,16 @@ labels:
       DeviceType front/rear_image → forms.ImageField: Image.open + verify; get_image_dimensions: ImageFile.Parser.feed
       returns as soon as the header is parsed, before any decoder.decode) never decode PCX or any raw
       data. note entry: PIL.PcxImagePlugin.PcxImageFile._open + PIL.ImageFile.ImageFile.load; PIL.Image.Image.frombytes.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-4558-3h8r-v8xp-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: fd1d7d73239c84b3aae18788b4f42160f100b7b68a6996664461f700d14e4fc8
+    result: 'steps: api create dcim/sites (201), image attachment (302), site page (200); PIL.IcoImagePlugin.IcoFile.frame,
+      PIL.Image.Image.convert, PIL.ImageFile.ImageFile.load ran. The label is unknown; the run does not
+      change it.'
   note: 'entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.Image.convert, PIL.ImageFile.ImageFile.load;
     vulnerable branch not observed: the P;2L and P;4L rawmodes, which no 8.2.0 plugin uses; methods disagree
     (was reachable): unknown'
@@ -1580,6 +2015,21 @@ labels:
       ImageFile.Parser.feed has set p.image, before any decoder.decode call. NetBox never calls load/convert/thumbnail.
       The TIFF steps ran only TiffImageFile._open/_seek/_setup. note entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff,
       PIL.ImageFile.ImageFile.load.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-462x-pgg6-55fp-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 085ba60211248c1288684b2468f872e75e6e4ac609af2e4b2456bf37751dcb5d
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api (200), media /media/image-attachments/site_1_ui
+      (200), media /media/devicetype-images/lzw_yElDiLP.tiff (200), media /media/devicetype-images/lzw_RQkwpvf.tiff
+      (200); PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load did not run
+      (for other inputs); judged on the specific function: none of PIL.TiffImagePlugin.TiffImageFile._load_libtiff
+      ran or loaded; Pillow decoders made: libtiff; fed data: none. Agrees: not-reachable.'
   note: 'entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-4fx9-vc88-q2xc
   aliases: []
@@ -1637,6 +2087,19 @@ labels:
     result: 'agrees: not-reachable (code-path). textwidth is called only for PIL bitmap fonts (PIL.ImageFont.ImageFont.getsize/getmask
       via ImageDraw.text). NetBox never renders text with Pillow (rack elevations use svgwrite), no NetBox
       module imports PIL.ImageFont or PIL.ImageDraw, and neither module is in either observation''s loaded_modules.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-4rm8-3hmm-39fg-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: e07221f5f11f99f9d0f33f71d89964a960d621e47c3a0f0fff267622afde40af
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api.png (200), media /media/image-attachments/site_1_ui.png
+      (200), media /media/devicetype-images/plain_0lRDj5V.png (200), media /media/devicetype-images/plain_dZkSPDZ.png
+      (200); none of PIL.ImageFont, PIL.ImageDraw ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-4x4j-2g7c-83w6
   aliases: [BIT-pillow-2026-55798, CVE-2026-55798, PYSEC-2026-2257]
   package: pillow
@@ -1682,6 +2145,19 @@ labels:
       Nothing in NetBox or its installed packages imports PIL.ImageMorph: NetBox has no PIL import, and
       Django uses only Image.open/verify and ImageFile.Parser. PIL.ImageMorph and PIL._imagingmorph are
       absent from loaded_modules. entry: PIL.ImageMorph.MorphOp.apply.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-58r4-6rv3-gfh8-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 8ff092f9243dfd0510a125cde9134592c4978fad4b82c62039451134a623518b
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api.png (200), media /media/image-attachments/site_1_ui.png
+      (200), media /media/devicetype-images/plain_JhJoY3h.png (200), media /media/devicetype-images/plain_hp1pFD4.png
+      (200); none of PIL.ImageMorph, PIL._imagingmorph ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-5x8w-8jj5-q52h
   aliases: [BIT-pillow-2026-112398, CVE-2026-112398, PYSEC-2026-4330]
   package: pillow
@@ -1718,6 +2194,21 @@ labels:
       is not installed (absent from observations'' packages; FpxImagePlugin is not loaded), and NetBox
       never calls load(), draft() or thumbnail() on a JPEG. The ICO auto-load path decodes only embedded
       PNG or DIB frames.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-5x8w-8jj5-q52h-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: fdc5daa9c0af890d4432db758f053fcdebc80c6905480dadae628ea8e732c773
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api.jpeg (200), media /media/image-attachments/site_1_ui.jpeg
+      (200), media /media/devicetype-images/plain_Y40eGIU.jpeg (200), media /media/devicetype-images/plain_ohiZUZF.jpeg
+      (200); PIL.JpegImagePlugin.JpegImageFile._open ran (for other inputs); judged on the specific function:
+      none of PIL.JpegImagePlugin.JpegImageFile.load_read ran or loaded; Pillow decoders made: none; fed
+      data: none. Agrees: not-reachable.'
   note: 'entry: PIL.JpegImagePlugin.JpegImageFile._open, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-5x94-69rx-g8h2
   aliases: [BIT-pillow-2026-54060, CVE-2026-54060, PYSEC-2026-2254]
@@ -1776,6 +2267,15 @@ labels:
       advisory text names PngImageFile._seek (8.2.0 PngImagePlugin.py:871 fills a full canvas for APNG
       OP_BACKGROUND before Image.open''s bomb check), which an uploaded APNG reaches via PngImageFile._open
       -> _seek(0) (code-path; not observed). Either reading gives reachable.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-5xm2-6676-qcp9-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 06064fad2590a9824777154ec1968f0f102d85133f378ccad436cdab4b5d0e27
+    result: 'steps: api create dcim/sites (201), image attachment (302), site page (200); PIL.PngImagePlugin.PngImageFile._seek
+      ran. Agrees: reachable.'
   note: 'the OSV record''s fix link (f1acfc54c5) changes only DCX, MIC and MPO seek(); labelled against
     b564ea660b, which changes PngImageFile._seek, where the advisory locates the bug; vulnerable branch
     not observed: OP_BACKGROUND disposal of the first frame'
@@ -1814,6 +2314,15 @@ labels:
       + verify() (no load), plus get_image_dimensions (ImageFile.Parser on BytesIO, no decode). The only
       observed ImageFile.load comes from IcoImageFile.load on an embedded image opened from a file object
       (filename empty, so no mmap). McIdas images are never loaded.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-62p4-gmf7-7g93-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 5c995622d818a9ba258d8b1c89f58724b38731ea92a39d0a6eb8cefe15a00949
+    result: 'steps: api create dcim/sites (201), image attachment (302), site page (200); PIL.IcoImagePlugin.IcoFile.frame,
+      PIL.Image.frombuffer ran. The label is unknown; the run does not change it.'
   note: 'entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.frombuffer; vulnerable branch not observed:
     a stride smaller than a row (ICO passes stride 0, which is computed); methods disagree (was reachable):
     unknown'
@@ -1852,6 +2361,20 @@ labels:
       These are reached through Image.paste(), crop() or alpha_composite() (entry PIL.Image.Image.paste).
       NetBox and Django never call them. The one load that does happen, IcoImageFile._open -> load() (IcoImagePlugin.py:284),
       uses convert() and putalpha() only. Image.Image.paste and crop are not in executed_functions.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-6r8x-57c9-28j4-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 3ece1efd0a5367f2388b44464e9e31fe206744315051e7a40f2e5fd41e9c9c37
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api.gif (200), media /media/image-attachments/site_1_ui.gif
+      (200), media /media/devicetype-images/upload_G0wcLYE.gif (200), media /media/devicetype-images/upload_LDrEQmR.gif
+      (200); none of PIL.Image.Image.paste, PIL.Image.Image.crop, PIL.Image.Image.alpha_composite ran
+      or loaded. Agrees: not-reachable.'
 - advisory: GHSA-74r2-7ff9-mjj2
   aliases: [BIT-pillow-2026-112401, CVE-2026-112401]
   package: pillow
@@ -1886,6 +2409,15 @@ labels:
       front/rear_image) go through Django''s forms.ImageField → Image.open, and workload.json executed_functions
       holds PIL.GifImagePlugin.GifImageFile._open and ._seek. Vulnerable branch not observed: a GIF with
       many comment sub-blocks. (_get_global_header is the save path and is not used.)'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-74r2-7ff9-mjj2-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: c05843d9093423c3bff15f230a65e5f87a3adef369a09385373bae957b81e344
+    result: 'steps: api create dcim/sites (201), image attachment (302), site page (200); PIL.GifImagePlugin.GifImageFile._seek
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: many comment blocks'
 - advisory: GHSA-7534-mm45-c74v
   aliases: [BIT-pillow-2021-34552, CVE-2021-34552, PYSEC-2021-331]
@@ -1922,6 +2454,15 @@ labels:
       PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.Image.convert. ImagingConvertTransparent itself needs
       info[''transparency''], which the DIB path does not set; mode strings are fixed, so the overflow
       branch is not reached.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-7534-mm45-c74v-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 72692ca02363013df98b56208c646516b04abcad1a0af383b295d404bdbf6c36
+    result: 'steps: api create dcim/sites (201), image attachment (302), site page (200); PIL.IcoImagePlugin.IcoFile.frame,
+      PIL.Image.Image.convert ran. Agrees: reachable.'
   note: 'entry: PIL.IcoImagePlugin.IcoFile.frame, PIL.Image.Image.convert; vulnerable branch not observed:
     the overflow needs mode strings the caller controls; the ICO plugin passes ''RGBA'''
 - advisory: GHSA-7mwm-ghpf-9vrm
@@ -1955,6 +2496,19 @@ labels:
       PIL.Image.Image.transform, PIL.Image.Image.resize). NetBox never imports PIL. Django/DRF only open
       and verify uploads, and no plugin''s _open path on the upload path calls resize/transform (IcoImagePlugin''s
       thumbnail is in _save). No resize/transform function appears in the observations.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-7mwm-ghpf-9vrm-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 444304816a2ac7de0985666724b09c300ba89479fd1eb43e2810a2b7c1b8b76b
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api.png (200), media /media/image-attachments/site_1_ui.png
+      (200), media /media/devicetype-images/plain_2k1Yt1K.png (200), media /media/devicetype-images/plain_Fb7BfuM.png
+      (200); none of PIL.Image.Image.resize, PIL.Image.Image.transform ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.resize, PIL.Image.Image.transform'
 - advisory: GHSA-8g5g-8vmr-9782
   aliases: [BIT-pillow-2026-112403, CVE-2026-112403, PYSEC-2026-4332]
@@ -1990,6 +2544,21 @@ labels:
       The overflow needs JpegImageFile.draft() (via thumbnail()) followed by load(). No production path
       calls draft(), thumbnail() or load() on a JPEG: forms.ImageField only verifies, and get_image_dimensions
       stops after open.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-8g5g-8vmr-9782-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 5692867f809e6113bfd4af4777ccda8c02f4e2d5e4db05703ad680ae9c347905
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api.jpeg (200), media /media/image-attachments/site_1_ui.jpeg
+      (200), media /media/devicetype-images/plain_z3kHMpL.jpeg (200), media /media/devicetype-images/plain_C3wmJyF.jpeg
+      (200); PIL.JpegImagePlugin.JpegImageFile._open ran (for other inputs); judged on the specific function:
+      none of PIL.JpegImagePlugin.JpegImageFile.load_read ran or loaded; Pillow decoders made: none; fed
+      data: none. Agrees: not-reachable.'
   note: 'entry: PIL.JpegImagePlugin.JpegImageFile._open, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-8ghj-p4vj-mr35
   aliases: [BIT-pillow-2023-44271, CVE-2023-44271, PYSEC-2023-227]
@@ -2086,6 +2655,19 @@ labels:
       via Image.new(color=str), Image.paste(str) or ImageDraw. NetBox never imports PIL. Django''s ImageField
       flow, and the Pillow plugins it reaches, never pass a colour string. PIL.ImageColor is loaded but
       getrgb is not in either observation.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-98vv-pw6r-q6q4-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 893ec51a7838e9c29067ca071a1b62e5ca5dc51bdb5b8c9fd4390b9a0087fc3e
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api.png (200), media /media/image-attachments/site_1_ui.png
+      (200), media /media/devicetype-images/plain_DnjNYAL.png (200), media /media/devicetype-images/plain_7hJEBOg.png
+      (200); none of PIL.ImageColor.getrgb ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-9hw9-ch79-4vh6
   aliases: [BIT-pillow-2026-59205, CVE-2026-59205, PYSEC-2026-3453]
   package: pillow
@@ -2151,6 +2733,19 @@ labels:
       compiles only under #ifdef _WIN32. In the linux/amd64 image hasattr(Image.core,''drawwmf'') is False,
       so no WmfHandler is installed. The fix''s _open hunk only changes a comment. WmfStubImageFile.load
       (dpi path) is also never called: uploads only get Image.open + verify. note entry: PIL.WmfImagePlugin.WmfStubImageFile._open/load.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-9v9v-9qvf-h2hj-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: d851d7676fabdc70b75b3de8344d7e1fb4a7b5c1a62c0533c3f7a07aa977a9b5
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (error: TypeError), api image attachment (500), ui device type form (200),
+      ui device type images (302), api device type image (200), site page (200), device type page (200),
+      api image attachments (200), media /media/devicetype-images/plain_iHniMCh.wmf (200), media /media/devicetype-images/plain_uwF4f9W.wmf
+      (200); none of PIL.WmfImagePlugin.WmfHandler.load, PIL.ImageFile.StubImageFile.load ran or loaded.
+      Agrees: not-reachable.'
 - advisory: GHSA-c6hw-5grf-ff96
   aliases: [BIT-pillow-2026-112404, CVE-2026-112404]
   package: pillow
@@ -2187,6 +2782,21 @@ labels:
       PIL.TiffImagePlugin.TiffImageFile._load_libtiff / ImageFile.load). For a TIFF upload, Parser.feed
       creates the decoder (Image._getdecoder is observed) but get_image_dimensions returns before decode()
       is called, and verify() does not load.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-c6hw-5grf-ff96-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: fbd2b918be22866163c3a8424a6f399760872a270124244dc248f3821e38605d
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api (200), media /media/image-attachments/site_1_ui
+      (200), media /media/devicetype-images/lzw_MMwLSrq.tiff (200), media /media/devicetype-images/lzw_XsnYLoI.tiff
+      (200); PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load did not run
+      (for other inputs); judged on the specific function: none of PIL.TiffImagePlugin.TiffImageFile._load_libtiff
+      ran or loaded; Pillow decoders made: libtiff; fed data: none. Agrees: not-reachable.'
   note: 'entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-f2g6-542v-9j58
   aliases: [BIT-pillow-2026-112406, CVE-2026-112406]
@@ -2300,6 +2910,20 @@ labels:
       MspDecoder.decode runs only when an MSP image is loaded. Parser.feed would only construct the decoder,
       and get_image_dimensions returns before feeding it, so no production path loads pixels. MspDecoder.decode
       is in neither observation (only MspImagePlugin._accept ran).'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-gg2r-wvfm-q9rx-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 906b63afbc7b70bb701270a56f3801c2085ed3fcf255af609118339ef5ecf2de
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api (200), media /media/image-attachments/site_1_ui
+      (200), media /media/devicetype-images/rle_3jA0XsU.msp (200), media /media/devicetype-images/rle_ACPv2Q8.msp
+      (200); none of PIL.MspImagePlugin.MspDecoder.decode ran or loaded; Pillow decoders made: MSP; fed
+      data: none. Agrees: not-reachable.'
 - advisory: GHSA-j7hp-h8jx-5ppr
   aliases: [A-299477569, ASB-A-299477569, CVE-2023-4863, CVE-2023-5129, PYSEC-2026-1794, RUSTSEC-2023-0060,
     RUSTSEC-2023-0061]
@@ -2335,6 +2959,20 @@ labels:
       → WebPAnimDecoder.get_next). NetBox''s upload paths call only Image.open + verify (forms.ImageField)
       and ImageFile.Parser.feed in get_image_dimensions (returns once the header is parsed; WebP has no
       single raw tile, so no decoder is set up), so WebP pixels are never decoded. note entry: PIL.WebPImagePlugin.WebPImageFile.load.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-j7hp-h8jx-5ppr-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 20eea3c39c274860ec114ca9a2ac9aa2d34fc44943f44f192dbb3ba2ad15f075
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api (200), media /media/image-attachments/site_1_ui
+      (200), media /media/devicetype-images/lossless_JIvcptT.webp (200), media /media/devicetype-images/lossless_wFJ12Ey.webp
+      (200); PIL.WebPImagePlugin.WebPImageFile._open ran (for other inputs); judged on the specific function:
+      none of PIL.WebPImagePlugin.WebPImageFile.load ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.WebPImagePlugin.WebPImageFile._open, PIL.WebPImagePlugin.WebPImageFile.load'
 - advisory: GHSA-jg86-v3jv-hrpm
   aliases: [BIT-pillow-2026-112894, CVE-2026-112894]
@@ -2415,6 +3053,15 @@ labels:
       ImageField Image.open() calls GifImageFile._open -> _seek(0). Note: the decompression of highly
       compressed data happens at load(), which NetBox never calls, so the vulnerable behaviour was not
       observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-m2vv-5vj5-2hm7-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: ee5b32ff50820f12af17116a9caa293b9149373abb38bab02b15b7b10c935901
+    result: 'steps: api create dcim/sites (201), image attachment (302), site page (200); PIL.GifImagePlugin.GifImageFile._seek
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: highly compressed frame data, expanded only at load()'
 - advisory: GHSA-mrfp-p49p-3hf2
   aliases: [BIT-pillow-2026-96640, CVE-2026-96640]
@@ -2494,6 +3141,15 @@ labels:
       The ''image attachment dcx'' upload step''s Django ImageField.to_python -> Image.open -> DcxImageFile._open
       calls self.seek(0). Vulnerable branch not observed: only frame 0 is sought, and nothing seeks later
       frames, which is where the bomb check is skipped. MicImagePlugin cannot load (olefile is not installed).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-p8hx-v2p6-rp84-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 83ee4a67fdb96f93689a914abf8f871853c9544d4764dbe4c487d9c7f57f7d0a
+    result: 'steps: api create dcim/sites (201), image attachment (302), site page (200); PIL.DcxImagePlugin.DcxImageFile.seek
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a seek to a later, oversized frame'
 - advisory: GHSA-pchr-8j38-3x4p
   aliases: [BIT-pillow-2026-112896, CVE-2026-112896, PYSEC-2026-4334]
@@ -2516,6 +3172,20 @@ labels:
       -> TiffImagePlugin._save -> libtiff encoder). Neither NetBox nor Django''s ImageField ever saves
       or re-encodes an image: uploads are stored as the original bytes by FileField storage. TiffImagePlugin._save
       is in neither observation.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-pchr-8j38-3x4p-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: f2453d67ec67d99cdc6fdb8b52579aea4e21ee7a7d75e9bd765e4b2fde300457
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api (200), media /media/image-attachments/site_1_ui
+      (200), media /media/devicetype-images/lzw_WBJYeOz.tiff (200), media /media/devicetype-images/lzw_v3szj0A.tiff
+      (200); PIL.Image.Image.save did not run (for other inputs); judged on the specific function: none
+      of PIL.TiffImagePlugin._save ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.save'
 - advisory: GHSA-phj9-mv4w-65pm
   aliases: [BIT-pillow-2026-55380, CVE-2026-55380, PYSEC-2026-2256]
@@ -2561,6 +3231,19 @@ labels:
       -> PyPath_Create) and ImageDraw''s _draw_* functions (PyPath_Flatten) in _imaging.c. PIL.ImageDraw/ImagePath
       are imported by no module outside themselves in site-packages, and NetBox has no PIL use, so no
       production path calls these entry points (entry: PIL.ImagePath.Path, PIL.ImageDraw.ImageDraw.*).'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-pw3c-h7wp-cvhx-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 18a69b73906ee19ab539405b640352e201776faefa5ce207e4169edf642506bd
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api.png (200), media /media/image-attachments/site_1_ui.png
+      (200), media /media/devicetype-images/plain_HmIIAwP.png (200), media /media/devicetype-images/plain_C7HpqZY.png
+      (200); none of PIL.Image.Image.transform, PIL.ImagePath, PIL.ImageDraw ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-q45j-58j2-45rg
   aliases: [BIT-pillow-2026-112897, CVE-2026-112897]
   package: pillow
@@ -2594,6 +3277,21 @@ labels:
       (Django forms.ImageField.to_python: Image.open + verify; get_image_dimensions: returns once ImageFile.Parser
       has the header, before decoder.decode) never decodes a TIFF, and NetBox has no PIL code that loads,
       converts or thumbnails images. The TIFF upload step ran only TiffImageFile._open/_seek/_setup.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-q45j-58j2-45rg-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: b02d525f0f41892d6d5962a97d1671b955f9f12819e8164f55e91736f3ca97c4
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api (200), media /media/image-attachments/site_1_ui
+      (200), media /media/devicetype-images/lzw_2ucK7cL.tiff (200), media /media/devicetype-images/lzw_NkCGCAi.tiff
+      (200); PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load did not run
+      (for other inputs); judged on the specific function: none of PIL.TiffImagePlugin.TiffImageFile._load_libtiff
+      ran or loaded; Pillow decoders made: libtiff; fed data: none. Agrees: not-reachable.'
   note: 'entry: PIL.TiffImagePlugin.TiffImageFile._load_libtiff, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-q4mp-jvh2-76fj
   aliases: [BIT-pillow-2022-45199, CVE-2022-45199, PYSEC-2022-42980]
@@ -2678,6 +3376,21 @@ labels:
       + verify() (Image.verify is a no-op for JPEG 2000), and get_image_dimensions'' ImageFile.Parser
       returns on the first feed that opens the image, before its decoder decodes. IcnsImageFile._open
       does not load. Nothing calls load() on a JPEG 2000 image.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-vjc4-5qp5-m44j-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: f177b1eda3684b01d286fd96adedaaa1b333fb90fa975a7a31ea62385868caeb
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api (200), media /media/image-attachments/site_1_ui
+      (200), media /media/devicetype-images/plain_ZlpgpGb.jp2 (200), media /media/devicetype-images/plain_yWAqvH7.jp2
+      (200); PIL.Jpeg2KImagePlugin.Jpeg2KImageFile._open ran (for other inputs); judged on the specific
+      function: none of PIL.Jpeg2KImagePlugin.Jpeg2KImageFile.load ran or loaded; Pillow decoders made:
+      jpeg2k; fed data: none. Agrees: not-reachable.'
   note: 'entry: PIL.Jpeg2KImagePlugin.Jpeg2KImageFile._open, PIL.ImageFile.ImageFile.load'
 - advisory: GHSA-vx6w-vv9f-6gvg
   aliases: [BIT-pillow-2026-112899, CVE-2026-112899]
@@ -2770,6 +3483,19 @@ labels:
       position''; the 8.2.0 equivalents are font_getsize/font_render). These are reached only through
       PIL.ImageFont.FreeTypeFont text measurement/rendering; NetBox never renders text with Pillow and
       PIL.ImageFont is not loaded in either observation.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-wjx4-4jcj-g98j-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 0194995618e0101f99e342a6815680534377d69d4303c19aa59eb92e653c2afc
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api.png (200), media /media/image-attachments/site_1_ui.png
+      (200), media /media/devicetype-images/plain_0OkY6Mf.png (200), media /media/devicetype-images/plain_MZHaPaw.png
+      (200); none of PIL.ImageFont, PIL._imagingft ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-wqgw-9xfh-qf2g
   aliases: [BIT-pillow-2026-128066, CVE-2026-128066]
   package: pillow
@@ -2802,6 +3528,15 @@ labels:
       TiffImageFile._open and _seek are all in workload.json executed_functions from the TIFF image attachment
       upload (forms.ImageField.to_python -> Image.open -> TiffImageFile._open -> _seek(0) -> tag_v2.load).
       The installed 8.2.0 has the same functions. Vulnerable branch (overlapping tag data) not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-wqgw-9xfh-qf2g-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 896411ec8666b0b843af943c92f0e79c011d7c1ab715edf11408b1efd4a578c1
+    result: 'steps: api create dcim/sites (201), image attachment (302), site page (200); PIL.TiffImagePlugin.ImageFileDirectory_v2.load,
+      PIL.TiffImagePlugin.TiffImageFile._seek ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: overlapping tag data offsets'
 - advisory: GHSA-xcvg-w56q-r89m
   aliases: [BIT-pillow-2026-128067, CVE-2026-128067]
@@ -2824,6 +3559,20 @@ labels:
       libtiff compression (entry: PIL.TiffImagePlugin._save via PIL.Image.Image.save). NetBox has no PIL
       code, and Django/DRF ImageField handling only opens and verifies uploads, storing the original bytes
       unchanged. No production path saves an image with Pillow.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-xcvg-w56q-r89m-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 45f21f4082eaffc005b92cfdb7543d0990a5ba8b0c2517a9457e41eea75fd4ae
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api (200), media /media/image-attachments/site_1_ui
+      (200), media /media/devicetype-images/lzw_wzOQNnu.tiff (200), media /media/devicetype-images/lzw_0d233Z7.tiff
+      (200); PIL.Image.Image.save did not run (for other inputs); judged on the specific function: none
+      of PIL.TiffImagePlugin._save ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.save'
 - advisory: GHSA-xgh8-jp6q-p5x8
   aliases: [BIT-pillow-2026-112901, CVE-2026-112901, PYSEC-2026-4335]
@@ -2856,6 +3605,15 @@ labels:
     result: 'agrees: reachable (observed). PIL.XbmImagePlugin.XbmImageFile._open and _accept are in workload.json
       executed_functions. The ''image attachment xbm'' upload (302) went through Django''s ImageField
       Image.open(), which runs the xbm_head regex. Any upload starting with ''#define'' reaches it.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-xgh8-jp6q-p5x8-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 50601b253ddb577f2e65b6412ccca1b54f75708242e1c218b50845d4bbb0ee07
+    result: 'steps: api create dcim/sites (201), image attachment (302), site page (200); PIL.XbmImagePlugin.XbmImageFile._open,
+      PIL.XbmImagePlugin._accept ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a header crafted to backtrack'
 - advisory: GHSA-xj96-63gp-2gmr
   aliases: [BIT-pillow-2026-59197, CVE-2026-59197, PYSEC-2026-3454]
@@ -2879,6 +3637,21 @@ labels:
       (RankFilter.filter → image.expand). NetBox applies no image filters: no NetBox module or loaded
       package imports PIL.ImageFilter (not in either observation''s loaded_modules), and its upload handling
       only opens/verifies images. note entry: PIL.ImageFilter.RankFilter.filter.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-xj96-63gp-2gmr-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: e6d0b1baa9f9627abf7ffff5e2e8e6e428022975589ca948b4602926d6f60e73
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api.png (200), media /media/image-attachments/site_1_ui.png
+      (200), media /media/devicetype-images/plain_xuxyPGQ.png (200), media /media/devicetype-images/plain_uCazfrg.png
+      (200); PIL.Image.Image.filter did not run (for other inputs); judged on the specific functions:
+      none of PIL.ImageFilter.RankFilter.__init__, PIL.ImageFilter.RankFilter.filter ran or loaded. Agrees:
+      not-reachable.'
   note: 'entry: PIL.Image.Image.filter'
 - advisory: GHSA-xrcv-f9gm-v42c
   aliases: [BIT-pillow-2022-22816, CVE-2022-22816, PYSEC-2022-9]
@@ -2902,6 +3675,19 @@ labels:
       through ImagePath.Path (PyPath_Create) and ImageDraw drawing (PyPath_Flatten). Neither PIL.ImagePath
       nor PIL.ImageDraw is imported by any production module or installed package, and NetBox does not
       use PIL directly.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-xrcv-f9gm-v42c-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: aafef0b64734e0860cecc174c6c4df56df0ffd75f5ff3a487a059115e788666f
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api.png (200), media /media/image-attachments/site_1_ui.png
+      (200), media /media/devicetype-images/plain_13XT4Dk.png (200), media /media/devicetype-images/plain_amNB2ld.png
+      (200); none of PIL.Image.Image.transform, PIL.ImagePath, PIL.ImageDraw ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-xvh5-g6gv-559v
   aliases: [BIT-pillow-2026-112902, CVE-2026-112902, PYSEC-2026-4363]
   package: pillow
@@ -2923,6 +3709,20 @@ labels:
       NetBox never re-saves uploads: there is no PIL import in src/netbox, and Django''s ImageField and
       FileSystemStorage write the original uploaded bytes. TiffImagePlugin._save and the libtiff encoder
       are therefore never called, and neither is in the observations.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-xvh5-g6gv-559v-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 2ff3c5d3ecbc0477c0b80011a5e0575f77b27d2482316299718e4558b9c540e1
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api (200), media /media/image-attachments/site_1_ui
+      (200), media /media/devicetype-images/lzw_2Zy8Xpx.tiff (200), media /media/devicetype-images/lzw_OKCPJUv.tiff
+      (200); PIL.Image.Image.save did not run (for other inputs); judged on the specific function: none
+      of PIL.TiffImagePlugin._save ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.Image.Image.save'
 - advisory: PYSEC-2023-175
   aliases: []
@@ -2957,6 +3757,20 @@ labels:
       -> WebPAnimDecoder.get_next. WebPImageFile._open, run by Image.open on an upload, only demuxes headers
       and leaves tile empty, so get_image_dimensions'' Parser makes no decoder, and verify() does not
       load. NetBox never loads uploaded images.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/pysec-2023-175-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 20c6e7cc5a93cb5f5415b0692461c4a16e003736967da586f3213f1e01d42652
+    result: 'steps: api create dcim/sites (201), api create dcim/manufacturers (201), api create dcim/device-types
+      (201), ui image attachment (302), api image attachment (201), ui device type form (200), ui device
+      type images (302), api device type image (200), site page (200), device type page (200), api image
+      attachments (200), media /media/image-attachments/site_1_api (200), media /media/image-attachments/site_1_ui
+      (200), media /media/devicetype-images/lossless_JBKXUZN.webp (200), media /media/devicetype-images/lossless_X1PiBhq.webp
+      (200); PIL.WebPImagePlugin.WebPImageFile._open ran (for other inputs); judged on the specific function:
+      none of PIL.WebPImagePlugin.WebPImageFile.load ran or loaded. Agrees: not-reachable.'
   note: 'entry: PIL.WebPImagePlugin.WebPImageFile._open, PIL.WebPImagePlugin.WebPImageFile.load'
 - advisory: GHSA-4xh5-x5gv-qwph
   aliases: [CVE-2025-8869, PYSEC-2026-1795]
@@ -3138,6 +3952,15 @@ labels:
       -> secrets/utils.decrypt_master_key -> PKCS1_OAEP.new(key).decrypt(). The UI session-key and secret
       views reach the same method through SessionKey/UserKey.get_master_key. Crypto.Cipher.PKCS1_OAEP
       is loaded, but decrypt was not observed because the workload created no user key.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-j225-cvw7-qrx7-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 20fe81efaad0ccc65bc3e8b5a471423220934710c275ebab99d006ecb87f2188
+    result: 'steps: user key form (200), user key save (302), session key (200); Crypto.Cipher.PKCS1_OAEP.PKCS1OAEP_Cipher.decrypt
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: many crafted ciphertexts timed by an attacker'
 - advisory: GHSA-9hjg-9r4m-mvj7
   aliases: [CVE-2024-47081, PYSEC-2026-1872]
@@ -3167,6 +3990,16 @@ labels:
       The release checker (utilities/background_tasks.get_releases → requests.get → prepare_request →
       get_netrc_auth) is off because RELEASE_CHECK_URL defaults to None. Not observed: the workload''s
       webhook failed offline. Vulnerable branch (a .netrc file present plus a crafted URL) not observed.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-9hjg-9r4m-mvj7-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 74a6662df93863f7a6ead8dffc3848f0629265f33ab00840954ee5a8856fe28c
+    result: 'steps: api create extras/webhooks (201), api create extras/webhooks (201), api create extras/webhooks
+      (201), api create dcim/sites (201), manage.py rqworker --burst (ok); requests.utils.get_netrc_auth
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a redirect to a crafted URL, with a .netrc in the worker''s home'
 - advisory: GHSA-9wx4-h78v-vm56
   aliases: [CVE-2024-35195, PYSEC-2026-1873]
@@ -3193,6 +4026,16 @@ labels:
       session.send). The fix changes HTTPAdapter.send/connection selection so verify=False pools are not
       reused. Vulnerable branch (a session reused after a verify=False request) not observed: process_webhook
       makes a new Session per webhook.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-9wx4-h78v-vm56-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: dc331de5bf63483f9d43eddfc4e4bd8bdb728dc9cd44afda262b90451b407d1e
+    result: 'steps: api create extras/webhooks (201), api create extras/webhooks (201), api create extras/webhooks
+      (201), api create dcim/sites (201), manage.py rqworker --burst (ok); requests.adapters.HTTPAdapter.send
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a request with verify=False followed by one to the same host
     with verification'
 - advisory: GHSA-gc5v-m9x4-r6x2
@@ -3222,6 +4065,16 @@ labels:
       (extras/webhooks_worker.py:70-73), so an https payload_url runs it. cert_verify was observed, but
       for an http URL. The vulnerable branch is not reached: certifi''s bundle is a real file, not inside
       a zip, so nothing is extracted to the temp dir. config: https webhook URL.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-gc5v-m9x4-r6x2-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 2969eee015b4c5f8e221aa8eff78f13dc80380bfe4c9a70d347b77c2ed7ab289
+    result: 'steps: api create extras/webhooks (201), api create extras/webhooks (201), api create extras/webhooks
+      (201), api create dcim/sites (201), manage.py rqworker --burst (ok); requests.utils.extract_zipped_paths
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a CA path inside a zip archive'
 - advisory: GHSA-j8r2-6x86-q33q
   aliases: [CVE-2023-32681, PYSEC-2023-74]
@@ -3250,6 +4103,16 @@ labels:
       the webhook receiver answers with a redirect. Session.send is in workload executed_functions; rebuild_proxies
       is not, because the offline webhook got no response. Note: the Proxy-Authorization leak also needs
       HTTP_PROXIES with credentials (default None).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-j8r2-6x86-q33q-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: ebf3991ed739fa016d3aa13e92a0aa24ececa58a09cf4ce5a2bf897aedc6aaf6
+    result: 'steps: api create extras/webhooks (201), api create extras/webhooks (201), api create extras/webhooks
+      (201), api create dcim/sites (201), manage.py rqworker --burst (ok); requests.sessions.SessionRedirectMixin.rebuild_proxies
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a redirect while HTTP_PROXIES sets an authenticated proxy'
 - advisory: GHSA-5rjg-fvgr-3xxf
   aliases: [BIT-setuptools-2025-47273, CVE-2025-47273, PYSEC-2025-49]
@@ -3633,6 +4496,17 @@ labels:
       tablib is reached only through django_tables2.export.TableExport, which builds a Dataset (not a
       Databook). NetBox fixes the format to TableExport.CSV (netbox/views/generic.py:187-188), and nothing
       uses Databook. Only Dataset functions are in executed_functions.'
+  run_check:
+    method: negative-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-gqgw-jghv-mxwx-negative.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 1d11134d8ad74645f893f6a43335d260464beb59e53b5f8151bf562255a3f887
+    result: 'steps: api create dcim/sites (201), api create extras/export-templates (201), GET /dcim/sites/?export=table
+      (200), GET /dcim/sites/?export (200), GET /dcim/sites/?export=Probe (200), GET /dcim/devices/?export=table
+      (200), GET /dcim/devices/?export (200); none of tablib.formats._html.HTMLFormat.export_book, tablib.formats._html
+      ran or loaded. Agrees: not-reachable.'
 - advisory: GHSA-2xpw-w6gg-jr37
   aliases: [CVE-2025-66471, PYSEC-2026-1994]
   package: urllib3
@@ -3660,6 +4534,17 @@ labels:
       -> urllib3 HTTPResponse.stream -> read -> _decode. Every delivered webhook response goes through
       this. The decoders run when the receiver sends Content-Encoding gzip/deflate. Not observed because
       the workload''s webhook failed offline before any response.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-2xpw-w6gg-jr37-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: e7d1deba6db495cf73566df802eb413a0174a23292e3b2e7dca422a0f1f4f16a
+    result: 'steps: api create extras/webhooks (201), api create extras/webhooks (201), api create extras/webhooks
+      (201), api create dcim/sites (201), manage.py rqworker --burst (ok); urllib3.response.HTTPResponse.stream,
+      urllib3.response.HTTPResponse.read, urllib3.response.GzipDecoder.decompress, urllib3.response.DeflateDecoder.decompress
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a highly compressed response body'
 - advisory: GHSA-34jh-p97f-mpxf
   aliases: [CVE-2024-37891, PYSEC-2026-1995]
@@ -3768,6 +4653,16 @@ labels:
       executed_functions, called by requests.adapters.HTTPAdapter.send from the webhook worker run under
       rqworker. Note: requests always passes redirect=False, so the 303 branch the fix changed was not
       observed and cannot be reached through requests.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-g4mx-q9vg-27p4-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: c6d2e244700a7f84f1c8c5cf833a58046104b779796f6ae1a156d2aede7d2fad
+    result: 'steps: api create extras/webhooks (201), api create extras/webhooks (201), api create extras/webhooks
+      (201), api create dcim/sites (201), manage.py rqworker --burst (ok); urllib3.connectionpool.HTTPConnectionPool.urlopen
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a 303 redirect followed by urllib3 itself (requests passes redirect=False)'
 - advisory: GHSA-gm62-xv2j-4w53
   aliases: [CVE-2025-66418, PYSEC-2026-1998]
@@ -3795,6 +4690,16 @@ labels:
       endpoint''s response has a comma-separated Content-Encoding, _init_decoder/_get_decoder builds MultiDecoder
       with an unbounded chain (installed response.py:144-146, 369-385). Not observed: the workload''s
       webhook got no response offline.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-gm62-xv2j-4w53-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 74346edd88be9e7ad86e8d1840c4797940dd29b6d1e1afa7a875318d793e7475
+    result: 'steps: api create extras/webhooks (201), api create extras/webhooks (201), api create extras/webhooks
+      (201), api create dcim/sites (201), manage.py rqworker --burst (ok); urllib3.response.MultiDecoder.__init__
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a response with many chained encodings'
 - advisory: GHSA-pq67-6m6q-mj2v
   aliases: [CVE-2025-50181, PYSEC-2026-1999]
@@ -3820,6 +4725,16 @@ labels:
       executed_functions (requests HTTPAdapter.init_poolmanager, run by the webhook worker). Vulnerable
       branch not observed and not used: requests never passes retries to PoolManager() and never calls
       PoolManager.urlopen (it calls the connection pool''s urlopen with redirect=False).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-pq67-6m6q-mj2v-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 102e272bbbb783cbc04983cdb561f064f2e4729c2f82066fff80962d43d568a7
+    result: 'steps: api create extras/webhooks (201), api create extras/webhooks (201), api create extras/webhooks
+      (201), api create dcim/sites (201), manage.py rqworker --burst (ok); urllib3.poolmanager.PoolManager.__init__
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: retries disabled on the PoolManager'
 - advisory: GHSA-qccp-gfcp-xxvc
   aliases: [CVE-2026-44431, PYSEC-2026-141]
@@ -3847,6 +4762,16 @@ labels:
       is in workload.json executed_functions (the webhook sent by the rq worker through requests). Vulnerable
       branch not observed and not reachable as used: requests always calls urlopen with redirect=False
       (requests/adapters.py:444), and no ProxyManager is used (HTTP_PROXIES unset).'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-qccp-gfcp-xxvc-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 377450f6a6cdee54aa696a6e6e6a429b7090075b231c7bd51de1a1c0731f7aa6
+    result: 'steps: api create extras/webhooks (201), api create extras/webhooks (201), api create extras/webhooks
+      (201), api create dcim/sites (201), manage.py rqworker --burst (ok); urllib3.connectionpool.HTTPConnectionPool.urlopen
+      ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a redirect through a proxy followed by urllib3 itself'
 - advisory: GHSA-v845-jxx5-vc9f
   aliases: [CVE-2023-43804, PYSEC-2023-192]
@@ -3900,6 +4825,16 @@ labels:
       where self._fp.fp.readline() buffers the chunk-size line without a bound (installed response.py:689-694).
       Any webhook endpoint replying with Transfer-Encoding: chunked reaches it. Not observed: the workload''s
       webhook failed offline.'
+  run_check:
+    method: poc-request
+    by: Curation
+    observation:
+      path: observations/netbox/probes/ghsa-vxq7-64xx-v4gw-poc.json
+      image_id: sha256:4286a1b03ad26b54334d406c35768b83879734c40e766663a19475f5d85b1696
+      workload_sha256: 8070b9498617a02a938e96650c950e3b247e616e77cda4d2bde8394cc502a58d
+    result: 'steps: api create extras/webhooks (201), api create extras/webhooks (201), api create extras/webhooks
+      (201), api create dcim/sites (201), manage.py rqworker --burst (ok); urllib3.response.HTTPResponse.read_chunked,
+      urllib3.response.HTTPResponse._update_chunk_length ran. Agrees: reachable.'
   note: 'vulnerable branch not observed: a malformed chunk length'
 - advisory: GHSA-qwmp-2cf2-g9g6
   aliases: [CVE-2022-40898, PYSEC-2022-43017]
