@@ -248,6 +248,7 @@ projects:
     python: null # setup.py says only >3.5
     requirements: [requirements.txt]
     settings: null
+    also_installs: {packages: [gunicorn], source: "docs/installation.rst, Deploying, gunicorn: pip install gunicorn (unpinned), then gunicorn wsgi:flaskbb"}
 
   - name: dispatch
     repo: https://github.com/Netflix/dispatch
