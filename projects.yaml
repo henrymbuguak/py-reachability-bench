@@ -35,6 +35,9 @@
 #           optional, is the command that shuts it down gracefully; the default is SIGTERM
 #   services containers a workload needs, each {name, image, env, ready}: started on an internal
 #           network (no route out) and reached by name; ready is a command that succeeds once up
+#   resolver legacy: install with pip's pre-2020 resolver (--use-deprecated=legacy-resolver), for
+#           pins that were installable then but that the backtracking resolver rejects; say why
+#           in a comment. Left out: pip's default resolver
 #
 # Commits for the 2021 candidates are the last commit on the default branch before 1 June 2021
 # (the shop and justdjango predate the rule and are pinned to the commits already published).

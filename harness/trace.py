@@ -33,9 +33,9 @@ starts (workloads/bench_server.py) so the server's own code is observed too.
 Values in env and files are placeholders for a test run, never secrets.
 
 Held-out projects: Curation passes --workloads and --out folders in the sealed repository. A
-projects.yaml in the --workloads folder gives `settings` and `run` for the projects whose
-workloads are there, in place of those fields in the public projects.yaml, so what a held-out
-workload needs to start stays sealed with it.
+projects.yaml in the --workloads folder gives `settings`, `run` and `also_installs` for the
+projects whose workloads are there, in place of those fields in the public projects.yaml, so what
+a held-out workload needs to install and start stays sealed with it.
 """
 
 from __future__ import annotations
@@ -64,11 +64,13 @@ HARNESS_VERSION = 1
 LOCKFILES = {"Pipfile.lock", "poetry.lock", "pdm.lock"}
 
 
-OVERRIDABLE = {"settings", "run"}
+# also_installs too: a held-out deployment's extra packages would otherwise be public.
+OVERRIDABLE = {"settings", "run", "also_installs"}
 
 
 def projects(overrides: Path | None = None) -> dict[str, dict[str, Any]]:
-    """projects.yaml, with `settings` and `run` replaced from `overrides` if that file exists.
+    """projects.yaml, with `settings`, `run` and `also_installs` replaced from `overrides` if
+    that file exists.
 
     The overrides file is {projects: [{name, settings?, run?}, ...]}. A field it gives replaces
     the public one whole; nothing else may be given there. The result is checked as
@@ -88,7 +90,7 @@ def projects(overrides: Path | None = None) -> dict[str, dict[str, Any]]:
             problems.append(f"{name!r} is not in projects.yaml")
             continue
         if set(entry) - {"name"} - OVERRIDABLE:
-            problems.append(f"{name}: only settings and run may be given here, "
+            problems.append(f"{name}: only settings, run and also_installs may be given here, "
                             f"not {sorted(set(entry) - {'name'} - OVERRIDABLE)}")
             continue
         known[name] = {**known[name], **{k: v for k, v in entry.items() if k != "name"},
@@ -253,13 +255,19 @@ def os_snapshot(p: dict[str, Any]) -> str | None:
     return SNAPSHOT.format(cutoff(p).replace("-", "").replace(":", ""))
 
 
+def resolver(p: dict[str, Any]) -> str:
+    """pip's resolver for the install: `run.resolver`, else pip's default (backtracking)."""
+    return (p.get("run") or {}).get("resolver") or "default"
+
+
 def install_key(p: dict[str, Any]) -> str:
     """What an image is installed from: the requirements files, then also_installs' packages,
-    then its OS packages."""
+    then its OS packages, then the resolver if it is not pip's default."""
     key = ",".join(p["requirements"])
     extra = (p.get("also_installs") or {}).get("packages") or []
     key += "+" + ",".join(extra) if extra else ""
-    return key + ("+os:" + ",".join(os_packages(p)) if os_packages(p) else "")
+    key += "+os:" + ",".join(os_packages(p)) if os_packages(p) else ""
+    return key + (f"+resolver:{resolver(p)}" if resolver(p) != "default" else "")
 
 
 def image_labels(tag: str) -> dict[str, str] | None:
@@ -325,6 +333,8 @@ def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
         # (a server from the OS package manager, a second pip command), in the same pip run.
         args = [a for t in targets for a in ("-r", t)]
         args += (p.get("also_installs") or {}).get("packages") or []
+        if resolver(p) == "legacy":  # pins that only pip's pre-2020 resolver accepts
+            args.insert(0, "--use-deprecated=legacy-resolver")
         container = f"prb-install-{p['name']}"
         os_env = ["-e", "PRB_OS_PACKAGES=" + " ".join(os_packages(p)),
                   "-e", f"PRB_OS_SNAPSHOT={os_snapshot(p) or ''}"]
@@ -484,6 +494,7 @@ def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
            if kind == "probe" else {}),
         "services": [s["image"] for s in services],
         "settings": settings_arg(p),
+        "resolver": resolver(p),
         "overrides_sha256": p.get("overrides"),
     }
     path.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")

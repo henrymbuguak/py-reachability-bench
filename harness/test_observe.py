@@ -201,5 +201,16 @@ def test_a_probes_own_setup_replaces_the_workloads(tmp_path: Path) -> None:
     assert "startlib.where" in observed["startup_functions"]  # startup still the workload's
 
 
+def test_files_the_app_writes_into_its_folder_are_not_its_code(tmp_path: Path) -> None:
+    # an app that keeps its data inside its own folder, as some deployments do
+    observed = observe(tmp_path, BASE.replace(
+        "def startup(project, settings, scratch):\n",
+        "def startup(project, settings, scratch):\n"
+        "    (project / 'data').mkdir()\n"
+        "    (project / 'data' / 'generated.py').write_text('X = 1\\n')\n"))
+    assert (tmp_path / "app" / "data" / "generated.py").is_file()
+    assert observed["coverage"]["production_modules"] == 2  # startlib and latelib only
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

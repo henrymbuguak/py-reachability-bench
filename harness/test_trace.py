@@ -65,7 +65,8 @@ def test_overrides_hash_covers_only_the_projects_own_entry(tmp_path: Path) -> No
 
 @pytest.mark.parametrize("entry, message", [
     ({"name": "no-such-project", "run": {}}, "not in projects.yaml"),
-    ({"name": "shop", "commit": "0" * 40}, "only settings and run"),
+    ({"name": "shop", "commit": "0" * 40}, "only settings, run and also_installs"),
+    ({"name": "shop", "run": {"resolver": "2020"}}, "run.resolver is legacy"),
     ({"name": "shop", "run": {"python": "three"}}, "run.python must be a minor"),
     ({"name": "shop", "run": {"debug": True}}, "run takes only"),
 ])
@@ -154,6 +155,46 @@ def test_a_probe_runs_with_its_workloads_start_up_services_and_server(monkeypatc
     assert any(a.startswith("PRB_SERVER=") for a in cmd) == bool(netbox["run"].get("server"))
     bench = json.loads(path.read_text())["bench"]
     assert bench["kind"] == "probe" and bench["probe"] == "one" and len(bench["base_sha256"]) == 64
+
+
+def test_also_installs_can_be_given_in_the_overrides(tmp_path: Path) -> None:
+    extra = {"packages": ["gunicorn==20.1.0"], "source": "Dockerfile"}
+    shop = trace.projects(write(tmp_path, {"projects": [
+        {"name": "shop", "also_installs": extra}]}))["shop"]
+    assert shop["also_installs"] == extra
+    assert trace.install_key(shop) == "requirements.txt+gunicorn==20.1.0"
+
+
+def test_the_legacy_resolver_is_part_of_what_an_image_is_installed_from() -> None:
+    shop = trace.projects()["shop"]
+    assert trace.resolver(shop) == "default"
+    assert "resolver" not in trace.install_key(shop)  # existing images stay valid
+    legacy = {**shop, "run": {**(shop.get("run") or {}), "resolver": "legacy"}}
+    assert trace.resolver(legacy) == "legacy"
+    assert trace.install_key(legacy) == "requirements.txt+resolver:legacy"
+
+
+def test_the_legacy_resolver_reaches_pip(monkeypatch, tmp_path) -> None:
+    shop = trace.projects()["shop"]
+    legacy = {**shop, "run": {**(shop.get("run") or {}), "resolver": "legacy"}}
+    seen = []
+
+    def fake_run(cmd, **kwargs):
+        if cmd[:2] == ["docker", "run"]:
+            seen.append(cmd)
+            raise SystemExit("stop after the install command")
+        return trace.subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr(trace, "needs_install", lambda p, tag, rebuild: True)
+    monkeypatch.setattr(trace, "ensure_clone", lambda p, clones: tmp_path)
+    monkeypatch.setattr(trace, "export_tree", lambda p, clone, tree: tree.mkdir())
+    monkeypatch.setattr(trace.subprocess, "run", fake_run)
+    with pytest.raises(SystemExit):
+        trace.build(legacy, tmp_path, False)
+    cmd = seen[0]
+    pip_args = cmd[cmd.index(trace.cutoff(legacy)) + 1:]
+    assert pip_args[0] == "--use-deprecated=legacy-resolver"
+    assert pip_args[1:] == ["-r", "/src/requirements.txt"]
 
 
 @pytest.mark.parametrize("label, rebuild, expected", [
