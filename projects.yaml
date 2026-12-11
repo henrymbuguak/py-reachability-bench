@@ -184,6 +184,7 @@ projects:
     python: {version: "3.6", source: Dockerfile}
     requirements: [requirements/prod.txt]
     settings: djangoproject.settings.dev # set by manage.py
+    also_installs: {os: [rsync], source: "Dockerfile: apk add rsync (update_docs copies the built docs with rsync); the other apk packages are build dependencies, in the base image already, or not run by the app (nodejs: front-end tooling; postgresql-client)"}
 
   - name: netbox
     repo: https://github.com/netbox-community/netbox
