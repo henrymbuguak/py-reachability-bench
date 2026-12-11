@@ -561,6 +561,9 @@ projects:
     role: held-out
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [requirements.txt]
+    also_installs:
+      os: [dcraw, libimage-exiftool-perl]
+      source: "docker/Dockerfile.prd (python:3.8.6-slim-buster): its final stage apt-get installs dcraw (photos/utils/raw.py runs it on raw photos) and libimage-exiftool-perl (exiftool, which photos/utils/metadata.py runs on every photo, and rescan_photos requires). Left out: netcat (run.sh waits on Postgres), nginx-light and supervisor (not Python), and the build stage's build-essential, libjpeg-dev, libpq-dev and libtiff5-dev (build only; the full image has them). The Dockerfile swaps tensorflow==2.3.1 for a wheel of its own build (github.com/damianmoore/tensorflow-builder); requirements.txt's PyPI pin is kept."
     settings: photonix.web.settings # manage.py lives in photonix/; the Docker image sets PYTHONPATH to the root
   - name: fx-private-relay
     repo: https://github.com/mozilla/fx-private-relay
