@@ -157,6 +157,9 @@ projects:
     python: {version: "3.9", source: Dockerfile}
     requirements: [requirements/default.txt]
     settings: kitsune.settings
+    also_installs:
+      os: [libmariadb3, optipng, mariadb-client, libxslt1.1]
+      source: "Dockerfile, full-no-locales stage (the production image): apt-get install libmariadb3 optipng mariadb-client libxslt1.1; gallery uploads run /usr/bin/optipng"
 
   - name: readthedocs
     repo: https://github.com/readthedocs/readthedocs.org
