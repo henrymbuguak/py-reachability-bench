@@ -25,8 +25,21 @@ def is_test(rel):
     )
 
 
+_FROZEN = {}  # project folder -> files(), as it stood when freeze() was called
+
+
+def freeze(project):
+    """Fix the production files to those in the folder now, before the app runs: files the app
+    writes into its own folder later (data, caches, generated code) are not its source."""
+    _FROZEN.pop(str(project), None)
+    _FROZEN[str(project)] = files(project)
+
+
 def files(project):
-    """{path: dotted module name} for every production .py file of the project."""
+    """{path: dotted module name} for every production .py file of the project, as frozen by
+    freeze() if it was called for this folder."""
+    if str(project) in _FROZEN:
+        return dict(_FROZEN[str(project)])
     found = {}
     for path in sorted(Path(project).rglob("*.py")):
         rel = path.relative_to(project)

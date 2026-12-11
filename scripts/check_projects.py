@@ -72,9 +72,12 @@ def check(data: dict[str, Any], clones: Path | None) -> list[str]:
             problems.append(f"{label}: python is null or {{version, source}}")
         run = p.get("run")
         if run is not None:
-            if not isinstance(run, dict) or not set(run) <= {"python", "env", "files", "root", "services", "server"}:
-                problems.append(f"{label}: run takes only python, env, files, root, services and server")
+            if not isinstance(run, dict) or not set(run) <= {"python", "env", "files", "root", "services", "server", "resolver"}:
+                problems.append(f"{label}: run takes only python, env, files, root, services, "
+                                "server and resolver")
             else:
+                if "resolver" in run and run["resolver"] != "legacy":
+                    problems.append(f"{label}: run.resolver is legacy, or left out")
                 if "python" in run and not re.fullmatch(r"3\.\d+", str(run["python"])):
                     problems.append(f"{label}: run.python must be a minor such as 3.8")
                 for key in ("env", "files"):

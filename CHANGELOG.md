@@ -12,6 +12,17 @@
   every reachable and native-code label (and a seeded sample of the rest) needs before a
   release: `poc-request`, `negative-request` (native code labelled not-reachable) or
   `fix-test-trace`.
+- `run.resolver: legacy` installs a project with pip's pre-2020 resolver
+  (`--use-deprecated=legacy-resolver`, in every base image's pip), for pins the backtracking
+  resolver rejects. It is part of the image's install key and recorded as `bench.resolver`.
+- The sealed overrides file may give `also_installs`, so a held-out deployment's extra packages
+  stay sealed with its workload.
+
+### Fixed
+
+- Coverage and the import sweep count only the `.py` files in the project's folder when the run
+  starts (`bench_production.freeze`). Files the app writes into its own folder while it runs
+  were counted as its code, which inflated the totals for apps that keep data there.
 
 ## 0.1.0 - 2026-12-09
 

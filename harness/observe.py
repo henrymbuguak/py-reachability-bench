@@ -274,6 +274,7 @@ def main():
         os.makedirs(os.environ["PRB_PROC_DIR"], exist_ok=True)
     project = args.project.resolve()
     _PREFIX[0] = str(project) + os.sep
+    production.freeze(project)  # the project's files before it runs: never what it writes
     out = args.out.parent.resolve() / args.out.name  # resolve() is strict on 3.5
     workload_path = args.workload.resolve()
     sys.path.insert(0, str(workload_path.parent))  # a workload may import its helpers

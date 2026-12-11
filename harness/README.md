@@ -148,6 +148,12 @@ identical functions, modules and line counts.
 
 Line coverage counts lines executed during `run()` only, so for a sweep it leaves out modules
 that `django.setup()` loaded before the sweep began. Module coverage counts everything loaded.
+The production files are those in the project's folder when the run starts: a `.py` file the
+app writes into its own folder while it runs (data, caches) is neither counted nor swept.
+
+`run.resolver: legacy` installs with pip's pre-2020 resolver, for pins that installed when the
+commit was made but that the backtracking resolver rejects. It is part of what an image is
+installed from, and observations record it (`bench.resolver`).
 
 An import in the sweep that does not finish in 300 s is stopped, recorded as an error step, and
 any process it started is killed. A script that runs its server at module level (`app.run()`
@@ -197,15 +203,16 @@ Conventions the tuning workloads follow, so a run looks like production:
   argument-free route of the project's apps, every object's pages and every API endpoint.
 
 Held-out workloads are written by Curation and kept in the sealed repository; pass its folders
-with `--workloads` and `--out`. What a held-out workload needs to start stays sealed with it: a
-`projects.yaml` in the `--workloads` folder gives `settings` and `run` for its projects, and each
-field it gives replaces the public one whole:
+with `--workloads` and `--out`. What a held-out workload needs to install and start stays sealed
+with it: a `projects.yaml` in the `--workloads` folder gives `settings`, `run` and
+`also_installs` for its projects, and each field it gives replaces the public one whole:
 
 ```yaml
 projects:
   - name: <project>
     settings: <module>        # optional
     run: {server: ..., env: ...}   # optional; the same fields as in the public projects.yaml
+    also_installs: {packages: [...], os: [...], source: ...}   # optional, as there too
 ```
 
 Nothing else may be set there, and the result is checked as the public file is. Observations
