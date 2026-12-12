@@ -76,6 +76,15 @@ only the others are taken as the snapshot's. Each listed name must be installed 
 a virtual package (one another package provides) stops the install, as its version would go
 unrecorded, and the providing package is listed instead.
 
+The base image is today's build of its tag, so its runtime libraries can carry security updates
+released after the cutoff. A snapshot `-dev` package depends on its runtime library at exactly
+its own version, and apt will not downgrade an installed package by itself, so the install fails
+with unmet dependencies. When the plain install fails, apt's reasons are printed and it is
+retried once with the snapshot pinned above the image (`Pin-Priority: 1001`,
+`--allow-downgrades`), which takes only the libraries those packages need back to the cutoff.
+`os_changed` records every installed package whose version the OS install changed, with the
+image's version and the one installed. Projects whose packages install plainly are unchanged.
+
 Packages are installed from PyPI **as it stood at the end of the commit's day**
 (`pypi_asof.py`, a small index that runs beside pip in the install container and hides later
 uploads). Requirements files often pin only direct dependencies; without the cutoff, their

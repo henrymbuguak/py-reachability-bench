@@ -26,6 +26,12 @@
 - A service container that fails to start stops the run with Docker's own error message, not
   only its exit status, and the services already started and the project's network are removed,
   as they are when a service never becomes ready, so nothing is left to collide with the next run.
+- OS packages (`also_installs.os`) whose `-dev` package needs its runtime library at the
+  snapshot's exact version, older than the security-updated one in today's base image, failed to
+  install. The install now retries once with the snapshot pinned above the image, which takes
+  only those libraries back to the cutoff, and records each changed version (`bench.os_changed`).
+  apt's unmet-dependency lines are printed when the plain install fails. Packages that install
+  plainly are unchanged.
 
 ## 0.1.0 - 2026-12-09
 
