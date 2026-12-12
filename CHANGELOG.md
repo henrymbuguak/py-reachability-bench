@@ -32,6 +32,11 @@
   only those libraries back to the cutoff, and records each changed version (`bench.os_changed`).
   apt's unmet-dependency lines are printed when the plain install fails. Packages that install
   plainly are unchanged.
+- The import sweep records a failed `django.setup()` as its first step (`django.setup`, with the
+  error) and still imports every module, instead of failing with no observation. Settings that
+  need what only the project's own `manage.py` or `wsgi.py` sets up, or that make a request
+  while loading, failed this way. A start-up that does not finish in 300 s is stopped and
+  recorded the same way. Sweeps whose start-up works are unchanged.
 
 ## 0.1.0 - 2026-12-09
 

@@ -164,6 +164,10 @@ app writes into its own folder while it runs (data, caches) is neither counted n
 commit was made but that the backtracking resolver rejects. It is part of what an image is
 installed from, and observations record it (`bench.resolver`).
 
+If the sweep's `django.setup()` fails, the error is its first step (`django.setup`) and every
+module is still imported. The imports that need the app registry then record their own errors,
+so such a sweep loads less than production would: read its loaded modules as a lower bound.
+
 An import in the sweep that does not finish in 300 s is stopped, recorded as an error step, and
 any process it started is killed. A script that runs its server at module level (`app.run()`
 with no `__main__` guard) serves forever when imported; before, the sweep never ended.
