@@ -210,12 +210,37 @@ if [ -n "$PRB_OS_PACKAGES" ]; then
     $apt update
     # A listed package the image already has keeps the image's version (apt does not reinstall
     # it), which may be later than the snapshot: recorded, so it is not taken for the cutoff's.
+    # (If the pinned retry below runs, it may take it back to the snapshot's: `changed` says.)
     for pkg in $PRB_OS_PACKAGES; do
         if dpkg-query -W -f '${db:Status-Abbrev}' "$pkg" 2>/dev/null | grep -q '^ii'; then
             echo "prb_os: in image $pkg"
         fi
     done
-    DEBIAN_FRONTEND=noninteractive $apt install -y --no-install-recommends $PRB_OS_PACKAGES
+    # The image is today's build of its tag, so its runtime libraries may carry security updates
+    # newer than the snapshot; a snapshot -dev package needs its library at exactly its own
+    # version, which apt will not downgrade to by itself. So: install as is first, and only if
+    # that fails, retry with the snapshot pinned above the image, which lets apt take just the
+    # libraries those packages need back to the cutoff. Every version that changes is recorded.
+    tab=$(printf '\t')
+    dpkg-query -W -f '${Package}\t${Version}\n' | sort > /tmp/prb-os-before
+    install="apt-get -o Acquire::Check-Valid-Until=false -o Acquire::Retries=5 -q install -y"
+    install="$install --no-install-recommends"
+    if ! DEBIAN_FRONTEND=noninteractive $install $PRB_OS_PACKAGES > /tmp/prb-apt 2>&1; then
+        grep -E "Depends:|^E: | : " /tmp/prb-apt | sed 's/^/prb_os: apt: /' || true
+        echo "prb_os: retrying with the snapshot pinned above the image"
+        printf 'Package: *\nPin: origin "snapshot.debian.org"\nPin-Priority: 1001\n' \
+            > /etc/apt/preferences.d/prb-snapshot
+        if ! DEBIAN_FRONTEND=noninteractive $install --allow-downgrades $PRB_OS_PACKAGES \
+                > /tmp/prb-apt 2>&1; then
+            tail -n 40 /tmp/prb-apt | sed 's/^/prb_os: apt: /'
+            echo "prb_os: error: the OS packages do not install, even with the snapshot pinned"
+            exit 1
+        fi
+        rm -f /etc/apt/preferences.d/prb-snapshot
+    fi
+    dpkg-query -W -f '${Package}\t${Version}\n' | sort > /tmp/prb-os-after
+    join -t "$tab" /tmp/prb-os-before /tmp/prb-os-after \
+        | awk -F "$tab" '$2 != $3 { print "prb_os: changed " $1 "=" $2 ">" $3 }'
     for pkg in $PRB_OS_PACKAGES; do
         if [ -z "$(dpkg-query -W -f '${Version}' "$pkg" 2>/dev/null)" ]; then
             echo "prb_os: error: $pkg is not installed under that name: a virtual package?"
@@ -245,6 +270,17 @@ SNAPSHOT = "http://snapshot.debian.org/archive/debian/{}/"
 
 def os_packages(p: dict[str, Any]) -> list[str]:
     return list((p.get("also_installs") or {}).get("os") or [])
+
+
+def os_changed(label: str) -> dict[str, dict[str, str]]:
+    """prb.os_changed, "pkg=image>installed,...": packages the image had whose version the OS
+    install changed (taken back to the snapshot so a -dev package's exact dependency holds)."""
+    changed = {}
+    for item in filter(None, label.split(",")):
+        name, _, versions = item.partition("=")
+        image, _, installed = versions.partition(">")
+        changed[name] = {"image": image, "installed": installed}
+    return changed
 
 
 def os_snapshot(p: dict[str, Any]) -> str | None:
@@ -353,6 +389,7 @@ def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
                 os_suites = ",".join(re.findall(r"^prb_os: suite (\S+)$", log, re.M))
                 os_versions = ",".join(re.findall(r"^prb_os: version (\S+)$", log, re.M))
                 os_from_image = ",".join(re.findall(r"^prb_os: in image (\S+)$", log, re.M))
+                os_changed = ",".join(re.findall(r"^prb_os: changed (\S+)$", log, re.M))
                 break
             network = NETWORK_ERRORS.search(log) or "pypi_asof: upstream error" in log
             if not (network and attempt < 2):
@@ -363,7 +400,8 @@ def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
                  f'prb.requirements="{install_key(p)}" '  # quoted: packages may hold "="
                  f'prb.os_snapshot="{os_snapshot(p) or ""}" prb.os_release="{os_release}" '
                  f'prb.os_suites="{os_suites}" '
-                 f'prb.os_packages="{os_versions}" prb.os_from_image="{os_from_image}"')
+                 f'prb.os_packages="{os_versions}" prb.os_from_image="{os_from_image}" '
+                 f'prb.os_changed="{os_changed}"')
         subprocess.run(["docker", "commit", "-c", "WORKDIR /src", "-c", f"LABEL {label}",
                         container, tag], check=True, capture_output=True)
         subprocess.run(["docker", "rm", container], capture_output=True)
@@ -499,6 +537,7 @@ def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
         "os_suites": [x for x in labels.get("prb.os_suites", "").split(",") if x],
         "os_packages": dict(v.split("=", 1) for v in os_versions),
         "os_from_image": [x for x in labels.get("prb.os_from_image", "").split(",") if x],
+        "os_changed": os_changed(labels.get("prb.os_changed", "")),
         "workload_sha256": hashlib.sha256((workload_dir / workload).read_bytes()).hexdigest(),
         **({"probe": args.probe, "base_sha256": hashlib.sha256(
             (workload_dir / f"{p['name']}.py").read_bytes()).hexdigest() if base else None}

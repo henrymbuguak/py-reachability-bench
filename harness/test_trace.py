@@ -228,6 +228,23 @@ def test_services_run_on_the_apps_platform(monkeypatch) -> None:
         assert cmd[cmd.index("--platform") + 1] == trace.PLATFORM
 
 
+def test_os_changed_reads_the_image_label() -> None:
+    assert trace.os_changed("") == {}
+    assert trace.os_changed(
+        "libldap-2.4-2=2.4.47+dfsg-3+deb10u7>2.4.47+dfsg-3+deb10u6,libsasl2-2=1:2.1>1:2.0") == {
+        "libldap-2.4-2": {"image": "2.4.47+dfsg-3+deb10u7", "installed": "2.4.47+dfsg-3+deb10u6"},
+        "libsasl2-2": {"image": "1:2.1", "installed": "1:2.0"},
+    }
+
+
+def test_the_install_retries_os_packages_with_the_snapshot_pinned_only_on_failure() -> None:
+    script = trace.INSTALL
+    plain = script.index("$install $PRB_OS_PACKAGES")
+    pinned = script.index("Pin-Priority: 1001")
+    assert plain < pinned < script.index("--allow-downgrades $PRB_OS_PACKAGES")
+    assert "prb_os: changed " in script and "prb_os: apt: " in script
+
+
 def fake_docker(failing: str):
     """A docker that fails on the command whose arguments contain `failing`, and logs all."""
     log = []
@@ -341,7 +358,7 @@ def test_os_packages_the_image_already_has_are_recorded(monkeypatch) -> None:
     # the install step names what was there before apt ran, and refuses a name that installs
     # nothing under itself (a virtual package), whose version would go unrecorded
     script = trace.INSTALL
-    assert script.index("prb_os: in image") < script.index("install -y --no-install-recommends")
+    assert script.index("prb_os: in image") < script.index("$install $PRB_OS_PACKAGES")
     assert "is not installed under that name" in script
 
 
