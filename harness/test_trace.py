@@ -228,6 +228,51 @@ def test_services_run_on_the_apps_platform(monkeypatch) -> None:
         assert cmd[cmd.index("--platform") + 1] == trace.PLATFORM
 
 
+def fake_docker(failing: str):
+    """A docker that fails on the command whose arguments contain `failing`, and logs all."""
+    log = []
+
+    def run(cmd, **kwargs):
+        log.append(cmd)
+        if failing in cmd:
+            return trace.subprocess.CompletedProcess(
+                cmd, 125, "", "docker: Error response from daemon: pull access denied.\n")
+        return trace.subprocess.CompletedProcess(cmd, 0, "", "")
+    return run, log
+
+
+@pytest.mark.parametrize("failing", ["postgres:13.3", "redis:6.2.3"])
+def test_a_service_that_fails_to_start_reports_docker_and_leaves_nothing(monkeypatch, failing):
+    netbox = trace.projects()["netbox"]
+    run, log = fake_docker(failing)
+    monkeypatch.setattr(trace.subprocess, "run", run)
+    with pytest.raises(SystemExit, match="pull access denied") as exc:
+        trace.start_services(netbox, netbox["run"]["services"])
+    assert "exit status 125" in str(exc.value)
+    failed_at = next(i for i, c in enumerate(log) if failing in c)
+    cleanup = [c for c in log[failed_at + 1:] if c[:3] in (["docker", "rm", "-f"],
+                                                          ["docker", "network", "rm"])]
+    assert ["docker", "rm", "-f", "prb-netbox-postgres"] in cleanup
+    assert ["docker", "rm", "-f", "prb-netbox-redis"] in cleanup
+    assert ["docker", "network", "rm", "prb-netbox"] in cleanup
+
+
+def test_a_service_that_never_becomes_ready_leaves_nothing(monkeypatch):
+    netbox = trace.projects()["netbox"]
+    log = []
+
+    def run(cmd, **kwargs):
+        log.append(cmd)
+        code = 1 if cmd[:2] == ["docker", "exec"] else 0
+        return trace.subprocess.CompletedProcess(cmd, code, "", "")
+
+    monkeypatch.setattr(trace.subprocess, "run", run)
+    monkeypatch.setattr(trace.time, "sleep", lambda s: None)
+    with pytest.raises(SystemExit, match="never became ready"):
+        trace.start_services(netbox, netbox["run"]["services"])
+    assert log[-1] == ["docker", "network", "rm", "prb-netbox"]
+
+
 def test_also_installs_are_part_of_what_an_image_is_installed_from(monkeypatch) -> None:
     shop = {**trace.projects()["shop"],
             "also_installs": {"packages": ["gunicorn==19.9.0", "supervisor"], "source": "test"}}

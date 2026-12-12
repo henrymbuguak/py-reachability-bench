@@ -391,25 +391,36 @@ def start_services(p: dict[str, Any], services: list[dict[str, Any]]) -> str:
     """
     network = f"prb-{p['name']}"
     stop_services(p, services, network)
-    subprocess.run(["docker", "network", "create", "--internal", network], check=True,
-                   capture_output=True)
-    for s in services:
-        envs = [a for k, v in (s.get("env") or {}).items() for a in ("-e", f"{k}={v}")]
-        # The app's platform: some images (MySQL 5.7, for one) are published for amd64 only.
-        subprocess.run(["docker", "run", "-d", "--platform", PLATFORM,
-                        "--name", f"{network}-{s['name']}",
-                        "--network", network, "--network-alias", s["name"], *envs,
-                        s["image"]], check=True, capture_output=True)
-    for s in services:
-        for _ in range(120):
-            ready = subprocess.run(["docker", "exec", f"{network}-{s['name']}", *s["ready"]],
-                                   capture_output=True)
-            if ready.returncode == 0:
-                break
-            time.sleep(1)
-        else:
-            raise SystemExit(f"{p['name']}: service {s['name']} never became ready")
+    try:
+        docker(p, "creating network", ["network", "create", "--internal", network])
+        for s in services:
+            envs = [a for k, v in (s.get("env") or {}).items() for a in ("-e", f"{k}={v}")]
+            # The app's platform: some images (MySQL 5.7, for one) are published for amd64 only.
+            docker(p, f"starting service {s['name']}",
+                   ["run", "-d", "--platform", PLATFORM, "--name", f"{network}-{s['name']}",
+                    "--network", network, "--network-alias", s["name"], *envs, s["image"]])
+        for s in services:
+            for _ in range(120):
+                ready = subprocess.run(["docker", "exec", f"{network}-{s['name']}", *s["ready"]],
+                                       capture_output=True)
+                if ready.returncode == 0:
+                    break
+                time.sleep(1)
+            else:
+                raise SystemExit(f"{p['name']}: service {s['name']} never became ready")
+    except BaseException:
+        # Nothing of a failed start is left running to collide with the next run.
+        stop_services(p, services, network)
+        raise
     return network
+
+
+def docker(p: dict[str, Any], doing: str, args: list[str]) -> None:
+    """Run a docker command; if it fails, stop with Docker's own error message."""
+    out = subprocess.run(["docker", *args], capture_output=True, text=True)
+    if out.returncode != 0:
+        raise SystemExit(f"{p['name']}: {doing} failed (docker exit status {out.returncode}): "
+                         f"{(out.stderr or out.stdout).strip()}")
 
 
 def stop_services(p: dict[str, Any], services: list[dict[str, Any]], network: str) -> None:
