@@ -23,6 +23,9 @@
 - Coverage and the import sweep count only the `.py` files in the project's folder when the run
   starts (`bench_production.freeze`). Files the app writes into its own folder while it runs
   were counted as its code, which inflated the totals for apps that keep data there.
+- A service container that fails to start stops the run with Docker's own error message, not
+  only its exit status, and the services already started and the project's network are removed,
+  as they are when a service never becomes ready, so nothing is left to collide with the next run.
 
 ## 0.1.0 - 2026-12-09
 
