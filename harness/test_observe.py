@@ -14,6 +14,7 @@ import os
 import subprocess
 import sys
 import textwrap
+import types
 from pathlib import Path
 
 import pytest
@@ -212,6 +213,81 @@ def test_files_the_app_writes_into_its_folder_are_not_its_code(tmp_path: Path) -
     assert (tmp_path / "app" / "data" / "generated.py").is_file()
     assert observed["coverage"]["production_modules"] == 2  # startlib and latelib only
 
+
+# --- calls into Cython-compiled modules ------------------------------------------------------
+
+sys.path.insert(0, str(OBSERVE.parent))
+import observe as observe_module  # noqa: E402
+
+
+def _fake_cython(monkeypatch, name: str, cyfunction: bool) -> types.ModuleType:
+    """A module that looks as Cython leaves one: an extension file in site-packages and the
+    `__test__` dict. With cyfunction, it also holds a value of Cython's own function type."""
+    import sysconfig
+
+    module = types.ModuleType(name)
+    module.__file__ = str(Path(sysconfig.get_paths()["purelib"]) / (name + ".cpython-38.so"))
+    module.__test__ = {}
+
+    class CParser:
+        def get_single_node(self):
+            return None
+
+    CParser.__module__ = name
+    CParser.__qualname__ = "CParser"
+    module.CParser = CParser
+    if cyfunction:
+        cython_function_or_method = type("cython_function_or_method", (), {})
+        module.clean_html = cython_function_or_method()
+    monkeypatch.setitem(sys.modules, name, module)
+    return module
+
+
+def test_a_cython_method_is_named_by_the_class_that_defines_it(monkeypatch) -> None:
+    module = _fake_cython(monkeypatch, "fake_yaml", cyfunction=False)
+
+    class CLoader(module.CParser):  # defined elsewhere, as yaml.cyaml.CLoader is
+        pass
+
+    calls = {(observe_module._C, CLoader, "get_single_node")}
+    assert observe_module.executed_functions(Path("/nowhere"), calls) == [
+        "fake_yaml.CParser.get_single_node"]
+
+
+def test_a_module_level_cython_function_is_named_by_its_module(monkeypatch) -> None:
+    module = _fake_cython(monkeypatch, "fake_etree", cyfunction=False)
+    calls = {(observe_module._C, module, "fromstring")}
+    assert observe_module.executed_functions(Path("/nowhere"), calls) == ["fake_etree.fromstring"]
+
+
+def test_builtins_and_other_compiled_code_are_not_named(monkeypatch) -> None:
+    import builtins
+    import json as stdlib_json
+
+    calls = {(observe_module._C, builtins, "len"), (observe_module._C, dict, "get"),
+             (observe_module._C, stdlib_json, "dumps"), (observe_module._C, None, "x")}
+    assert observe_module.executed_functions(Path("/nowhere"), calls) == []
+
+
+def test_cython_modules_with_untraceable_functions_are_listed(monkeypatch) -> None:
+    _fake_cython(monkeypatch, "fake_clean", cyfunction=True)
+    _fake_cython(monkeypatch, "fake_yaml", cyfunction=False)
+    assert observe_module.untraced_modules(["fake_clean", "fake_yaml", "json"]) == ["fake_clean"]
+
+
+def test_a_c_call_is_recorded_in_the_current_phase() -> None:
+    phase = set()
+    observe_module._PHASE[0] = phase
+    observe_module._profile(None, "c_call", dict.get)  # a method descriptor
+    observe_module._profile(None, "c_call", {}.get)  # a bound method: the instance's class
+    observe_module._profile(None, "c_call", len)  # a module-level builtin
+    import builtins
+
+    assert phase == {(observe_module._C, dict, "get"), (observe_module._C, builtins, "len")}
+
+
+def test_an_observation_lists_untraced_modules(observed: dict) -> None:
+    assert observed["untraced_modules"] == []
 
 
 def _dist_info(folder: Path, name: str, version: str, direct_url: str | None = None) -> None:

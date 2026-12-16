@@ -20,6 +20,13 @@
 
 ### Fixed
 
+- Calls into Cython-compiled modules are recorded where the interpreter reports them (functions
+  and methods of the builtin kind, as in PyYAML's `_yaml`), named `module.Class.function` by the
+  class that defines them. Before, no function of a compiled module ever appeared in
+  `executed_functions`. Cython's own function type (`cython_function_or_method`, in lxml for
+  one) gets no profiler event on the interpreters the harness runs, so observations now list
+  those modules in `untraced_modules`: a function of one of them that is missing from
+  `executed_functions` may still have run.
 - Observations leave out the project's own distribution (an `.egg-info` in the checkout, a
   develop install, or a pip install of the checkout) from `packages` and `module_distributions`.
   It is the application, not a package it installs, and whether it was found depended on
