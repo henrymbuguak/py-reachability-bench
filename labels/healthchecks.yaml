@@ -8,7 +8,7 @@ observations:
     workload_sha256: 96845c5c3035f5d16d5630381b34479f4fe0ee3b987f9e8a41c0480590d6ed2d
   workload:
     image_id: sha256:f75a966f288796d49d8d082887e4154b2aa2e0f8973d563c5e110b46c78ad5aa
-    workload_sha256: c538619aff81b7b1667df2eab9393a0e95cab78c9a4676b1ed7a09818e9430bd
+    workload_sha256: 2b35e25735eb8200e7d484ae135d7bc064d141ce255ca1c6fabfd23825046cbf
 labels:
 - advisory: GHSA-248v-346w-9cwc
   aliases: [CVE-2024-39689, PYSEC-2024-230]
