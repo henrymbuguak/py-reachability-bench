@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import textwrap
@@ -210,6 +211,60 @@ def test_files_the_app_writes_into_its_folder_are_not_its_code(tmp_path: Path) -
         "    (project / 'data' / 'generated.py').write_text('X = 1\\n')\n"))
     assert (tmp_path / "app" / "data" / "generated.py").is_file()
     assert observed["coverage"]["production_modules"] == 2  # startlib and latelib only
+
+
+
+def _dist_info(folder: Path, name: str, version: str, direct_url: str | None = None) -> None:
+    info = folder / f"{name}-{version}.dist-info"
+    info.mkdir(parents=True)
+    (info / "METADATA").write_text(f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n")
+    (info / "RECORD").write_text(f"{name}.py,,\n")
+    (folder / f"{name}.py").write_text("X = 1\n")
+    if direct_url is not None:
+        (info / "direct_url.json").write_text(json.dumps({"url": direct_url, "dir_info": {}}))
+
+
+def test_the_projects_own_distribution_is_not_a_package(tmp_path: Path) -> None:
+    # a checkout with an .egg-info in it, as setup.py develop leaves, is found through sys.path
+    # in some runs and not others; it is the application, so it is never in packages
+    egg = tmp_path / "app" / "theapp.egg-info"
+    site = tmp_path / "site"
+    project_url = (tmp_path / "app").resolve().as_uri()
+    _dist_info(site, "thirdparty", "2.0")
+    _dist_info(site, "installedapp", "1.0", direct_url=project_url)  # pip install /src
+    _dist_info(site, "fromelsewhere", "3.0", direct_url=(tmp_path / "wheels").resolve().as_uri())
+    workload = BASE.replace(
+        "def startup(project, settings, scratch):\n",
+        "def startup(project, settings, scratch):\n    import thirdparty, installedapp\n")
+    env = {**os.environ, "PYTHONPATH": str(site)}
+    (tmp_path / "app").mkdir()
+    egg.mkdir()
+    (egg / "PKG-INFO").write_text("Metadata-Version: 1.1\nName: theapp\nVersion: 0.1\n")
+    (tmp_path / "app" / "theapp.py").write_text("X = 1\n")
+    observed = observe_in(tmp_path, workload, env)
+    packages = observed["packages"]
+    assert packages["thirdparty"] == "2.0"
+    assert packages["fromelsewhere"] == "3.0"
+    assert "theapp" not in packages
+    assert "installedapp" not in packages
+    assert observed["module_distributions"]["thirdparty"] == ["thirdparty"]
+    assert "installedapp" not in observed["module_distributions"]
+
+
+def observe_in(tmp_path: Path, workload: str, env: dict) -> dict:
+    """observe(), for a project folder the test has already made."""
+    project = tmp_path / "app"
+    for name, text in (("startlib.py", LIBRARY), ("latelib.py", LATE)):
+        (project / name).write_text(text)
+    workloads = tmp_path / "workloads"
+    workloads.mkdir()
+    (workloads / "synthetic.py").write_text(workload)
+    out = tmp_path / "out" / "workload.json"
+    out.parent.mkdir()
+    subprocess.run([sys.executable, str(OBSERVE), "--project", str(project), "--settings", "-",
+                    "--workload", str(workloads / "synthetic.py"), "--out", str(out)],
+                   check=True, capture_output=True, timeout=120, env=env)
+    return json.loads(out.read_text())
 
 
 if __name__ == "__main__":
