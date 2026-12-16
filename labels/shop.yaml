@@ -5,7 +5,7 @@ osv_snapshot: '2026-12-02'
 observations:
   sweep:
     image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
-    workload_sha256: d7383e1ada3e73480e5ed106c526a280fb068718721042a61822d15abc5ec903
+    workload_sha256: 96845c5c3035f5d16d5630381b34479f4fe0ee3b987f9e8a41c0480590d6ed2d
   workload:
     image_id: sha256:a307ec34683dd8fc0225d932334bbdb2dd87cfd4c441f912ae37b34c61d0fd02
     workload_sha256: 2702e41065938299bd149ace1337e25c8b1e4b8276ca5917fef11d0decdc10ec
