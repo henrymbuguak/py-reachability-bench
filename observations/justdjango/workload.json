@@ -4782,7 +4782,7 @@
  "processes": [],
  "project": "src",
  "python": "3.8.17",
- "seconds": 16.3,
+ "seconds": 19.8,
  "setup_functions": [
   "core.models.userprofile_receiver",
   "django.apps.config.AppConfig.get_model",
@@ -6313,5 +6313,6 @@
    "step": "media file"
   }
  ],
+ "untraced_modules": [],
  "workload": "justdjango.py"
 }

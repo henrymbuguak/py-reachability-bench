@@ -11,6 +11,7 @@
   ],
   "kind": "workload",
   "name": "djangogirls",
+  "os_changed": {},
   "os_from_image": [],
   "os_packages": {},
   "os_release": null,
@@ -19,6 +20,7 @@
   "overrides_sha256": null,
   "platform": "linux/amd64",
   "repo": "https://github.com/DjangoGirls/djangogirls",
+  "resolver": "default",
   "services": [],
   "settings": "djangogirls.settings",
   "workload_sha256": "25890db7392085e6bc7102d7cd013111e05d8be0eeb1ebfead6c6ec32389dbbe"
@@ -5539,7 +5541,7 @@
  "processes": [],
  "project": "src",
  "python": "3.5.10",
- "seconds": 10.0,
+ "seconds": 11.1,
  "setup_functions": [
   "core.models.EventManager.get_queryset",
   "core.models.UserManager.create_superuser",
@@ -7734,5 +7736,6 @@
    "step": "logout"
   }
  ],
+ "untraced_modules": [],
  "workload": "djangogirls.py"
 }

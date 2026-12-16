@@ -9,6 +9,7 @@
   "index_fallbacks": [],
   "kind": "workload",
   "name": "healthchecks",
+  "os_changed": {},
   "os_from_image": [],
   "os_packages": {},
   "os_release": null,
@@ -17,6 +18,7 @@
   "overrides_sha256": null,
   "platform": "linux/amd64",
   "repo": "https://github.com/healthchecks/healthchecks",
+  "resolver": "default",
   "services": [
    "postgres:12.7"
   ],
@@ -5185,7 +5187,7 @@
  ],
  "project": "src",
  "python": "3.9.17",
- "seconds": 12.8,
+ "seconds": 14.4,
  "setup_functions": [
   "asgiref.local.Local.__getattr__",
   "asgiref.local.Local._get_context_id",
@@ -7348,19 +7350,19 @@
   },
   {
    "status": 250,
-   "step": "email ping b5f4f8e1"
+   "step": "email ping 7725a1b2"
   },
   {
    "status": 250,
-   "step": "email ping b5f4f8e1"
+   "step": "email ping 7725a1b2"
   },
   {
    "status": 250,
-   "step": "email ping b5f4f8e1"
+   "step": "email ping 7725a1b2"
   },
   {
    "status": 250,
-   "step": "email ping 634f0f48"
+   "step": "email ping 01a43a8c"
   },
   {
    "status": 250,
@@ -7500,7 +7502,7 @@
   },
   {
    "status": 200,
-   "step": "via server GET /ping/b5f4f8e1-351b-45ef-8b38-57950b2076c7"
+   "step": "via server GET /ping/7725a1b2-e138-4d79-80a4-3239daab3560"
   },
   {
    "status": 200,
@@ -7511,5 +7513,6 @@
    "step": "via server GET /no/such/page/"
   }
  ],
+ "untraced_modules": [],
  "workload": "healthchecks.py"
 }

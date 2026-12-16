@@ -9,6 +9,7 @@
   "index_fallbacks": [],
   "kind": "sweep",
   "name": "healthchecks",
+  "os_changed": {},
   "os_from_image": [],
   "os_packages": {},
   "os_release": null,
@@ -17,9 +18,10 @@
   "overrides_sha256": null,
   "platform": "linux/amd64",
   "repo": "https://github.com/healthchecks/healthchecks",
+  "resolver": "default",
   "services": [],
   "settings": "hc.settings",
-  "workload_sha256": "d7383e1ada3e73480e5ed106c526a280fb068718721042a61822d15abc5ec903"
+  "workload_sha256": "96845c5c3035f5d16d5630381b34479f4fe0ee3b987f9e8a41c0480590d6ed2d"
  },
  "coverage": {
   "files": {
@@ -2898,7 +2900,7 @@
  "processes": [],
  "project": "src",
  "python": "3.9.17",
- "seconds": 0.8,
+ "seconds": 1.1,
  "setup_functions": [],
  "startup_functions": [
   "appconf.base.AppConf.__getattr__",
@@ -4018,5 +4020,6 @@
    "step": "import hc.front.management.commands.render_docs"
   }
  ],
+ "untraced_modules": [],
  "workload": "import_sweep.py"
 }
