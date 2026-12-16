@@ -9,6 +9,7 @@
   "index_fallbacks": [],
   "kind": "workload",
   "name": "babybuddy",
+  "os_changed": {},
   "os_from_image": [],
   "os_packages": {},
   "os_release": null,
@@ -17,6 +18,7 @@
   "overrides_sha256": null,
   "platform": "linux/amd64",
   "repo": "https://github.com/babybuddy/babybuddy",
+  "resolver": "default",
   "services": [],
   "settings": "babybuddy.settings.base",
   "workload_sha256": "a14cf24c5a55184bdd0c84fa2f313797f04f8720b6086dceee30b1962e477b84"
@@ -2535,6 +2537,7 @@
   "django.test.client.RequestFactory.get",
   "django.test.client.RequestFactory.patch",
   "django.test.client.RequestFactory.post",
+  "django.test.client.closing_iterator_wrapper",
   "django.test.client.conditional_content_removal",
   "django.test.client.encode_file",
   "django.test.client.encode_file.to_bytes",
@@ -7815,7 +7818,7 @@
  ],
  "project": "src",
  "python": "3.8.17",
- "seconds": 13.4,
+ "seconds": 16.6,
  "setup_functions": [
   "asgiref.local.Local.__getattr__",
   "asgiref.local.Local._get_context_id",
@@ -9963,5 +9966,6 @@
    "step": "via server GET /no/such/page/"
   }
  ],
+ "untraced_modules": [],
  "workload": "babybuddy.py"
 }

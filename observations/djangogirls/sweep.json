@@ -11,6 +11,7 @@
   ],
   "kind": "sweep",
   "name": "djangogirls",
+  "os_changed": {},
   "os_from_image": [],
   "os_packages": {},
   "os_release": null,
@@ -19,9 +20,10 @@
   "overrides_sha256": null,
   "platform": "linux/amd64",
   "repo": "https://github.com/DjangoGirls/djangogirls",
+  "resolver": "default",
   "services": [],
   "settings": "djangogirls.settings",
-  "workload_sha256": "d7383e1ada3e73480e5ed106c526a280fb068718721042a61822d15abc5ec903"
+  "workload_sha256": "96845c5c3035f5d16d5630381b34479f4fe0ee3b987f9e8a41c0480590d6ed2d"
  },
  "coverage": {
   "files": {
@@ -3432,7 +3434,7 @@
  "processes": [],
  "project": "src",
  "python": "3.5.10",
- "seconds": 1.0,
+ "seconds": 1.2,
  "setup_functions": [],
  "startup_functions": [
   "PIL.Image.Image.__exit__",
@@ -4422,6 +4424,10 @@
    "status": "ok",
    "step": "import story.management.commands.fetch_stories"
   }
+ ],
+ "untraced_modules": [
+  "lxml._elementpath",
+  "lxml.etree"
  ],
  "workload": "import_sweep.py"
 }

@@ -9,6 +9,7 @@
   "index_fallbacks": [],
   "kind": "sweep",
   "name": "netbox",
+  "os_changed": {},
   "os_from_image": [],
   "os_packages": {},
   "os_release": null,
@@ -17,9 +18,10 @@
   "overrides_sha256": null,
   "platform": "linux/amd64",
   "repo": "https://github.com/netbox-community/netbox",
+  "resolver": "default",
   "services": [],
   "settings": "netbox.settings",
-  "workload_sha256": "d7383e1ada3e73480e5ed106c526a280fb068718721042a61822d15abc5ec903"
+  "workload_sha256": "96845c5c3035f5d16d5630381b34479f4fe0ee3b987f9e8a41c0480590d6ed2d"
  },
  "coverage": {
   "files": {
@@ -6409,7 +6411,7 @@
  "processes": [],
  "project": "netbox",
  "python": "3.6.15",
- "seconds": 3.9,
+ "seconds": 4.7,
  "setup_functions": [],
  "startup_functions": [
   "Crypto.Cipher._mode_ccm.enum",
@@ -9054,5 +9056,6 @@
    "step": "import utilities.management.commands.migrate"
   }
  ],
+ "untraced_modules": [],
  "workload": "import_sweep.py"
 }

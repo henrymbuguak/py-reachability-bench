@@ -9,6 +9,7 @@
   "index_fallbacks": [],
   "kind": "workload",
   "name": "netbox",
+  "os_changed": {},
   "os_from_image": [],
   "os_packages": {},
   "os_release": null,
@@ -17,6 +18,7 @@
   "overrides_sha256": null,
   "platform": "linux/amd64",
   "repo": "https://github.com/netbox-community/netbox",
+  "resolver": "default",
   "services": [
    "postgres:13.3",
    "redis:6.2.3"
@@ -3251,7 +3253,9 @@
   "django.core.management.base.BaseCommand.get_version",
   "django.core.management.base.CommandParser.__init__",
   "django.core.management.base.CommandParser.parse_args",
+  "django.core.management.base.OutputWrapper.__getattr__",
   "django.core.management.base.OutputWrapper.__init__",
+  "django.core.management.base.OutputWrapper.flush",
   "django.core.management.base.OutputWrapper.isatty",
   "django.core.management.base.OutputWrapper.style_func",
   "django.core.management.call_command",
@@ -7426,6 +7430,8 @@
   "virtualization.views.VMInterfaceView.get_extra_context",
   "virtualization.views.VirtualMachineBulkAddInterfaceView.get_required_permission",
   "virtualization.views.VirtualMachineView.get_extra_context",
+  "yaml._yaml.CParser.dispose",
+  "yaml._yaml.CParser.get_single_node",
   "yaml.constructor.BaseConstructor.__init__",
   "yaml.constructor.BaseConstructor.construct_document",
   "yaml.constructor.BaseConstructor.construct_mapping",
@@ -11217,7 +11223,7 @@
  ],
  "project": "netbox",
  "python": "3.6.15",
- "seconds": 209.5,
+ "seconds": 258.6,
  "setup_functions": [
   "asgiref.local.Local.__getattr__",
   "asgiref.local.Local._get_context_id",
@@ -17162,5 +17168,6 @@
    "step": "via server GET /no/such/page/"
   }
  ],
+ "untraced_modules": [],
  "workload": "netbox.py"
 }

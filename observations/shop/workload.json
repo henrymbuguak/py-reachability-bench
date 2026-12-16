@@ -9,6 +9,7 @@
   "index_fallbacks": [],
   "kind": "workload",
   "name": "shop",
+  "os_changed": {},
   "os_from_image": [],
   "os_packages": {},
   "os_release": null,
@@ -17,6 +18,7 @@
   "overrides_sha256": null,
   "platform": "linux/amd64",
   "repo": "https://github.com/henrymbuguak/Shopping-Cart-Using-Django-2.0-and-Python-3.6",
+  "resolver": "default",
   "services": [],
   "settings": "myshop.settings",
   "workload_sha256": "2702e41065938299bd149ace1337e25c8b1e4b8276ca5917fef11d0decdc10ec"
@@ -3124,7 +3126,7 @@
  "processes": [],
  "project": "src",
  "python": "3.8.17",
- "seconds": 1.9,
+ "seconds": 2.3,
  "setup_functions": [
   "django.apps.config.AppConfig.get_model",
   "django.apps.registry.Apps.check_apps_ready",
@@ -4053,6 +4055,7 @@
   "django.dispatch.dispatcher.Signal.__init__",
   "django.dispatch.dispatcher.Signal._clear_dead_receivers",
   "django.dispatch.dispatcher.Signal._live_receivers",
+  "django.dispatch.dispatcher.Signal._remove_receiver",
   "django.dispatch.dispatcher.Signal.connect",
   "django.dispatch.dispatcher.Signal.send",
   "django.dispatch.dispatcher._make_id",
@@ -4337,5 +4340,6 @@
    "step": "admin logout"
   }
  ],
+ "untraced_modules": [],
  "workload": "shop.py"
 }
