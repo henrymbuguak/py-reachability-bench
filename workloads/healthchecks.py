@@ -350,4 +350,9 @@ def run(project, settings, scratch, state):
     steps += serve(project, scratch, ["/", "/accounts/login/", "/docs/", "/static/css/base.css",
                                       "/ping/{}".format(first), "/api/v1/status/",
                                       "/no/such/page/"])
+    # step names carry the checks' role, not their codes (uuid4, drawn anew each run), so runs compare
+    for s in steps:
+        s["step"] = s["step"].replace(first, "<first check>").replace(second, "<second check>")
+        s["step"] = s["step"].replace("email ping " + first[:8], "email ping <first check>")
+        s["step"] = s["step"].replace("email ping " + second[:8], "email ping <second check>")
     return steps

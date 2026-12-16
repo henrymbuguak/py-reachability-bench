@@ -23,7 +23,7 @@
    "postgres:12.7"
   ],
   "settings": "hc.settings",
-  "workload_sha256": "c538619aff81b7b1667df2eab9393a0e95cab78c9a4676b1ed7a09818e9430bd"
+  "workload_sha256": "2b35e25735eb8200e7d484ae135d7bc064d141ce255ca1c6fabfd23825046cbf"
  },
  "coverage": {
   "files": {
@@ -7350,19 +7350,19 @@
   },
   {
    "status": 250,
-   "step": "email ping 7725a1b2"
+   "step": "email ping <first check>"
   },
   {
    "status": 250,
-   "step": "email ping 7725a1b2"
+   "step": "email ping <first check>"
   },
   {
    "status": 250,
-   "step": "email ping 7725a1b2"
+   "step": "email ping <first check>"
   },
   {
    "status": 250,
-   "step": "email ping 01a43a8c"
+   "step": "email ping <second check>"
   },
   {
    "status": 250,
@@ -7502,7 +7502,7 @@
   },
   {
    "status": 200,
-   "step": "via server GET /ping/7725a1b2-e138-4d79-80a4-3239daab3560"
+   "step": "via server GET /ping/<first check>"
   },
   {
    "status": 200,
