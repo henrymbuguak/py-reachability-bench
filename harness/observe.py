@@ -15,7 +15,11 @@ for start-up. The output holds:
 
 - loaded_modules: every module in sys.modules at the end, setup included, since a module that
   setup loads is loaded in production too, plus what every other Python process loaded.
-- executed_functions: every function called during run(), named `module.Class.function`.
+- executed_functions: every function called during run(), named `module.Class.function`. Calls
+  into Cython-compiled modules are included where the interpreter reports them (functions and
+  methods of the builtin kind, as in PyYAML's _yaml), named by the class that defines them.
+- untraced_modules: loaded Cython modules whose own function type is never reported (lxml, for
+  one). A function of one of them that is not in executed_functions may still have run.
 - startup_functions: every function called during startup(), named the same way, import-time
   calls of what it loads included. Empty if the workload defines no startup().
 - setup_functions: every function called during setup(): test data, never a production path.
@@ -46,6 +50,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from types import ModuleType
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench_production as production  # noqa: E402
@@ -56,12 +61,22 @@ _CALLS = set()  # ... during run()
 _PHASE = [_STARTUP_CALLS]  # where _profile records; switched as each phase starts
 _LINES = {}  # filename -> set of line numbers, project files only
 _PREFIX = [None]  # the project's folder with a trailing separator, set in main()
+_C = object()  # marks a compiled call in the phase sets: (_C, module or class, name)
 
 
 def _profile(frame, event, arg):
     if event == "call":
         code = frame.f_code
         _PHASE[0].add((code.co_filename, code.co_firstlineno))
+    elif event == "c_call":
+        # A call of compiled code. Kept as (owner, name) and named at the end (_compiled_name),
+        # so the hook stays cheap: it fires for every builtin call.
+        owner = getattr(arg, "__self__", None)
+        if owner is None:
+            owner = getattr(arg, "__objclass__", None)  # a method descriptor (3.8+)
+        elif type(owner) is not ModuleType:
+            owner = type(owner)  # a bound method: the instance's class
+        _PHASE[0].add((_C, owner, getattr(arg, "__name__", None)))
 
 
 def _lines(frame, event, arg):
@@ -122,11 +137,66 @@ def _definitions(path):
     return found
 
 
+def _cython(module):
+    """Whether a module was compiled by Cython: an extension module outside the standard library
+    with the `__test__` dict Cython adds to every module it compiles."""
+    path = str(getattr(module, "__file__", None) or "")
+    if not path.endswith((".so", ".pyd")) or "__test__" not in vars(module):
+        return False
+    path = os.path.realpath(path)
+    return any(path.startswith(os.path.realpath(sysconfig.get_paths()[k]) + os.sep)
+               for k in ("purelib", "platlib"))
+
+
+def _compiled_name(owner, name):
+    """`module.Class.function` for a call into a Cython-compiled module, or None.
+    The class is the one that defines the method, not the instance's (CLoader inherits
+    get_single_node from _yaml.CParser)."""
+    if not name or owner is None:
+        return None
+    if isinstance(owner, ModuleType):
+        return owner.__name__ + "." + name if _cython(owner) else None
+    if not isinstance(owner, type):
+        return None
+    for cls in owner.__mro__:
+        if name in vars(cls):
+            module = sys.modules.get(cls.__module__)
+            if module is not None and _cython(module):
+                return "{}.{}.{}".format(cls.__module__, cls.__qualname__, name)
+            return None
+    return None
+
+
+def untraced_modules(modules):
+    """Loaded Cython modules with functions no call of which can be recorded: Cython's own
+    function type (`cython_function_or_method`, the default since Cython 3 and in modules built
+    with binding=True) gets no profiler event on these interpreters. A function of one of these
+    modules missing from executed_functions says nothing about whether it ran."""
+    found = []
+    for name in modules:
+        module = sys.modules.get(name)
+        if module is None or not _cython(module):
+            continue
+        values = list(vars(module).values())
+        for v in list(values):
+            if isinstance(v, type) and v.__module__ == name:
+                values.extend(vars(v).values())
+        if any(type(v).__name__.endswith("cython_function_or_method") for v in values):
+            found.append(name)
+    return sorted(found)
+
+
 def executed_functions(project, calls):
     roots = _roots(project)
     names = set()
     cache = {}
-    for filename, line in calls:
+    for call in calls:
+        if call[0] is _C:
+            name = _compiled_name(call[1], call[2])
+            if name:
+                names.add(name)
+            continue
+        filename, line = call
         path = Path(filename)
         if not path.is_absolute() or path.suffix != ".py":
             continue
@@ -340,6 +410,7 @@ def main():
         "startup_functions": executed_functions(project, _STARTUP_CALLS),
         "setup_functions": executed_functions(project, _SETUP_CALLS),
         "coverage": coverage(project, loaded),
+        "untraced_modules": untraced_modules(loaded),
         "module_distributions": module_distributions(files),
         "processes": processes,
     }

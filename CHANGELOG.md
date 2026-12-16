@@ -20,6 +20,13 @@
 
 ### Fixed
 
+- Calls into Cython-compiled modules are recorded where the interpreter reports them (functions
+  and methods of the builtin kind, as in PyYAML's `_yaml`), named `module.Class.function` by the
+  class that defines them. Before, no function of a compiled module ever appeared in
+  `executed_functions`. Cython's own function type (`cython_function_or_method`, in lxml for
+  one) gets no profiler event on the interpreters the harness runs, so observations now list
+  those modules in `untraced_modules`: a function of one of them that is missing from
+  `executed_functions` may still have run.
 - Coverage and the import sweep count only the `.py` files in the project's folder when the run
   starts (`bench_production.freeze`). Files the app writes into its own folder while it runs
   were counted as its code, which inflated the totals for apps that keep data there.
