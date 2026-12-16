@@ -27,6 +27,11 @@
   one) gets no profiler event on the interpreters the harness runs, so observations now list
   those modules in `untraced_modules`: a function of one of them that is missing from
   `executed_functions` may still have run.
+- Observations leave out the project's own distribution (an `.egg-info` in the checkout, a
+  develop install, or a pip install of the checkout) from `packages` and `module_distributions`.
+  It is the application, not a package it installs, and whether it was found depended on
+  `sys.path`, so a sweep and a workload could list different packages and `label_targets.py`
+  refused the project. The six tuning observations are unchanged.
 - Coverage and the import sweep count only the `.py` files in the project's folder when the run
   starts (`bench_production.freeze`). Files the app writes into its own folder while it runs
   were counted as its code, which inflated the totals for apps that keep data there.

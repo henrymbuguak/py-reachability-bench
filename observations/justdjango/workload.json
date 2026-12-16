@@ -9,6 +9,7 @@
   "index_fallbacks": [],
   "kind": "workload",
   "name": "justdjango",
+  "os_changed": {},
   "os_from_image": [],
   "os_packages": {},
   "os_release": null,
@@ -17,9 +18,10 @@
   "overrides_sha256": null,
   "platform": "linux/amd64",
   "repo": "https://github.com/justdjango/django-ecommerce",
+  "resolver": "default",
   "services": [],
   "settings": "djecommerce.settings.development",
-  "workload_sha256": "24162b7d06a222b233fc2d22ff3d94fae05d0ca4cf57d2bd7ed375689e4aaae4"
+  "workload_sha256": "96435e9680619d511660f5eb8ebcfed64347700bc7aff34babedcb2cbee9e7f9"
  },
  "coverage": {
   "files": {
@@ -4780,7 +4782,7 @@
  "processes": [],
  "project": "src",
  "python": "3.8.17",
- "seconds": 15.3,
+ "seconds": 16.3,
  "setup_functions": [
   "core.models.userprofile_receiver",
   "django.apps.config.AppConfig.get_model",

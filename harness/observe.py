@@ -25,7 +25,10 @@ for start-up. The output holds:
 - setup_functions: every function called during setup(): test data, never a production path.
 - processes: the other Python processes the run started (a server's master and workers),
   whose loaded modules are included above (harness/site/sitecustomize.py).
-- module_distributions: for each installed distribution, the loaded modules whose files it
+- packages: every installed distribution and its version, except the project's own (an
+  .egg-info in the checkout, a develop install, or a pip install of the checkout), which is the
+  application rather than a package it installs.
+- module_distributions: for each of those distributions, the loaded modules whose files it
   installed (from its RECORD), so "this package never loads" can be checked directly.
 - coverage: production modules loaded and production lines executed during run(), out of all
   of them (bench_production.py says which files count), so a reader can see how much a run left out.
@@ -242,9 +245,31 @@ def _canonical(name):
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
-def _installed_files():
-    """{(distribution name, absolute path)} for every installed file, from RECORD or, for old
-    installs, installed-files.txt."""
+def _inside(path, folders):
+    path = os.path.realpath(str(path))
+    return any(path == f or path.startswith(f + os.sep) for f in folders)
+
+
+def _own(folders, location, direct_url=None):
+    """Whether a distribution is the project's own (or the harness's): its metadata lies in one of
+    `folders` (an .egg-info in the checkout, a develop install), or pip installed it from one of
+    them (direct_url.json). Such a distribution is the application, not a package it installs,
+    and whether it is found depends on sys.path, so a sweep and a workload could disagree."""
+    if location is not None and _inside(location, folders):
+        return True
+    if direct_url:
+        try:
+            url = json.loads(direct_url).get("url", "")
+        except ValueError:
+            return False
+        if url.startswith("file://") and _inside(url[len("file://"):], folders):
+            return True
+    return False
+
+
+def _distributions(folders):
+    """[(name, version, [installed file paths])] for each installed distribution that is not the
+    project's own (_own), from RECORD or, for old installs, installed-files.txt."""
     try:
         from importlib import metadata
     except ImportError:  # Python < 3.8
@@ -252,33 +277,40 @@ def _installed_files():
     found = []
     if metadata is not None:
         for d in metadata.distributions():
-            name = d.metadata["Name"]
-            for f in d.files or ():
-                found.append((name, str(d.locate_file(f))))
+            if _own(folders, d.locate_file(""), d.read_text("direct_url.json")):
+                continue
+            files = [str(d.locate_file(f)) for f in d.files or ()]
+            found.append((d.metadata["Name"], d.version, files))
         return found
     try:
         import pkg_resources
     except ImportError:
         return found
     for d in pkg_resources.working_set:
+        direct = d.get_metadata("direct_url.json") if d.has_metadata("direct_url.json") else None
+        if _own(folders, d.location, direct):
+            continue
+        files = []
+        found.append((d.project_name, d.version, files))
         if d.has_metadata("RECORD"):
             for line in d.get_metadata_lines("RECORD"):
-                found.append((d.project_name, os.path.join(d.location, line.split(",")[0])))
+                files.append(os.path.join(d.location, line.split(",")[0]))
         elif d.has_metadata("installed-files.txt"):
             base = getattr(d, "egg_info", None) or d.location
             for line in d.get_metadata_lines("installed-files.txt"):
-                found.append((d.project_name, os.path.join(base, line)))
+                files.append(os.path.join(base, line))
     return found
 
 
-def module_distributions(files):
+def module_distributions(files, dists):
     """{distribution: [loaded modules whose file it installed]}, so a tool's claim that a
     package never loads can be checked without knowing the package's import names.
-    `files` maps each loaded module to its file (or None)."""
+    `files` maps each loaded module to its file (or None); `dists` is _distributions()."""
     owner = {}
-    for name, path in _installed_files():
-        if path.endswith((".py", ".so", ".pyd")):
-            owner[os.path.realpath(path)] = _canonical(name)
+    for name, _version, paths in dists:
+        for path in paths:
+            if path.endswith((".py", ".so", ".pyd")):
+                owner[os.path.realpath(path)] = _canonical(name)
     by_dist = {}
     for module, path in files.items():
         dist = owner.get(os.path.realpath(path)) if path else None
@@ -315,16 +347,8 @@ def _load_workload(path, name="bench_workload"):
     return module
 
 
-def _versions():
-    try:
-        from importlib import metadata
-    except ImportError:  # Python < 3.8
-        try:
-            import pkg_resources
-        except ImportError:
-            return {}
-        return {d.project_name.lower(): d.version for d in pkg_resources.working_set}
-    return {d.metadata["Name"].lower(): d.version for d in metadata.distributions()}
+def _versions(dists):
+    return {name.lower(): version for name, version, _files in dists}
 
 
 def main():
@@ -398,11 +422,13 @@ def main():
                                            args.helpers.resolve() if args.helpers else None) if d)
     files = {m: f for m, f in files.items() if not str(f or "").startswith(ours)}
     loaded = sorted(files)
+    # The project's own distribution is the application, not an installed package: left out.
+    dists = _distributions([os.path.realpath(d.rstrip(os.sep)) for d in ours + (str(project),)])
     result = {
         "project": project.name,
         "workload": args.workload.name,
         "python": platform.python_version(),
-        "packages": _versions(),
+        "packages": _versions(dists),
         "seconds": round(time.time() - started, 1),
         "steps": steps,
         "loaded_modules": loaded,
@@ -411,7 +437,7 @@ def main():
         "setup_functions": executed_functions(project, _SETUP_CALLS),
         "coverage": coverage(project, loaded),
         "untraced_modules": untraced_modules(loaded),
-        "module_distributions": module_distributions(files),
+        "module_distributions": module_distributions(files, dists),
         "processes": processes,
     }
     out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")
