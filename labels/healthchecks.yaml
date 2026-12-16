@@ -198,14 +198,15 @@ labels:
   version: 3.4.7
   vulnerable:
     scope: function
-    code: ['libcrypto:EVP_CipherInit_ex2']
+    code: [libcrypto]
     source: advisory https://github.com/pyca/cryptography/security/advisories/GHSA-537c-gmf6-5ccf
   label: unknown
   evidence:
     method: none
-    detail: 'First reader: not-reachable (not-installed). The advisory is for OpenSSL 3.0/3.1''s key and
-      IV length handling (CVE-2023-5363). The installed wheel bundles OpenSSL 1.1.1k, which has neither
-      the 3.x code nor EVP_CipherInit_ex2.'
+    detail: 'First reader: not-reachable (not-installed), reading the advisory as OpenSSL 3.0/3.1''s key
+      and IV length handling (CVE-2023-5363, EVP_CipherInit_ex2). The advisory does not support that: it
+      says only that wheels before 48.0.1 bundle an OpenSSL affected by OpenSSL advisory 20260609, and names
+      no function. The installed wheel bundles OpenSSL 1.1.1k.'
     refs: [cryptography/hazmat/bindings/_openssl.abi3.so (OpenSSL 1.1.1k)]
   second_method:
     method: second-reader
@@ -228,7 +229,7 @@ labels:
       form (404), add credential (404), profile (200); none of cryptography.hazmat.backends.openssl.ciphers.*,
       fido2.server.Fido2Server.register*, fido2.server.Fido2Server.authenticate* ran or loaded. The label
       is unknown; the run does not change it.'
-  note: 'methods disagree (was not-reachable): unknown'
+  note: 'methods disagree (was not-reachable): unknown; the advisory names no function'
 - advisory: GHSA-5cpq-8wj7-hf2v
   aliases: []
   package: cryptography

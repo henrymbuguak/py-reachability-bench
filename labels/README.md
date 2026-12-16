@@ -131,6 +131,10 @@ wheel bundles), the trace cannot see it: observations name Python functions only
 - `code` names the native function as `<path in the package repository>:<function>` (for
   example `src/libImaging/PcxDecode.c:ImagingPcxDecode`), or `<library>:<function>` for a
   bundled library (`libwebp:BuildHuffmanTable`), as the fix changes it.
+- When the advisory names no function (for example: a wheel bundles a library version that an
+  advisory of that library's project covers, and that advisory cannot be read), `code` names the
+  library alone (`[libcrypto]`), with `note: the advisory names no function`. The label is
+  `unknown` unless the installed package has no copy of that library (`not-installed`).
 - `note` lists the Python entry points that reach it on this path (`entry: <module.Class.function>,
   ...`), as specifically as the package allows: the format's plugin or the method that selects
   the native code, and the generic function that calls into it (for example
