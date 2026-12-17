@@ -37,6 +37,7 @@ FAKE = textwrap.dedent("""
         os._exit(0)
     signal.signal(signal.SIGUSR1, graceful)
     signal.signal(signal.SIGTERM, lambda *a: os._exit(0))  # abandons the workers
+    hung = []
     REDIRECTS = {"/abs": "http://testserver/target?x=1", "/rel": "/target",
                  "/away": "https://example.com/", "/https": "https://testserver/https",
                  "/loop": "/loop"}
@@ -47,6 +48,10 @@ FAKE = textwrap.dedent("""
             c.close()
             continue
         path = words[1].decode()
+        if path == "/hang":  # accepted, never answered
+            print("hanging on /hang", flush=True)
+            hung.append(c)
+            continue
         if path in REDIRECTS:
             head = "HTTP/1.0 302 Found\\r\\nLocation: {}\\r\\n".format(REDIRECTS[path])
         elif path.startswith("/target") or path == "/":
@@ -59,12 +64,14 @@ STOP = [sys.executable, "-c",
         "import os, signal; os.kill(int(open('server.pid').read()), signal.SIGUSR1)"]
 
 
-def serve(port, stop=None, paths=("/",)):
+def serve(port, stop=None, paths=("/",), request_timeout=None):
     folder = Path(tempfile.mkdtemp())
     (folder / "fake.py").write_text(FAKE)
     spec = {"command": [sys.executable, "fake.py", str(port)], "port": port, "source": "test"}
     if stop:
         spec["stop"] = stop
+    if request_timeout:
+        spec["request_timeout"] = request_timeout
     os.environ["PRB_SERVER"] = json.dumps(spec)
     return bench_server.serve(folder, folder, list(paths))
 
@@ -110,6 +117,18 @@ def test_redirects_are_recorded_and_followed_only_on_the_apps_host():
         ("via server GET /https", 302, "https://testserver/https"),    # same path: ends
         ("via server GET /loop", 302, "/loop"),
     ]
+
+
+def test_a_request_that_times_out_says_how_long_it_waited_and_what_the_server_said():
+    steps = serve(18006, stop=STOP, paths=["/", "/hang", "/target"], request_timeout=2)
+    gets = [s for s in steps if s["step"].startswith("via server")]
+    assert [g["status"] for g in gets][0] == 200 and gets[2]["status"] == 200, gets
+    hung = gets[1]
+    assert str(hung["status"]).startswith("error: "), hung
+    assert 1.5 <= hung["elapsed_s"] < 10, hung
+    assert hung["server_processes"] == 3, hung  # the server and its two workers
+    assert "hanging on /hang" in hung["detail"], hung
+    assert "elapsed_s" not in gets[0] and "detail" not in gets[0]
 
 
 if __name__ == "__main__":

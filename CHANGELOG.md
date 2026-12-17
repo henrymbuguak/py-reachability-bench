@@ -4,6 +4,11 @@
 
 ### Added
 
+- `run.server.request_timeout` (whole seconds, default 60) gives a project's server more time
+  per request. A failed request through the server now records `elapsed_s`, `server_processes`
+  and the end of the server's log (`detail`), so a slow request can be told from a hung server
+  (Curation's bug 13). Steps that succeed are unchanged.
+
 - Probes (`harness/trace.py probe NAME --probe ID`, `workloads/probes/<name>/<ID>.py`): a
   workload that sends one input or runs one regression test, after the app starts as the
   project's workload starts it (`observe.py --base`), so every recorded function is attributable

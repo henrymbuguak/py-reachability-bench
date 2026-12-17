@@ -99,6 +99,10 @@ def check(data: dict[str, Any], clones: Path | None) -> list[str]:
                 isinstance(server["stop"], list) and server["stop"]
                 and all(isinstance(a, str) for a in server["stop"])):
             problems.append(f"{label}: run.server.stop is a command (a list of strings)")
+        timeout = server.get("request_timeout") if isinstance(server, dict) else None
+        if timeout is not None and not (
+                isinstance(timeout, int) and not isinstance(timeout, bool) and 0 < timeout <= 3600):
+            problems.append(f"{label}: run.server.request_timeout is whole seconds, 1 to 3600")
         if not p["requirements"]:
             problems.append(f"{label}: no requirements files")
         also = p.get("also_installs")

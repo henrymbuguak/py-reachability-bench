@@ -125,6 +125,11 @@ If any of the server's processes is still running after it exits, the workload g
 `server stop` error step saying how many were left, and they are killed: what they loaded is
 missing from the observation. `harness/test_bench_server.py` tests this.
 
+Each request has `run.server.request_timeout` seconds to answer, 60 if not given. A request that
+times out or fails another way is a step whose status says why, with `elapsed_s`,
+`server_processes` (the server's processes alive at that moment) and the end of the server's
+log as `detail`. A longer timeout and those fields tell a slow request from a hung server.
+
 Redirects are recorded, not followed: each 3xx is a step with its `location`. If the Location
 is on the app's own host (a relative one, the Host the requests name, or loopback on the
 server's port), its path is requested as the next step; a Location elsewhere, or a path
