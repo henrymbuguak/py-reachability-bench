@@ -13,6 +13,11 @@ SIGTERM and abandons its workers on SIGINT) names it in run.server.stop: a comma
 same folder once the requests are done. Any process the server started that is still running
 after the server exits is reported as a step and killed, since what it loaded is missing.
 
+A request has `run.server.request_timeout` seconds to answer (60 if not given). One that does
+not, or fails another way, is a step whose status says why, with `elapsed_s` (how long it
+waited), `server_processes` (how many of the server's processes were alive then) and the end of
+the server's log as `detail`: enough to tell a slow request from a hung server.
+
 Redirects are not followed: each 3xx is a step with its `location`. A Location on the app's
 own host (relative, the Host the requests name, or loopback on the server's port) is requested
 as the next step, by its path; one elsewhere ends there.
@@ -49,8 +54,13 @@ def serve(project, scratch, paths, host="testserver"):
                           "status": "error: did not start", "detail": _tail(scratch)})
             return steps
         steps.append({"step": "server " + " ".join(spec["command"][:2]), "status": "started"})
+        timeout = spec.get("request_timeout", 60)
         for path in paths:
-            steps += _get_following_own_redirects(spec["port"], path, host)
+            for step in _get_following_own_redirects(spec["port"], path, host, timeout):
+                if str(step["status"]).startswith("error"):
+                    step["server_processes"] = len(_group(started.pid, seconds=0))
+                    step["detail"] = _tail(scratch)
+                steps.append(step)
     finally:
         try:
             steps += _stop(spec, started, project, env)
@@ -67,17 +77,18 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 _opener = urllib.request.build_opener(_NoRedirect)
 
 
-def _get(port, path, host):
-    """One GET. Returns (status, Location or None)."""
+def _get(port, path, host, timeout=60):
+    """One GET. Returns (status, Location or None, seconds waited if it failed, else None)."""
     request = urllib.request.Request("http://127.0.0.1:{}{}".format(port, path),
                                      headers={"Host": host})
+    began = time.time()
     try:
-        with _opener.open(request, timeout=60) as response:
-            return response.status, None
+        with _opener.open(request, timeout=timeout) as response:
+            return response.status, None, None
     except urllib.error.HTTPError as exc:
-        return exc.code, exc.headers.get("Location")
+        return exc.code, exc.headers.get("Location"), None
     except Exception as exc:
-        return "error: " + type(exc).__name__, None
+        return "error: " + type(exc).__name__, None, round(time.time() - began, 1)
 
 
 def _own_path(location, port, host):
@@ -93,7 +104,7 @@ def _own_path(location, port, host):
     return path + ("?" + url.query if url.query else "")
 
 
-def _get_following_own_redirects(port, path, host, hops=5):
+def _get_following_own_redirects(port, path, host, timeout=60, hops=5):
     """GET a path; record each 3xx with its Location, and request a Location on the app's own
     host as the next step. Redirects are not followed blindly: an absolute Location on the
     Host the request named (http://testserver/...) cannot be reached from here, and one to
@@ -102,8 +113,10 @@ def _get_following_own_redirects(port, path, host, hops=5):
     steps, seen = [], set()
     while True:
         seen.add(path)
-        status, location = _get(port, path, host)
+        status, location, waited = _get(port, path, host, timeout)
         step = {"step": "via server GET " + path, "status": status}
+        if waited is not None:
+            step["elapsed_s"] = waited
         steps.append(step)
         if not (isinstance(status, int) and 300 <= status < 400 and location):
             return steps
@@ -181,8 +194,8 @@ def _wait(port, process, seconds=120):
     return False
 
 
-def _tail(scratch):
+def _tail(scratch, chars=300):
     try:
-        return (scratch / "server.log").read_text()[-300:]
+        return (scratch / "server.log").read_text(errors="replace")[-chars:]
     except OSError:
         return ""
