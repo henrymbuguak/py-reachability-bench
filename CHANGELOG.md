@@ -4,6 +4,12 @@
 
 ### Added
 
+- Labels for the other three tuning projects: babybuddy (140), djangogirls (161) and netbox (154).
+  With shop, justdjango and healthchecks that makes 812 labels on all six: 242 reachable, 447
+  not-reachable and 123 unknown.
+- Run checks for 421 of those labels, among them every reachable one, with the probes that make them
+  (`workloads/probes/`) and their observations.
+
 - `run.server.request_timeout` (whole seconds, default 60) gives a project's server more time
   per request. A failed request through the server now records `elapsed_s`, `server_processes`
   and the end of the server's log (`detail`), so a slow request can be told from a hung server
