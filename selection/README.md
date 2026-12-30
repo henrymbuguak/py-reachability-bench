@@ -1,4 +1,84 @@
-# Selection run: search snapshot 2026-11-30
+# Selection runs
+
+One section per search snapshot, newest first. Every decision is in `log.yaml`.
+
+- [Search snapshot 2026-12-30](#search-snapshot-2026-12-30): rule version 4, 25 projects, held-out
+- [Search snapshot 2026-11-30](#search-snapshot-2026-11-30): rule version 3, 25 projects, now tuning
+
+# Search snapshot 2026-12-30
+
+Rule: `SELECTION.md` version 4 (tag `selection-v4`). Search responses: `search-2026-12-30/`.
+
+## Result
+
+**25 projects included**, the fixed stopping point. The run stopped at interleaved position 1,018,
+so the lists didn't run out: they hold 3,000 results and 2,703 different repositories. The last
+rank handled was django 383, flask 383 and fastapi 382. The set is closed: nothing is added or
+replaced, whatever turns out about a project.
+
+The included projects are in `projects.yaml` with `selection: rule-v4` and `role: held-out`. In search order:
+
+nl8590687/ASRT_SpeechRecognition, xhongc/music-tag-web, vastsa/FileCodeBox, xlang-ai/OpenAgents, plastic-labs/honcho, KoboldAI/KoboldAI-Client, WebODM/WebODM, qodo-ai/qodo-cover, FuzzyGrim/Yamtrack, yoheinakajima/instagraph, tiny-pilot/tinypilot, swirlai/swirl-search, rafalp/Misago, fabston/TradingView-Webhook-Bot, Cloud-CV/EvalAI, endurain-project/endurain, Qexo/Qexo, dot-agent/nextpy, mwmbl/mwmbl, zoffline/zwift-offline, mozilla/pontoon, Open-Source-Legal/OpenContracts, charent/ChatLM-mini-Chinese, claffin/cloudproxy, qzq1111/flask-restful-example.
+
+## Funnel
+
+1,018 candidates were decided. Each is counted at the first criterion it failed, under the list where it
+came first.
+
+| Criterion | Reason | django | flask | fastapi | Total |
+| --- | --- | --- | --- | --- | --- |
+| 1 | inactive at cutoff | 51 | 89 | 11 | 151 |
+| 1 | no commit before cutoff | 26 | 79 | 195 | 300 |
+| 2 | ambiguous application status | 82 | 74 | 32 | 188 |
+| 2 | not an application | 102 | 80 | 48 | 230 |
+| 3 | already pinned or duplicate | 22 | 7 | 0 | 29 |
+| 3 | already used | 2 | 0 | 0 | 2 |
+| 4 | no OSI licence | 4 | 11 | 4 | 19 |
+| 5 | fewer than 10 exact pins | 5 | 18 | 7 | 30 |
+| 5 | no production dependency file | 15 | 11 | 11 | 37 |
+| 6 | dependencies do not install | 5 | 2 | 0 | 7 |
+|  | **included** | 10 | 8 | 7 | 25 |
+| | **handled** | 324 | 379 | 315 | 1018 |
+
+Version 3 had decided 781 of these candidates at their 2021 commits. Of the 25 included, 20 were
+excluded by version 3 and 5 are new.
+
+## How the run went
+
+- **Search.** Run once on 30 December 2026, 12:38 to 12:41 UTC. Each list returned the full 1,000
+  results, and no page was marked incomplete. GitHub counted 2,992 matches for django, 2,354 for flask and
+  3,112 for fastapi, so repositories below the thousandth place couldn't be reached. The least starred
+  result has 429, 315 and 437 stars. The snapshot was committed and pushed before any candidate was handled.
+- **Run.** One uninterrupted run, 12:42 to 15:26 UTC, with no runner fault and no correction entry. The
+  rule, the scripts and `used.yaml` match the tag.
+- **Cloning ahead.** To save time, a small helper outside this repository cloned candidates shortly before
+  the runner reached them, using the runner's own `clone()`. It decided nothing. Some clones were made for
+  candidates after the stopping point; those were never decided and aren't in the log.
+- No decision used any tool's output.
+
+## Known errors and limits
+
+- **qodo-ai/qodo-cover is a command-line tool, not a web application.** The application test matched a small
+  FastAPI app in `templated_tests/`, an example the tool is tested on. The rule decides it, so it stays,
+  marked `framework: none`. There may be other errors of this kind; the audit sample measures them.
+- **System libraries.** Seven candidates failed to install. Three (jumpserver, Archery, quay) failed at
+  least once on python-ldap, which needs system headers the image lacks and the rule doesn't add.
+  flask-video-streaming pins `pkg-resources==0.0.0`, which doesn't exist on PyPI. The log keeps only pip's
+  last line, which doesn't give the cause for openedx-platform, OpsManage and GeoNode.
+- **Licences outside the rule's list.** pgadmin4 (PostgreSQL licence) is excluded as "no OSI licence",
+  because the script only knows the licences that `SELECTION.md` lists.
+
+## Audit sample
+
+40 criterion-2 decisions, 20 the application test included and 20 it excluded, drawn with seed 20261230 by
+`scripts/audit_sample.py` from 134 inclusions and 399 exclusions. The candidates judged in the version 3
+audit were left out first. The sample is in `audit-2026-12-30.yaml`.
+
+**It hasn't been judged yet.** The rule asks for someone who didn't run the selection, so the session that
+ran it can't be the judge. The error estimate is added once the verdicts are in. They can't change a
+decision.
+
+# Search snapshot 2026-11-30
 
 Rule: `SELECTION.md` version 3 (tag `selection-v3`). Search responses:
 `search-2026-11-30/`. Every decision is in `log.yaml`.

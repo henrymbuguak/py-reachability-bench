@@ -677,6 +677,309 @@ projects:
     settings: shynet.settings # manage.py lives in shynet/
     note: included by a correction entry (first excluded because the runner read the Alpine tag as the Python version)
 
+  # --- chosen by SELECTION.md version 4, search snapshot 2026-12-30 ---
+  - name: asrt_speechrecognition
+    repo: https://github.com/nl8590687/ASRT_SpeechRecognition
+    github_id: 84089270
+    commit: c289bfb6f7747c90635f22949d0d6ecc7bd2a769
+    commit_date: 2024-01-16
+    framework: flask
+    licence: GPL-3.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: music-tag-web
+    repo: https://github.com/xhongc/music-tag-web
+    github_id: 612519947
+    commit: 395ee5e2ed0db9e222a1437e57e97a3876568a4b
+    commit_date: 2024-05-22
+    framework: django
+    licence: GPL-3.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: filecodebox
+    repo: https://github.com/vastsa/FileCodeBox
+    github_id: 576247474
+    commit: 9a42f3deef0bcc36c52b74acbbc0a09de2ab983c
+    commit_date: 2024-05-22
+    framework: fastapi
+    licence: LGPL-3.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.9", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: openagents
+    repo: https://github.com/xlang-ai/OpenAgents
+    github_id: 676028871
+    commit: fab2c1b05262b2c888ca58f4ca040cc2bf1dc78f
+    commit_date: 2024-05-28
+    framework: flask
+    licence: Apache-2.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.9", source: selection/log.yaml}
+    requirements: [backend/requirements.txt]
+    settings: null
+  - name: honcho
+    repo: https://github.com/plastic-labs/honcho
+    github_id: 689777286
+    commit: a4632d4076d28d0a1acf4ab39a18b060defb8f2c
+    commit_date: 2024-05-23
+    framework: fastapi
+    licence: AGPL-3.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.10", source: selection/log.yaml}
+    requirements: [poetry.lock]
+    settings: null
+  - name: koboldai-client
+    repo: https://github.com/KoboldAI/KoboldAI-Client
+    github_id: 363765247
+    commit: f49d763e2a50f644073b9da492ceb169298f233b
+    commit_date: 2024-01-02
+    framework: flask
+    licence: AGPL-3.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: webodm
+    repo: https://github.com/WebODM/WebODM
+    github_id: 65209477
+    commit: 2b30f1abceaaf36e74a3a999d96c5f1dea667d9c
+    commit_date: 2024-05-31
+    framework: django
+    licence: AGPL-3.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.9", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: qodo-cover
+    repo: https://github.com/qodo-ai/qodo-cover
+    github_id: 802434683
+    commit: 4cbfe4e8e2552087efe07b8ce14c3355010eb47a
+    commit_date: 2024-05-31
+    framework: none
+    licence: AGPL-3.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.9", source: selection/log.yaml}
+    requirements: [poetry.lock]
+    settings: null
+    note: a command-line tool that the application test let in (selection/README.md, known errors); its only web app is a test example
+  - name: yamtrack
+    repo: https://github.com/FuzzyGrim/Yamtrack
+    github_id: 576455465
+    commit: c10ce4233d7d5a9d7c0d21136c082b17aceaf02e
+    commit_date: 2024-05-28
+    framework: django
+    licence: AGPL-3.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.11", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: instagraph
+    repo: https://github.com/yoheinakajima/instagraph
+    github_id: 690777908
+    commit: 65b179d9341611d2ee77e3d17c4b74ccf34c210e
+    commit_date: 2023-12-25
+    framework: flask
+    licence: MIT
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.10", source: selection/log.yaml}
+    requirements: [poetry.lock]
+    settings: null
+  - name: tinypilot
+    repo: https://github.com/tiny-pilot/tinypilot
+    github_id: 272808853
+    commit: 7a31d856a6c2e5d8da3ef9c7f067a11f1b7a7e77
+    commit_date: 2024-05-24
+    framework: flask
+    licence: MIT
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: swirl-search
+    repo: https://github.com/swirlai/swirl-search
+    github_id: 479199191
+    commit: c123ad347e553078c2129a7802df1423ecd3e398
+    commit_date: 2024-05-31
+    framework: django
+    licence: Apache-2.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.12", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: misago
+    repo: https://github.com/rafalp/Misago
+    github_id: 4751958
+    commit: abad4f068f8e593efe350df4ce93b0eef2a4c961
+    commit_date: 2024-03-16
+    framework: django
+    licence: GPL-2.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.12", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: tradingview-webhook-bot
+    repo: https://github.com/fabston/TradingView-Webhook-Bot
+    github_id: 257615431
+    commit: 7eff8f9e9e13f350d7a3f258329285eb3a0bbd37
+    commit_date: 2024-05-01
+    framework: flask
+    licence: MIT
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.9", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: evalai
+    repo: https://github.com/Cloud-CV/EvalAI
+    github_id: 71516397
+    commit: be3c597d2c77ec9e1c8ce930b0cd5051a68f5b73
+    commit_date: 2024-04-26
+    framework: django
+    licence: BSD-3-Clause
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.7", source: selection/log.yaml}
+    requirements: [requirements/prod.txt]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: endurain
+    repo: https://github.com/endurain-project/endurain
+    github_id: 710526044
+    commit: 0e149c09f4b5bcb52ed20ac9f47071802fc3e157
+    commit_date: 2024-05-28
+    framework: fastapi
+    licence: GPL-3.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.10", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: qexo
+    repo: https://github.com/Qexo/Qexo
+    github_id: 425805910
+    commit: 5dfa710e311c607af0f012dcaa2c2610b6b61140
+    commit_date: 2024-02-20
+    framework: django
+    licence: GPL-3.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.11", source: selection/log.yaml}
+    requirements: [requirements_withoutmysql.txt]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: nextpy
+    repo: https://github.com/dot-agent/nextpy
+    github_id: 675660259
+    commit: e8cc331f724da378d4325e3c9035ff867bf9a522
+    commit_date: 2024-05-01
+    framework: fastapi
+    licence: Apache-2.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [poetry.lock]
+    settings: null
+  - name: mwmbl
+    repo: https://github.com/mwmbl/mwmbl
+    github_id: 441849572
+    commit: e4bffa91725d4b7e838b5682146c3cb3e8fd16cc
+    commit_date: 2024-05-30
+    framework: django
+    licence: AGPL-3.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.10", source: selection/log.yaml}
+    requirements: [poetry.lock]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: zwift-offline
+    repo: https://github.com/zoffline/zwift-offline
+    github_id: 112054345
+    commit: cec17dceac36bba170cfda42aa5393b800395c66
+    commit_date: 2024-05-28
+    framework: flask
+    licence: AGPL-3.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.12", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: pontoon
+    repo: https://github.com/mozilla/pontoon
+    github_id: 1385890
+    commit: a19ec1fb0f4617e9a12487075484cb8adea7c65c
+    commit_date: 2024-05-31
+    framework: django
+    licence: BSD-3-Clause
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.11", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: opencontracts
+    repo: https://github.com/Open-Source-Legal/OpenContracts
+    github_id: 556553471
+    commit: ef648e41569700712c6c662cb16468363e8252f5
+    commit_date: 2024-05-26
+    framework: django
+    licence: Apache-2.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.10", source: selection/log.yaml}
+    requirements: [requirements/production.txt]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: chatlm-mini-chinese
+    repo: https://github.com/charent/ChatLM-mini-Chinese
+    github_id: 683650472
+    commit: 2696eb8d1601188bef57fe39f884463ea8dd7182
+    commit_date: 2024-04-20
+    framework: fastapi
+    licence: Apache-2.0
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.9", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: cloudproxy
+    repo: https://github.com/claffin/cloudproxy
+    github_id: 358552343
+    commit: e93bfd245b737ac7386828b56291c3aef374715e
+    commit_date: 2023-06-02
+    framework: fastapi
+    licence: MIT
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: flask-restful-example
+    repo: https://github.com/qzq1111/flask-restful-example
+    github_id: 177242515
+    commit: 2793c33d018c860ca99d389d8134cde864937417
+    commit_date: 2023-09-01
+    framework: flask
+    licence: MIT
+    selection: rule-v4
+    role: held-out
+    python: {version: "3.7", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+
 
 # Candidates screened in and left out, with the reason. They stay listed so the selection can be
 # checked: nothing was dropped for how a tool scored on it.

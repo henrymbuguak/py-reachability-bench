@@ -4,6 +4,9 @@
 
 ### Added
 
+- Selection run on search snapshot 2026-12-30 under `SELECTION.md` version 4: 25 held-out projects added
+  (`selection: rule-v4`), 67 pinned in all. The run stopped at 25, after 1,018 of 2,703 candidates. The
+  funnel and known errors are in `selection/README.md`. The audit sample is drawn, not judged yet.
 - `SELECTION.md` version 4, for a new held-out set of exactly 25 projects: cutoff 2024-06-01, up to
   1,000 search results per framework, a narrower application test, and a stated outcome if the
   candidates run out. It takes effect when it is tagged `selection-v4`; the runner refuses to start
