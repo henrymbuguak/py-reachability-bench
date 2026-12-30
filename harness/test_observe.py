@@ -286,6 +286,21 @@ def test_a_c_call_is_recorded_in_the_current_phase() -> None:
     assert phase == {(observe_module._C, dict, "get"), (observe_module._C, builtins, "len")}
 
 
+def test_calls_added_while_they_are_read_do_not_stop_the_record(tmp_path: Path, monkeypatch) -> None:
+    # a thread the application left running goes on recording into the same set
+    calls = {(str(tmp_path / "m{}.py".format(n)), 1) for n in range(5)}
+
+    def name_and_add(path, roots):
+        calls.add((str(tmp_path / "late{}.py".format(len(calls))), 1))
+        return None
+
+    monkeypatch.setattr(observe_module, "_module_name", name_and_add)
+    for n in range(5):
+        (tmp_path / "m{}.py".format(n)).write_text("")
+    assert observe_module.executed_functions(tmp_path, calls) == []
+    assert len(calls) == 10
+
+
 def test_an_observation_lists_untraced_modules(observed: dict) -> None:
     assert observed["untraced_modules"] == []
 
