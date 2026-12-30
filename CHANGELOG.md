@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- HELD-OUT.md: two rules for the next held-out set. No plugin, skill or MCP server of a tool under test may
+  be available where labels are written, and Development and Curation exchange messages only through public
+  issues and pull requests in this repository.
+- README: on 12 December 2026, details of held-out workloads reached vexproof's development session.
+
 ### Fixed
 
 - README: it said that the labelling sessions never see the tools under test. That was not exact: it now

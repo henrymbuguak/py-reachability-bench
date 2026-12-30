@@ -64,6 +64,9 @@ same maintainer, and the separation was not complete:
 - **Its developers also work on the harness.** The first workloads for shop and justdjango came from
   vexproof's repository, and its development session wrote some of the harness fixes. The two sides
   exchanged messages about harness problems.
+- **Details of held-out workloads reached vexproof's development session.** On 12 December 2026, the
+  maintainer pasted an update from the labelling side into that session. It contained details of held-out
+  workloads, which the session should not have seen.
 
 ## Tuning and held-out
 

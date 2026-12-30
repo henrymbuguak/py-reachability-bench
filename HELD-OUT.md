@@ -47,6 +47,18 @@ set has been seen, so its projects move to `role: tuning` (`why_tuning: results 
 rule, which leaves out every project already pinned. So a held-out evaluation should be spent
 only on releases that need a held-out figure.
 
+## Rules for the next held-out set
+
+These two rules were added on 30 December 2026, after seal 1. `README.md`, "How separate the labelling
+was from the tools", says what went wrong without them.
+
+1. **No tool under test where labels are written.** Before any labelling, Curation checks that no
+   plugin, skill or MCP server of a tool under test is available in its session or to its second
+   readers, and records that check.
+2. **Messages only in public.** Development and Curation exchange messages only through public issues
+   and pull requests in this repository. A harness report describes the fault without naming a
+   held-out project or its workload.
+
 ## Projects pinned before this file
 
 The 13 held-out projects chosen by hand before `SELECTION.md` existed had their blocker lists
