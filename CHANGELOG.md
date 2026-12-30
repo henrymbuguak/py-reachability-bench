@@ -2,7 +2,24 @@
 
 ## Unreleased
 
+### Changed
+
+- **The 36 held-out projects are now `role: tuning`**, because their results were published in
+  v1.0.0-rc.1 (`HELD-OUT.md`, "After a release"). All 42 projects are tuning and none is held-out. Their
+  pins and `selection` are unchanged: 25 `rule-v3` and 11 `hand`, beside the six original ones.
+- The workloads, observations and labels of these 36 are in the
+  [`seal-1` release](https://github.com/henrymbuguak/py-reachability-bench/releases/tag/seal-1),
+  not in this repository.
+- **A tool that scans every tuning project will now scan 42, not 6.** Commit
+  `98d691fc3c8bc2bbec007f931e30c1f51b47c0fe` is the last version with only the six original ones.
+  `harness/trace.py all` and `scripts/label_targets.py` without a project name also take all 42, but the
+  36 need the files from `seal-1`, so name the projects you want (`README.md`, "Status").
+- `scripts/check_projects.py` accepts a file with no held-out project when a project's `why_tuning` says
+  that its results were published. Otherwise it is still a problem.
+
 ### Added
+
+- `SEALED.md`, with seal 1: the held-out set used by the v1.0.0-rc.1 evaluation.
 
 - Labels for the other three tuning projects: babybuddy (140), djangogirls (161) and netbox (154).
   With shop, justdjango and healthchecks that makes 812 labels on all six: 242 reachable, 447

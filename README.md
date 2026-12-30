@@ -18,22 +18,32 @@ it themselves.
 | `scripts/classify_application.py` | The mechanical application test, criterion 2 of the selection rule |
 | `scripts/audit_sample.py` | Draws the criterion-2 audit sample from `selection/log.yaml` |
 | `labels/README.md` | The format for advisory labels: per project, reachable, not-reachable or unknown, with evidence and a second method |
-| `labels/<project>.yaml` | The labels for a tuning project; all six have them |
+| `labels/<project>.yaml` | The labels for the six original tuning projects; those for the other 36 are in the [`seal-1` release](https://github.com/henrymbuguak/py-reachability-bench/releases/tag/seal-1) |
 | `labels/osv-snapshot.yaml` | The pinned OSV snapshot the labels and tool runs read advisories from |
 | `scripts/label_targets.py` | Lists the advisories a project needs a label for, and writes a skeleton label file |
 | `scripts/check_projects.py` | Checks `projects.yaml`, and with `--clones` checks each pin against local clones |
 | `harness/` | The tracing harness: runs each project in Docker and records what loads and executes (`harness/README.md`) |
-| `workloads/` | Scripted production-shaped sessions for the six tuning projects, and the probes behind their run checks (`workloads/probes/`); held-out workloads are kept apart |
-| `observations/` | The harness's output for the tuning projects |
+| `workloads/` | Scripted production-shaped sessions for the six original tuning projects, and the probes behind their run checks (`workloads/probes/`); those for the other 36 are in the `seal-1` release |
+| `observations/` | The harness's output for the six original tuning projects; for the other 36 it is in the `seal-1` release |
+| `SEALED.md` | Each sealed held-out set: its commit, its SHA-256 and the projects it covers |
 
-## Status (26 December 2026)
+## Status (30 December 2026)
 
-- **Tuning projects: complete.** 812 labels on six projects: 242 reachable, 447 not-reachable and 123
+All 42 pinned projects are now `tuning`, and none is held-out.
+
+- **The six original tuning projects: complete, in this repository.** 812 labels: 242 reachable, 447 not-reachable and 123
   unknown. Each is confirmed by a second method. 421 are also checked by a run (a request, or the
   fix's own test), among them every reachable label. The latest release, `v0.1.0`, has the first 357;
   the rest are on `main`.
-- **Held-out projects: in progress.** Their workloads and labels are kept private, will be sealed before
-  the first release evaluation, and are published with its results.
+- **The 36 former held-out projects: complete, in the [`seal-1` release](https://github.com/henrymbuguak/py-reachability-bench/releases/tag/seal-1), not in this
+  repository.** Its archive holds their workloads, observations and 5,474 labels. They were held out
+  until the results of the v1.0.0-rc.1 evaluation were published, so they can't give a held-out figure
+  again. `selection` in `projects.yaml` still tells the 25 chosen by rule from the 11 picked by hand.
+- **Held-out projects: none.** The next held-out figure needs a new selection (`HELD-OUT.md`).
+
+A command that takes every tuning project by default (`harness/trace.py all`, `scripts/label_targets.py`)
+now takes all 42, but the files of the 36 are not here. Name the projects you want. For any of the 36, unpack the `seal-1` archive into an empty folder and point the command
+at it (`--workloads` and `--out`, or `--observations` and `--labels`).
 
 Workloads and labels are written by separate AI agent sessions that never see the tools under test or
 their output (`HELD-OUT.md`). Every label cites its evidence, so anyone can check it.

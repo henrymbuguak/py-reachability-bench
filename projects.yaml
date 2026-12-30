@@ -132,7 +132,8 @@ projects:
     framework: fastapi
     licence: MIT
     selection: hand
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.8.1", source: Dockerfile}
     requirements: [poetry.lock]
     settings: null
@@ -144,7 +145,8 @@ projects:
     framework: django
     licence: BSD-3-Clause
     selection: hand
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.9.0", source: runtime.txt}
     requirements: [requirements.txt]
     settings: saleor.settings
@@ -156,7 +158,8 @@ projects:
     framework: django
     licence: BSD-3-Clause
     selection: hand
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.9", source: Dockerfile}
     requirements: [requirements/default.txt]
     settings: kitsune.settings
@@ -171,7 +174,8 @@ projects:
     framework: django
     licence: MIT
     selection: hand
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.6", source: tox.ini}
     requirements: [requirements/deploy.txt] # "for our production systems"; includes pip.txt
     settings: readthedocs.settings.dev
@@ -183,7 +187,8 @@ projects:
     framework: django
     licence: BSD-3-Clause
     selection: hand
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.6", source: Dockerfile}
     requirements: [requirements/prod.txt]
     settings: djangoproject.settings.dev # set by manage.py
@@ -223,7 +228,8 @@ projects:
     framework: django
     licence: Apache-2.0
     selection: hand
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.6", source: .github/workflows}
     requirements: [requirements/prod.txt]
     settings: ralph.settings # set by src/ralph/__main__.py
@@ -235,7 +241,8 @@ projects:
     framework: django
     licence: MIT
     selection: hand
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.6", source: compose/django/Dockerfile}
     requirements: [requirements.txt]
     settings: settings.base
@@ -247,7 +254,8 @@ projects:
     framework: flask
     licence: BSD-3-Clause
     selection: hand
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: null # setup.py says only >3.5
     requirements: [requirements.txt]
     settings: null
@@ -260,7 +268,8 @@ projects:
     framework: fastapi
     licence: Apache-2.0
     selection: hand
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.8", source: Dockerfile}
     requirements: [requirements-base.txt]
     settings: null
@@ -272,7 +281,8 @@ projects:
     framework: flask
     licence: BSD-2-Clause
     selection: hand
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.7", source: Dockerfile}
     requirements: [requirements.txt]
     settings: null
@@ -284,7 +294,8 @@ projects:
     framework: flask
     licence: Apache-2.0
     selection: hand
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.7", source: Dockerfile}
     requirements: [requirements.txt]
     settings: null
@@ -298,7 +309,8 @@ projects:
     framework: django
     licence: GPL-3.0
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [Pipfile.lock]
     also_installs:
@@ -314,7 +326,8 @@ projects:
     framework: django
     licence: MIT
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: posthog.settings
@@ -326,7 +339,8 @@ projects:
     framework: django
     licence: MIT
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.9", source: selection/log.yaml}
     requirements: [requirements.txt, requirements.prod.txt] # the Dockerfile installs requirements.prod.txt in its prod-deps stage and copies that venv into the final image; it pins uWSGI, which uwsgi.ini and bootstrap.sh start
     settings: siteroot.settings
@@ -338,7 +352,8 @@ projects:
     framework: django
     licence: MIT
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [requirements.txt]
     also_installs: {packages: [psycopg2, mysqlclient, pgcli, mariadb], source: "docker/Dockerfile: pip install -U psycopg2 mysqlclient pgcli mariadb, beside requirements.txt; docker-compose.yml runs it on PostgreSQL"}
@@ -351,7 +366,8 @@ projects:
     framework: flask
     licence: MIT
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [poetry.lock]
     settings: null
@@ -363,7 +379,8 @@ projects:
     framework: django
     licence: MIT
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [requirements.txt]
     also_installs: {packages: [gunicorn==19.9.0], source: "docker-support/Dockerfile installs gunicorn with apk (py-gunicorn, 19.9.0-r1 in Alpine 3.11), and entrypoint.sh starts it; bin/ deploys gunicorn too"}
@@ -376,7 +393,8 @@ projects:
     framework: flask
     licence: MIT
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null
@@ -388,7 +406,8 @@ projects:
     framework: django
     licence: BSD-3-Clause
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [requirements.txt]
     also_installs:
@@ -403,7 +422,8 @@ projects:
     framework: django
     licence: AGPL-3.0
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [requirements.txt]
     also_installs:
@@ -418,7 +438,8 @@ projects:
     framework: django
     licence: Apache-2.0
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: greaterwms.settings
@@ -434,7 +455,8 @@ projects:
     framework: flask
     licence: GPL-3.0
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null
@@ -446,7 +468,8 @@ projects:
     framework: django
     licence: BSD-2-Clause
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [Pipfile.lock]
     also_installs:
@@ -462,7 +485,8 @@ projects:
     framework: django
     licence: LGPL-2.1
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: settings.settings # manage.py lives in www/
@@ -474,7 +498,8 @@ projects:
     framework: flask
     licence: Apache-2.0
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null
@@ -486,7 +511,8 @@ projects:
     framework: flask
     licence: Apache-2.0
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [requirements.txt]
     also_installs:
@@ -502,7 +528,8 @@ projects:
     framework: django
     licence: MIT
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.9", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: bookwyrm.settings
@@ -514,7 +541,8 @@ projects:
     framework: django
     licence: AGPL-3.0
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [Pipfile.lock]
     also_installs:
@@ -529,7 +557,8 @@ projects:
     framework: flask
     licence: MIT
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.9", source: selection/log.yaml}
     requirements: [requirements.txt]
     also_installs: {packages: [uwsgi], source: "docs/source/installation/production (Debian and CentOS, nginx and Apache): pip install uwsgi (unpinned) beside indico, and uWSGI serves indico/web/indico.wsgi"}
@@ -542,7 +571,8 @@ projects:
     framework: django
     licence: MIT
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: crm.settings
@@ -554,7 +584,8 @@ projects:
     framework: flask
     licence: MIT
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null
@@ -566,7 +597,8 @@ projects:
     framework: django
     licence: AGPL-3.0
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [requirements.txt]
     also_installs:
@@ -581,7 +613,8 @@ projects:
     framework: django
     licence: MPL-2.0
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: privaterelay.settings
@@ -593,7 +626,8 @@ projects:
     framework: django
     licence: AGPL-3.0
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: etebase_server.settings
@@ -605,7 +639,8 @@ projects:
     framework: none # pins no web framework: a CLI tool the application test let through (a Typer `app = typer.Typer()`); kept, as version 3 decides
     licence: MIT
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [poetry.lock]
     settings: null
@@ -618,7 +653,8 @@ projects:
     framework: django
     licence: Apache-2.0
     selection: rule-v3
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.1
     python: {version: "3.6", source: selection/log.yaml}
     requirements: [Pipfile.lock]
     settings: shynet.settings # manage.py lives in shynet/

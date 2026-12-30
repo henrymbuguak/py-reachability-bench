@@ -12,7 +12,7 @@ tool under test, so the people who write held-out workloads never need to see on
 uv run harness/trace.py sweep healthchecks     # import every production module
 uv run harness/trace.py workload shop          # run workloads/shop.py
 uv run harness/trace.py all shop               # both, for one project
-uv run harness/trace.py all                    # both, for every tuning project
+uv run harness/trace.py all                    # both, for every tuning project (36 need the seal-1 files)
 uv run harness/trace.py probe shop --probe ID  # run workloads/probes/shop/ID.py alone
 uv run harness/test_trace.py                   # tests of the config and command line (no Docker)
 ```
