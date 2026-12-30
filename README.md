@@ -31,10 +31,11 @@ it themselves.
 
 All 42 pinned projects are now `tuning`, and none is held-out.
 
-- **The six original tuning projects: complete, in this repository.** 812 labels: 242 reachable, 447 not-reachable and 123
-  unknown. Each is confirmed by a second method. 421 are also checked by a run (a request, or the
-  fix's own test), among them every reachable label. The latest release, `v0.1.0`, has the first 357;
-  the rest are on `main`.
+- **The six original tuning projects: complete, in this repository.** 812 labels: 242 reachable, 447
+  not-reachable and 123 unknown. Each is confirmed by a second method. 421 also have a run check (a
+  request sent to the running project), among them every reachable label; one of those runs could not be
+  made and two disagreed (`CHANGELOG.md`). The latest release, `v0.2.0`, has them all; `v0.1.0` has the first
+  357.
 - **The 36 former held-out projects: complete, in the [`seal-1` release](https://github.com/henrymbuguak/py-reachability-bench/releases/tag/seal-1), not in this
   repository.** Its archive holds their workloads, observations and 5,474 labels. They were held out
   until the results of the v1.0.0-rc.1 evaluation were published, so they can't give a held-out figure
@@ -42,8 +43,9 @@ All 42 pinned projects are now `tuning`, and none is held-out.
 - **Held-out projects: none.** The next held-out figure needs a new selection (`HELD-OUT.md`).
 
 A command that takes every tuning project by default (`harness/trace.py all`, `scripts/label_targets.py`)
-now takes all 42, but the files of the 36 are not here. Name the projects you want. For any of the 36, unpack the `seal-1` archive into an empty folder and point the command
-at it (`--workloads` and `--out`, or `--observations` and `--labels`).
+now takes all 42, but the files of the 36 are not here. Name the projects you want. For any of the 36,
+unpack the `seal-1` archive into an empty folder and point the command at it (`--workloads` and `--out`,
+or `--observations` and `--labels`).
 
 Workloads and labels are written by separate AI agent sessions that never see the tools under test or
 their output (`HELD-OUT.md`). Every label cites its evidence, so anyone can check it.
