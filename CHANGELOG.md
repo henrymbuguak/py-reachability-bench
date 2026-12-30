@@ -6,6 +6,9 @@
 
 - `also_installs.packages` accepts a package at a full GitHub commit, for lockfiles that take one from a
   git repository. The harness reads only PyPI pins from lockfiles, so such a package was silently missing.
+- `labels/osv-snapshot-2026-12-30.yaml`: the OSV snapshot for the 25 held-out projects, OSV's PyPI export
+  of 30 December 2026 (27,506 records), with a permanent copy in the release `osv-pypi-2026-12-30`. It is
+  fixed before their first seal. `labels/osv-snapshot.yaml` is unchanged.
 - Selection run on search snapshot 2026-12-30 under `SELECTION.md` version 4: 25 held-out projects added
   (`selection: rule-v4`), 67 pinned in all. The run stopped at 25, after 1,018 of 2,703 candidates. The
   funnel and known errors are in `selection/README.md`. The audit sample is drawn, not judged yet.

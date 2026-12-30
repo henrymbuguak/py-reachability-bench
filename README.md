@@ -21,7 +21,8 @@ it themselves.
 | `selection/used.yaml` | Repositories outside `projects.yaml` that were already used or looked at, which selection leaves out |
 | `labels/README.md` | The format for advisory labels: per project, reachable, not-reachable or unknown, with evidence and a second method |
 | `labels/<project>.yaml` | The labels for the six original tuning projects; those for the other 36 are in the [`seal-1` release](https://github.com/henrymbuguak/py-reachability-bench/releases/tag/seal-1) |
-| `labels/osv-snapshot.yaml` | The pinned OSV snapshot the labels and tool runs read advisories from |
+| `labels/osv-snapshot.yaml` | The pinned OSV snapshot the labels and tool runs read advisories from, for the 42 tuning projects |
+| `labels/osv-snapshot-2026-12-30.yaml` | The pinned OSV snapshot for the 25 held-out projects |
 | `scripts/label_targets.py` | Lists the advisories a project needs a label for, and writes a skeleton label file |
 | `scripts/check_projects.py` | Checks `projects.yaml`, and with `--clones` checks each pin against local clones |
 | `harness/` | The tracing harness: runs each project in Docker and records what loads and executes (`harness/README.md`) |
