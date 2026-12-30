@@ -243,7 +243,8 @@ def executed_functions(project, calls):
     roots = _roots(project)
     names = set()
     cache = {}
-    for call in calls:
+    # A thread the application left running may still be adding to it: go over a copy.
+    for call in tuple(calls):
         if call[0] is _C:
             name = _compiled_name(call[1], call[2])
             if name:
