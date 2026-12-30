@@ -84,6 +84,7 @@ def observe(tmp_path: Path, workload: str, files: dict[str, str] | None = None) 
     project = tmp_path / "app"
     project.mkdir()
     for name, text in (files or {}).items():
+        (project / name).parent.mkdir(parents=True, exist_ok=True)
         (project / name).write_text(text)
     (project / "startlib.py").write_text(LIBRARY)
     (project / "latelib.py").write_text(LATE)
@@ -384,3 +385,41 @@ if not isinstance(typing_extensions.ParamSpec("P"), typing.TypeVar) or typing.pa
     field = {"startup": "startup_functions", "run": "executed_functions"}[phase]
     assert "typing_extensions.at_import" in observed[field]
     assert "typing_extensions" in observed["loaded_modules"]
+
+
+# As Django 4.2's LazyObject: isinstance() sees the wrapped object's class through __class__.
+FUNCTIONAL = textwrap.dedent("""
+    from .other import ANSWER
+
+    def at_import():
+        return ANSWER
+
+    class LazyObject:
+        def __init__(self, wrapped):
+            self.wrapped = wrapped
+
+        def __getattribute__(self, name):
+            return super().__getattribute__(name)
+
+        __class__ = property(lambda self: type(self.wrapped))
+        after = at_import()
+""")
+
+
+def test_django_lazy_object_is_whole_and_its_import_recorded(tmp_path: Path) -> None:
+    workload = textwrap.dedent("""
+        def startup(project, settings, scratch):
+            from django.utils.functional import LazyObject
+            if not isinstance(LazyObject(1), int):
+                raise SystemExit("LazyObject is not whole")
+
+        def setup(project, settings, scratch):
+            pass
+
+        def run(project, settings, scratch, state):
+            return []
+    """)
+    observed = observe(tmp_path, workload, {
+        "django/__init__.py": "", "django/utils/__init__.py": "",
+        "django/utils/other.py": "ANSWER = 42\n", "django/utils/functional.py": FUNCTIONAL})
+    assert "django.utils.functional.at_import" in observed["startup_functions"]
