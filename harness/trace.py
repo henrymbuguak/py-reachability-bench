@@ -141,8 +141,22 @@ def selection_version(p: dict[str, Any]) -> int:
 
 
 def base_image(p: dict[str, Any]) -> str | None:
-    rule = selection_v3 if selection_version(p) == 3 else select_projects
-    return rule.image_for(python_minor(p))
+    """The image the project's selection version installs in.
+
+    Both versions take their first Debian release that published the Python minor. An image of
+    the first release that is already here was published, so Docker Hub, which limits how often it
+    may be asked, is asked only when it isn't here.
+    """
+    v3 = selection_version(p) == 3
+    first = selection_v3.DEBIAN_AT_CUTOFF if v3 else select_projects.DEBIAN[0]
+    tag = f"python:{python_minor(p)}-{first}"
+    if image_is_here(tag):
+        return tag
+    return (selection_v3 if v3 else select_projects).image_for(python_minor(p))
+
+
+def image_is_here(tag: str) -> bool:
+    return subprocess.run(["docker", "image", "inspect", tag], capture_output=True).returncode == 0
 
 
 def lockfile_pins(p: dict[str, Any], tree: Path, name: str) -> dict[str, str]:
