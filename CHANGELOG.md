@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- README: it said that the labelling sessions never see the tools under test. That was not exact: it now
+  says how separate they were, including that vexproof's plugin was switched on, but never called, while
+  most of seal 1 was labelled. It also says that three `unknown` labels have no evidence to cite, that shop
+  has no licence file, and what to run before photonix's workload. No label changes.
+
 ## 0.2.0 - 2026-12-30
 
 The six original tuning projects are fully labelled, and the 36 held-out projects have been used and
