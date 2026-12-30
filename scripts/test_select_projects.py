@@ -316,12 +316,14 @@ def test_duplicates_within_the_run_and_declared_copies():
 
 def test_used_repositories_are_left_out_by_id_or_address():
     used = sp.used()
-    assert used and all({"repo", "github_id", "why"} == u.keys() for u in used)
+    assert len(used) == 181 and len({u["repo"].lower() for u in used}) == 181
+    assert all({"repo", "github_id", "why"} == u.keys() for u in used)
+    assert all(type(u["github_id"]) is int for u in used)  # an address alone misses renames
+    assert not {u["github_id"] for u in used} & {p["github_id"] for p in sp.pinned()}
     for u in used:
         name = u["repo"].removeprefix("https://github.com/")
         assert sp.already_used(item(-1, name.upper()))
-        if u["github_id"]:
-            assert sp.already_used(item(u["github_id"], "renamed/repo"))
+        assert sp.already_used(item(u["github_id"], "renamed/repo"))
     assert sp.already_used(item(-1, "someone/else")) is None
 
 

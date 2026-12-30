@@ -35,17 +35,23 @@ they are.
 1. **Curation writes and seals the workloads and observations, without labels.** The seal covers the
    workloads, the import-sweep settings and the recorded observations of every project in the set.
    No label, draft label or list of advisories to label exists yet.
+   - **The OSV snapshot is fixed no later than this seal**, because its date decides which alerts
+     exist. It is recorded in a file under `labels/` with its date and SHA-256, a permanent copy is
+     published, and the seal's entry in `SEALED.md` names it. The evaluation run and the labels
+     both use that snapshot, and it isn't changed afterwards.
 2. **The evaluation runs once, and the hash of its unscored output is published.** Release evaluation
    runs each tool with one command and adds the run to `SEALED.md`: the date, the tool's version and
    commit, the command, the seal from step 1 and the SHA-256 of the complete output. The output
-   itself stays with Release evaluation. The tool is given nothing from the sealed commit; the
-   observations are used only for scoring.
+   itself stays with Release evaluation.
+   - The tool is given nothing from the sealed commit. It reads the pins in `projects.yaml`, the
+     projects' own code, public package files and the OSV snapshot named in the seal. Running and
+     scoring are separate commands, and only scoring reads the observations.
    - If the run breaks because of the machine or the network, what it wrote is kept and its hash is
      published too, with the reason, before a second attempt. A fault in the tool isn't a reason to
      run again: the output stands as it is.
 3. **Curation is given a list of alerts in random order.** Release evaluation makes the list from the
    alerts that will be scored and **as many others**, drawn at random from the remaining alerts on
-   the same projects.
+   the same projects. Every alert comes from the OSV snapshot named in the first seal.
    - Each line holds only the project, the package, its version and the advisory. Nothing in the
      list, its order or the message that comes with it says that some alerts are scored, others not,
      or which tool said what about any of them.
@@ -72,6 +78,7 @@ they are.
    - what the seal covers: workloads and observations, or labels;
    - the sealed repository's full commit SHA;
    - the SHA-256 of `git archive --format=tar <commit>`;
+   - the OSV snapshot: its file under `labels/`, its date and its SHA-256, the same in both entries;
    - the date, and the held-out projects it covers.
 3. Before each seal, the sealed content is checked for keys and other secrets, including inside
    recorded web addresses and error messages, and they are removed first.

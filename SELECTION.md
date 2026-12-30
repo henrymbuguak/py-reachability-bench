@@ -179,7 +179,8 @@ one that fails is recorded as `failed_at_criterion` with its reason.
 3. **Not already used, pinned or a duplicate.** Excluded, mechanically, if any of these holds:
    - the repository is listed in `selection/used.yaml`: public repositories outside
      `projects.yaml` that were considered by hand, or that Development says it scanned, read or
-     used while building a tool. The reason is "already used";
+     used while building a tool, including those it only fetched fix commits from. Every entry has
+     its GitHub repository id, so renames are caught. The reason is "already used";
    - the GitHub repository id matches a pinned project, which catches renames. Every project in
      `projects.yaml` has its id;
    - the chosen commit's SHA matches a pinned project's commit, which catches mirrors and
@@ -393,7 +394,8 @@ version 4 are `role: tuning`.
     folders, and recognises "this course" and more ways to install a package by its own name.
     `pip install -U <name>` now counts too; a letter-case slip made version 3 miss it.
   - **Stop at exactly 25**, with a stated outcome if the lists run out.
-  - **`selection/used.yaml`** leaves out repositories used outside `projects.yaml`. The 17 pinned
+  - **`selection/used.yaml`** leaves out repositories used outside `projects.yaml`: 5 considered by
+    hand, 5 that Development used and 171 it fetched fix commits from (issue 82). The 17 pinned
     projects that had no repository id now have one.
   - Lockfiles are read for one platform and Python version. Version 3 ignored environment markers,
     so a Windows-only package could make a project fail to install.

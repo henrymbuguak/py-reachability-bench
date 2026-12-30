@@ -7,10 +7,11 @@
 - `SELECTION.md` version 4, for a new held-out set of exactly 25 projects: cutoff 2024-06-01, up to
   1,000 search results per framework, a narrower application test, and a stated outcome if the
   candidates run out. It takes effect when it is tagged `selection-v4`; the runner refuses to start
-  before that. `selection/used.yaml` lists repositories that are left out because they were already used.
+  before that. `selection/used.yaml` lists the 181 repositories left out because they were already used or read.
 - `HELD-OUT.md`: a new order for the next set. Workloads and observations are sealed first, the tool
   runs once and the hash of its output is published, Curation labels a mixed list without knowing which
-  alerts are scored, and only then is the result scored.
+  alerts are scored, and only then is the result scored. The OSV snapshot is fixed and published, with its
+  SHA-256, no later than the first seal, and the run and the labels both use it.
 - `projects.yaml`: `github_id` for the 17 projects that had none. `scripts/check_projects.py` now
   requires it.
 - `scripts/test_select_projects.py` and `scripts/test_classify_application.py`: offline tests.
