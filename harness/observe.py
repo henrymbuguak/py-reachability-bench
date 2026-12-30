@@ -452,5 +452,22 @@ def main():
     )
 
 
+def end(seconds=10):
+    """End the process once the record is written, even if the application's threads never do.
+
+    Python waits for every non-daemon thread before it exits, so importing a module that starts an
+    endless one would keep the container running. The record is complete by now: nothing is lost."""
+    deadline = time.time() + seconds
+    for thread in threading.enumerate():
+        if thread is not threading.current_thread() and not thread.daemon:
+            thread.join(max(0, deadline - time.time()))
+            if thread.is_alive():
+                print("ended with threads of the application still running")
+                sys.stdout.flush()
+                sys.stderr.flush()
+                os._exit(0)
+
+
 if __name__ == "__main__":
     main()
+    end()

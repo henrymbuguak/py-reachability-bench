@@ -343,5 +343,34 @@ def observe_in(tmp_path: Path, workload: str, env: dict) -> dict:
     return json.loads(out.read_text())
 
 
+ENDLESS = textwrap.dedent("""
+    import threading
+    import time
+
+    def forever():
+        while True:
+            time.sleep(1)
+
+    threading.Thread(target=forever).start()
+""")
+
+
+def test_an_endless_thread_does_not_keep_the_process_alive(tmp_path: Path) -> None:
+    # An application module that starts a thread which never ends: the record is written, and the process ends.
+    project = tmp_path / "app"
+    project.mkdir()
+    (project / "endless.py").write_text(ENDLESS)
+    workload = tmp_path / "workloads" / "endless_thread.py"
+    workload.parent.mkdir()
+    workload.write_text("def setup(project, settings, scratch):\n    pass\n\n\ndef run(project, settings, scratch, state):\n"
+                        "    import endless\n    return [{'step': 'imported', 'status': 'ok'}]\n")
+    out = tmp_path / "out" / "o.json"
+    out.parent.mkdir()
+    done = subprocess.run([sys.executable, str(OBSERVE), "--project", str(project), "--settings", "-",
+                           "--workload", str(workload), "--out", str(out)], check=True, timeout=60, capture_output=True, text=True)
+    assert "endless" in json.loads(out.read_text())["loaded_modules"]
+    assert "threads of the application still running" in done.stdout
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))
