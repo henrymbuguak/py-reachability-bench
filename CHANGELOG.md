@@ -1,37 +1,67 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2026-12-30
+
+The six original tuning projects are fully labelled, and the 36 held-out projects have been used and
+published:
+
+- **812 advisory labels** on six projects (v0.1.0 had 357 on three), each confirmed by a second method:
+  242 reachable, 447 not-reachable and 123 unknown.
+- **421 run checks** on those labels, among them every reachable one. One could not be made and two
+  disagreed (see "Run checks to know about").
+- **All 42 projects are now `role: tuning`**, and none is held-out.
+
+### Coming from v0.1.0: what can break
+
+- **A tool that scans every tuning project will now scan 42, not 6.** Commit
+  `98d691fc3c8bc2bbec007f931e30c1f51b47c0fe` is the last version with only the six original ones.
+- **The files of 36 of the 42 are not in this repository.** Their workloads, observations and labels are
+  only in the [`seal-1` release](https://github.com/henrymbuguak/py-reachability-bench/releases/tag/seal-1).
+  `harness/trace.py all` and `scripts/label_targets.py` without a project name also take all 42, so name
+  the projects you want (`README.md`, "Status").
+- **Nothing is held-out**, so code that selects `role: held-out` finds no project.
+
+### Run checks to know about
+
+Every label that needs a run check has a record of one: 256 are `poc-request` and 165 `negative-request`.
+405 agree with their label, and 13 are on labels that were already `unknown`, which a run does not change.
+The other three:
+
+- djangogirls, Pillow, GHSA-332p-7hrc-92wf and GHSA-xcvg-w56q-r89m: the runs disagreed with `reachable`,
+  so both labels are `unknown`.
+- djangogirls, Pillow, GHSA-57h3-9rgr-c24m: no run could be made, because the installed version does not
+  have the function. The label is `not-reachable` (`not-installed`).
 
 ### Changed
 
 - **The 36 held-out projects are now `role: tuning`**, because their results were published in
   v1.0.0-rc.1 (`HELD-OUT.md`, "After a release"). All 42 projects are tuning and none is held-out. Their
   pins and `selection` are unchanged: 25 `rule-v3` and 11 `hand`, beside the six original ones.
-- The workloads, observations and labels of these 36 are in the
-  [`seal-1` release](https://github.com/henrymbuguak/py-reachability-bench/releases/tag/seal-1),
-  not in this repository.
-- **A tool that scans every tuning project will now scan 42, not 6.** Commit
-  `98d691fc3c8bc2bbec007f931e30c1f51b47c0fe` is the last version with only the six original ones.
-  `harness/trace.py all` and `scripts/label_targets.py` without a project name also take all 42, but the
-  36 need the files from `seal-1`, so name the projects you want (`README.md`, "Status").
+- The sweeps and workloads of the six original projects were run again with the present harness, and
+  their observations replaced.
+- djangogirls' workload also adds coach and sponsor pictures in every image format, and healthchecks'
+  step names no longer hold random codes.
+- `projects.yaml`: `also_installs` for kitsune, djangoproject.com, flaskbb, pinry, alerta, tubesync,
+  indico and photonix (what their deployments install beside the requirements files), and PostgreSQL
+  ready checks over TCP for healthchecks and netbox.
+- `labels/README.md`: when an advisory names no function, `code` names the library alone, and the label is
+  `unknown` unless the package has no copy of it. One healthchecks label was rewritten this way; no label
+  that was in v0.1.0 changed its value.
 - `scripts/check_projects.py` accepts a file with no held-out project when a project's `why_tuning` says
   that its results were published. Otherwise it is still a problem.
 
 ### Added
 
 - `SEALED.md`, with seal 1: the held-out set used by the v1.0.0-rc.1 evaluation.
-
 - Labels for the other three tuning projects: babybuddy (140), djangogirls (161) and netbox (154).
   With shop, justdjango and healthchecks that makes 812 labels on all six: 242 reachable, 447
   not-reachable and 123 unknown.
 - Run checks for 421 of those labels, among them every reachable one, with the probes that make them
   (`workloads/probes/`) and their observations.
-
 - `run.server.request_timeout` (whole seconds, default 60) gives a project's server more time
   per request. A failed request through the server now records `elapsed_s`, `server_processes`
   and the end of the server's log (`detail`), so a slow request can be told from a hung server
   (Curation's bug 13). Steps that succeed are unchanged.
-
 - Probes (`harness/trace.py probe NAME --probe ID`, `workloads/probes/<name>/<ID>.py`): a
   workload that sends one input or runs one regression test, after the app starts as the
   project's workload starts it (`observe.py --base`), so every recorded function is attributable
