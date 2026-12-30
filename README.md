@@ -34,27 +34,43 @@ All 42 pinned projects are now `tuning`, and none is held-out.
 - **The six original tuning projects: complete, in this repository.** 812 labels: 242 reachable, 447
   not-reachable and 123 unknown. Each is confirmed by a second method. 421 also have a run check (a
   request sent to the running project), among them every reachable label; one of those runs could not be
-  made and two disagreed (`CHANGELOG.md`). The latest release, `v0.2.0`, has them all; `v0.1.0` has the first
-  357.
-- **The 36 former held-out projects: complete, in the [`seal-1` release](https://github.com/henrymbuguak/py-reachability-bench/releases/tag/seal-1), not in this
-  repository.** Its archive holds their workloads, observations and 5,474 labels. They were held out
-  until the results of the v1.0.0-rc.1 evaluation were published, so they can't give a held-out figure
-  again. `selection` in `projects.yaml` still tells the 25 chosen by rule from the 11 picked by hand.
+  made and two disagreed (`CHANGELOG.md`). The latest release, `v0.2.0`, has them all; `v0.1.0` has the
+  first 357.
+- **The 36 former held-out projects: complete, in the
+  [`seal-1` release](https://github.com/henrymbuguak/py-reachability-bench/releases/tag/seal-1), not in
+  this repository.** Its archive holds their workloads, observations and 5,474 labels. They were held out
+  until the results of the evaluation of vexproof v1.0.0-rc.1 were published, so they can't give a
+  held-out figure again. `selection` in `projects.yaml` still tells the 25 chosen by rule from the 11 picked by hand.
 - **Held-out projects: none.** The next held-out figure needs a new selection (`HELD-OUT.md`).
 
 A command that takes every tuning project by default (`harness/trace.py all`, `scripts/label_targets.py`)
 now takes all 42, but the files of the 36 are not here. Name the projects you want. For any of the 36,
 unpack the `seal-1` archive into an empty folder and point the command at it (`--workloads` and `--out`,
-or `--observations` and `--labels`).
+or `--observations` and `--labels`). Before running photonix, run `workloads/data/fetch.py` in that folder:
+it downloads two files that the archive leaves out.
 
-Workloads and labels are written by separate AI agent sessions that never see the tools under test or
-their output (`HELD-OUT.md`). Every label cites its evidence, so anyone can check it.
+Every label records its evidence, so anyone can check it. Three of the 6,286 labels, all `unknown`, have
+no evidence to cite and say so.
+
+### How separate the labelling was from the tools
+
+Labels are written by AI agent sessions kept apart from the tools' development, and never from a tool's
+output (`HELD-OUT.md`). One tool, vexproof, has been evaluated so far. The dataset and vexproof have the
+same maintainer, and the separation was not complete:
+
+- **Its plugin was switched on while most of seal 1 was labelled.** From 26 to 30 December 2026, when 27 of
+  the 36 projects got their labels, vexproof's tool names and short instructions were visible to the
+  labelling session and its second readers. The sessions' records show no call to any of its tools.
+- **Its developers also work on the harness.** The first workloads for shop and justdjango came from
+  vexproof's repository, and its development session wrote some of the harness fixes. The two sides
+  exchanged messages about harness problems.
 
 ## Tuning and held-out
 
 A tool's rules and prompts may be tuned on `tuning` projects only. Held-out workloads and labels
-are written by people who never see the tools, kept sealed until a release, and published with
-its results, which are published unchanged, failures included. See `HELD-OUT.md`.
+are written apart from the tools' development, kept sealed until a release evaluation, and published
+once its results are, which are published unchanged, failures included. `HELD-OUT.md` has the rules, and
+"How separate the labelling was from the tools" says where practice fell short of them.
 
 ## Checking
 
@@ -67,4 +83,7 @@ uv run scripts/check_projects.py --clones path/to/clones   # folders named <owne
 
 - Data (`projects.yaml`, labels, results, documentation): [CC BY 4.0](LICENSE-DATA).
 - Scripts and workloads: [MIT](LICENSE).
-- The pinned projects keep their own licences, recorded per project in `projects.yaml`.
+- The pinned projects keep their own licences, recorded per project in `projects.yaml` (shop has no licence
+  file).
+- The `seal-1` archive also holds third-party files under their own licences, listed in its
+  `THIRD-PARTY-NOTICES.md`.
