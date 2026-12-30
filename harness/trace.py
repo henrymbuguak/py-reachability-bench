@@ -13,8 +13,8 @@
 The project's code runs only in Docker, never on this machine:
 
 1. Install. The project's tree at its pinned commit (git archive, so nothing but the commit) is
-   copied into python:<minor>-<debian> on linux/amd64, chosen as selection version 3 chooses
-   it, and its requirements are installed with the network on. The result is kept as an image,
+   copied into python:<minor>-<debian> on linux/amd64, chosen as the selection
+   version that picked the project chooses it (version 3 for projects picked before it), and its requirements are installed with the network on. The result is kept as an image,
    prb/<name>:<commit12>-py<minor>, so later runs skip this step.
 2. Observe. harness/observe.py runs the sweep or the workload in that image with the network
    off, all capabilities dropped and memory capped. It writes OUT/<name>/<kind>.json, or
@@ -57,7 +57,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 HARNESS = ROOT / "harness"
 sys.path.insert(0, str(ROOT / "scripts"))
-from select_projects import NETWORK_ERRORS, PLATFORM, image_for, lockfile_pins  # noqa: E402
+import select_projects  # noqa: E402
+import selection_v3  # noqa: E402
+from select_projects import NETWORK_ERRORS, PLATFORM  # noqa: E402
 from check_projects import check  # noqa: E402
 
 HARNESS_VERSION = 1
@@ -130,6 +132,23 @@ def ensure_clone(p: dict[str, Any], clones: Path) -> Path:
         subprocess.run(["git", "-C", str(clone), "fetch", "-q", "origin", p["commit"]],
                        check=True)
     return clone
+
+
+def selection_version(p: dict[str, Any]) -> int:
+    """The SELECTION.md version whose install procedure applies; 3 for projects picked by hand."""
+    selection = str(p.get("selection", "hand"))
+    return max(3, int(selection.removeprefix("rule-v"))) if selection != "hand" else 3
+
+
+def base_image(p: dict[str, Any]) -> str | None:
+    rule = selection_v3 if selection_version(p) == 3 else select_projects
+    return rule.image_for(python_minor(p))
+
+
+def lockfile_pins(p: dict[str, Any], tree: Path, name: str) -> dict[str, str]:
+    if selection_version(p) == 3:
+        return selection_v3.lockfile_pins(tree, name) or {}
+    return select_projects.lockfile_pins(tree, name, python_minor(p))
 
 
 def python_minor(p: dict[str, Any]) -> str:
@@ -348,7 +367,7 @@ def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
     if not needs_install(p, tag, rebuild):
         return tag
     minor = python_minor(p)
-    base = image_for(minor)
+    base = base_image(p)
     if base is None:
         raise SystemExit(f"{p['name']}: no python:{minor} image")
     clone = ensure_clone(p, clones)
@@ -359,7 +378,7 @@ def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
         req.mkdir()
         lock = [f for f in p["requirements"] if Path(f).name in LOCKFILES]
         if lock:
-            pins = lockfile_pins(tree, lock[0]) or {}
+            pins = lockfile_pins(p, tree, lock[0])
             (req / "requirements.txt").write_text(
                 "".join(f"{n}=={v}\n" for n, v in sorted(pins.items())))
             targets = ["/req/requirements.txt"]
@@ -529,7 +548,7 @@ def observe(p: dict[str, Any], kind: str, args: argparse.Namespace) -> Path:
     result["bench"] = {
         "name": p["name"], "repo": p["repo"], "commit": p["commit"], "kind": kind,
         "harness_version": HARNESS_VERSION, "platform": PLATFORM, "image": tag,
-        "base_image": image_for(python_minor(p)), "image_id": image_id,
+        "base_image": base_image(p), "image_id": image_id,
         "index_as_of": cutoff(p),
         "index_fallbacks": [f for f in fallbacks.split(",") if f],
         "os_snapshot": labels.get("prb.os_snapshot") or None,

@@ -11,7 +11,9 @@ newest rule version in the log, keeping those with a `classifier` output, i.e. e
 whose criterion-2 decision was logged. It is split by the classifier's own decision (included or
 excluded at criterion 2, whatever happened at later criteria). Each stratum is sorted by
 interleaved position; then `random.Random(YYYYMMDD).sample` draws 20 from the included stratum
-and, with the same generator, 20 from the excluded stratum.
+and, with the same generator, 20 from the excluded stratum (or the whole stratum, if smaller).
+Candidates judged in the audit of an earlier snapshot are left out of the population: that audit
+shaped the present test, so they can't measure it.
 """
 
 from __future__ import annotations
@@ -26,6 +28,14 @@ ROOT = Path(__file__).resolve().parents[1]
 PER_STRATUM = 20
 
 
+def audited_before(snapshot: str) -> set[int]:
+    ids: set[int] = set()
+    for path in sorted((ROOT / "selection").glob("audit-*.yaml")):
+        if path.stem.removeprefix("audit-") < snapshot:
+            ids |= {e["github_id"] for e in yaml.safe_load(path.read_text())["sample"]}
+    return ids
+
+
 def draw(snapshot: str) -> dict:
     entries = yaml.safe_load((ROOT / "selection/log.yaml").read_text())["entries"]
     entries = [e for e in entries if e["search_snapshot"] == snapshot]
@@ -34,7 +44,8 @@ def draw(snapshot: str) -> dict:
     for e in entries:
         if e["rule_version"] == rule:
             last[e["github_id"]] = e
-    population = [e for e in last.values() if e.get("classifier")]
+    seen = audited_before(snapshot)
+    population = [e for e in last.values() if e.get("classifier") and e["github_id"] not in seen]
     seed = int(snapshot.replace("-", ""))
     rng = random.Random(seed)
     sample = []
@@ -43,7 +54,7 @@ def draw(snapshot: str) -> dict:
         group = sorted((e for e in population if e["classifier"]["decision"] == stratum),
                        key=lambda e: e["position"])
         sizes[stratum] = len(group)
-        for e in rng.sample(group, PER_STRATUM):
+        for e in rng.sample(group, min(PER_STRATUM, len(group))):
             c = e["classifier"]
             sample.append({
                 "full_name": e["full_name"], "github_id": e["github_id"],

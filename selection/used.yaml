@@ -1,0 +1,557 @@
+# Repositories outside projects.yaml that someone has already used or looked at. Selection leaves
+# them out (SELECTION.md, criterion 3). This file is frozen with the rule: additions come before
+# the selection-v4 tag, never after the search.
+#
+# repo is the address as it was listed; github_id was read from GitHub on 30 December 2026 and is
+# what catches a repository that has been renamed. Two addresses can share an id, when one is an
+# old name of the other. The last two groups are Development's list, from its answer on issue 82.
+
+repositories:
+  # Considered by hand before SELECTION.md existed.
+  - repo: https://github.com/miguelgrinberg/flasky
+    github_id: 15412237
+    why: considered by hand before the rule
+  - repo: https://github.com/miguelgrinberg/microblog
+    github_id: 7200116
+    why: considered by hand before the rule
+  - repo: https://github.com/fastapi/full-stack-fastapi-template
+    github_id: 172227885
+    why: considered by hand before the rule
+  - repo: https://github.com/wagtail/bakerydemo
+    github_id: 81445419
+    why: considered by hand before the rule
+  - repo: https://github.com/python/pythondotorg
+    github_id: 6127047
+    why: considered by hand before the rule
+
+  # Cloned, scanned or used as a test case while building vexproof.
+  - repo: https://github.com/jazzband/website
+    github_id: 45597758
+    why: used while building a tool
+  - repo: https://github.com/TandoorRecipes/recipes
+    github_id: 221546437
+    why: used while building a tool
+  - repo: https://github.com/wger-project/wger
+    github_id: 7705569
+    why: used while building a tool
+  - repo: https://github.com/we45/Vulnerable-Flask-App
+    github_id: 117406300
+    why: used while building a tool
+  - repo: https://github.com/henrymbuguak/django-blog-application
+    github_id: 217781142
+    why: used while building a tool
+
+  # Fix commits were fetched from these because advisories link to them; some code was read.
+  - repo: https://github.com/aaugustin/websockets
+    github_id: 9113587
+    why: fix commits read while building a tool
+  - repo: https://github.com/adyen/adyen-python-api-library
+    github_id: 55730153
+    why: fix commits read while building a tool
+  - repo: https://github.com/agronholm/anyio
+    github_id: 145337588
+    why: fix commits read while building a tool
+  - repo: https://github.com/agronholm/cbor2
+    github_id: 60716223
+    why: fix commits read while building a tool
+  - repo: https://github.com/aio-libs/aiohttp
+    github_id: 13258039
+    why: fix commits read while building a tool
+  - repo: https://github.com/aio-libs/aiosmtpd
+    github_id: 63340589
+    why: fix commits read while building a tool
+  - repo: https://github.com/alexcrichton/openssl-src-rs
+    github_id: 100758341
+    why: fix commits read while building a tool
+  - repo: https://github.com/andialbrecht/sqlparse
+    github_id: 4067434
+    why: fix commits read while building a tool
+  - repo: https://github.com/apache/arrow
+    github_id: 51905353
+    why: fix commits read while building a tool
+  - repo: https://github.com/apache/httpd
+    github_id: 205423
+    why: fix commits read while building a tool
+  - repo: https://github.com/archivebox/archivebox
+    github_id: 90356372
+    why: fix commits read while building a tool
+  - repo: https://github.com/authlib/authlib
+    github_id: 108510280
+    why: fix commits read while building a tool
+  - repo: https://github.com/benoitc/gunicorn
+    github_id: 390510
+    why: fix commits read while building a tool
+  - repo: https://github.com/berriai/litellm
+    github_id: 671269505
+    why: fix commits read while building a tool
+  - repo: https://github.com/bottlepy/bottle
+    github_id: 239940
+    why: fix commits read while building a tool
+  - repo: https://github.com/carltongibson/django-filter
+    github_id: 117741
+    why: fix commits read while building a tool
+  - repo: https://github.com/caronc/apprise
+    github_id: 112024290
+    why: fix commits read while building a tool
+  - repo: https://github.com/celery/celery
+    github_id: 184460
+    why: fix commits read while building a tool
+  - repo: https://github.com/celery/django-celery-results
+    github_id: 64985162
+    why: fix commits read while building a tool
+  - repo: https://github.com/certifi/python-certifi
+    github_id: 3060959
+    why: fix commits read while building a tool
+  - repo: https://github.com/connectbot/sshlib
+    github_id: 224591078
+    why: fix commits read while building a tool
+  - repo: https://github.com/corydolphin/flask-cors
+    github_id: 11726155
+    why: fix commits read while building a tool
+  - repo: https://github.com/crossbario/autobahn-python
+    github_id: 2113510
+    why: fix commits read while building a tool
+  - repo: https://github.com/delgan/loguru
+    github_id: 100401612
+    why: fix commits read while building a tool
+  - repo: https://github.com/designcomputer/mysql_mcp_server
+    github_id: 898128804
+    why: fix commits read while building a tool
+  - repo: https://github.com/diffsk/configobj
+    github_id: 15889498
+    why: fix commits read while building a tool
+  - repo: https://github.com/django-haystack/django-haystack
+    github_id: 117549
+    why: fix commits read while building a tool
+  - repo: https://github.com/django-ses/django-ses
+    github_id: 1292669
+    why: fix commits read while building a tool
+  - repo: https://github.com/django/django
+    github_id: 4164482
+    why: fix commits read while building a tool
+  - repo: https://github.com/dlitz/pycrypto
+    github_id: 1124202
+    why: fix commits read while building a tool
+  - repo: https://github.com/docutils/docutils
+    github_id: 44840244
+    why: fix commits read while building a tool
+  - repo: https://github.com/dpgaspar/flask-appbuilder
+    github_id: 14265145
+    why: fix commits read while building a tool
+  - repo: https://github.com/dpkp/kafka-python
+    github_id: 5934517
+    why: fix commits read while building a tool
+  - repo: https://github.com/encode/django-rest-framework
+    github_id: 1431547
+    why: fix commits read while building a tool
+  - repo: https://github.com/encode/httpx
+    github_id: 179492861
+    why: fix commits read while building a tool
+  - repo: https://github.com/encode/starlette
+    github_id: 138597372
+    why: fix commits read while building a tool
+  - repo: https://github.com/eventlet/eventlet
+    github_id: 7115259
+    why: fix commits read while building a tool
+  - repo: https://github.com/executablebooks/markdown-it-py
+    github_id: 249956697
+    why: fix commits read while building a tool
+  - repo: https://github.com/facelessuser/pymdown-extensions
+    github_id: 26947860
+    why: fix commits read while building a tool
+  - repo: https://github.com/facelessuser/soupsieve
+    github_id: 160789418
+    why: fix commits read while building a tool
+  - repo: https://github.com/fedora-python/lxml_html_clean
+    github_id: 708778179
+    why: fix commits read while building a tool
+  - repo: https://github.com/fredrik-johansson/mpmath
+    github_id: 2934512
+    why: fix commits read while building a tool
+  - repo: https://github.com/fsspec/filesystem_spec
+    github_id: 130727736
+    why: fix commits read while building a tool
+  - repo: https://github.com/geopy/geopy
+    github_id: 547504
+    why: fix commits read while building a tool
+  - repo: https://github.com/getsentry/sentry-python
+    github_id: 137814779
+    why: fix commits read while building a tool
+  - repo: https://github.com/gevent/gevent
+    github_id: 5801666
+    why: fix commits read while building a tool
+  - repo: https://github.com/gitpython-developers/gitpython
+    github_id: 1126087
+    why: fix commits read while building a tool
+  - repo: https://github.com/golang/crypto
+    github_id: 27522241
+    why: fix commits read while building a tool
+  - repo: https://github.com/google/brotli
+    github_id: 24993138
+    why: fix commits read while building a tool
+  - repo: https://github.com/httplib2/httplib2
+    github_id: 53002916
+    why: fix commits read while building a tool
+  - repo: https://github.com/identitypython/pysaml2
+    github_id: 4425387
+    why: fix commits read while building a tool
+  - repo: https://github.com/ijl/orjson
+    github_id: 158618772
+    why: fix commits read while building a tool
+  - repo: https://github.com/ipython/ipython
+    github_id: 658518
+    why: fix commits read while building a tool
+  - repo: https://github.com/jaraco/jaraco.context
+    github_id: 53202327
+    why: fix commits read while building a tool
+  - repo: https://github.com/jaraco/zipp
+    github_id: 157774633
+    why: fix commits read while building a tool
+  - repo: https://github.com/jaredforth/webp
+    github_id: 205193588
+    why: fix commits read while building a tool
+  - repo: https://github.com/jazzband/djangorestframework-simplejwt
+    github_id: 90401750
+    why: fix commits read while building a tool
+  - repo: https://github.com/jedisct1/libsodium
+    github_id: 7710647
+    why: fix commits read while building a tool
+  - repo: https://github.com/joblib/joblib
+    github_id: 654608
+    why: fix commits read while building a tool
+  - repo: https://github.com/jpadilla/pyjwt
+    github_id: 1408162
+    why: fix commits read while building a tool
+  - repo: https://github.com/jquery/jquery
+    github_id: 167174
+    why: fix commits read while building a tool
+  - repo: https://github.com/jtesta/ssh-audit
+    github_id: 104118612
+    why: fix commits read while building a tool
+  - repo: https://github.com/keras-team/keras
+    github_id: 33015583
+    why: fix commits read while building a tool
+  - repo: https://github.com/kjd/idna
+    github_id: 10323585
+    why: fix commits read while building a tool
+  - repo: https://github.com/kludex/python-multipart
+    github_id: 9018833
+    why: fix commits read while building a tool
+  - repo: https://github.com/kludex/starlette
+    github_id: 138597372
+    why: fix commits read while building a tool
+  - repo: https://github.com/kozea/cairosvg
+    github_id: 2184291
+    why: fix commits read while building a tool
+  - repo: https://github.com/kozea/weasyprint
+    github_id: 2179572
+    why: fix commits read while building a tool
+  - repo: https://github.com/latchset/jwcrypto
+    github_id: 31667038
+    why: fix commits read while building a tool
+  - repo: https://github.com/legrandin/pycryptodome
+    github_id: 19378935
+    why: fix commits read while building a tool
+  - repo: https://github.com/lepture/mistune
+    github_id: 16944764
+    why: fix commits read while building a tool
+  - repo: https://github.com/lmfit/asteval
+    github_id: 3888766
+    why: fix commits read while building a tool
+  - repo: https://github.com/lxml/lxml
+    github_id: 1353927
+    why: fix commits read while building a tool
+  - repo: https://github.com/marshmallow-code/marshmallow
+    github_id: 14284859
+    why: fix commits read while building a tool
+  - repo: https://github.com/marshmallow-code/webargs
+    github_id: 16899445
+    why: fix commits read while building a tool
+  - repo: https://github.com/maximebf/php-debugbar
+    github_id: 10555788
+    why: fix commits read while building a tool
+  - repo: https://github.com/microcosm-cc/bluemonday
+    github_id: 14570749
+    why: fix commits read while building a tool
+  - repo: https://github.com/miguelgrinberg/flask-httpauth
+    github_id: 10136908
+    why: fix commits read while building a tool
+  - repo: https://github.com/mongodb/mongo-python-driver
+    github_id: 108051
+    why: fix commits read while building a tool
+  - repo: https://github.com/mozilla/bleach
+    github_id: 525316
+    why: fix commits read while building a tool
+  - repo: https://github.com/mpmath/mpmath
+    github_id: 2934512
+    why: fix commits read while building a tool
+  - repo: https://github.com/mscdex/ssh2
+    github_id: 5283193
+    why: fix commits read while building a tool
+  - repo: https://github.com/msgpack/msgpack-python
+    github_id: 2242705
+    why: fix commits read while building a tool
+  - repo: https://github.com/mvantellingen/python-zeep
+    github_id: 51690353
+    why: fix commits read while building a tool
+  - repo: https://github.com/nltk/nltk
+    github_id: 299862
+    why: fix commits read while building a tool
+  - repo: https://github.com/numpy/numpy
+    github_id: 908607
+    why: fix commits read while building a tool
+  - repo: https://github.com/oauthlib/oauthlib
+    github_id: 2811323
+    why: fix commits read while building a tool
+  - repo: https://github.com/openssl/openssl
+    github_id: 7634677
+    why: fix commits read while building a tool
+  - repo: https://github.com/pallets/flask
+    github_id: 596892
+    why: fix commits read while building a tool
+  - repo: https://github.com/pallets/jinja
+    github_id: 994551
+    why: fix commits read while building a tool
+  - repo: https://github.com/pallets/quart
+    github_id: 110288200
+    why: fix commits read while building a tool
+  - repo: https://github.com/pallets/werkzeug
+    github_id: 997338
+    why: fix commits read while building a tool
+  - repo: https://github.com/paragonie/sodium_compat
+    github_id: 74724363
+    why: fix commits read while building a tool
+  - repo: https://github.com/paramiko/paramiko
+    github_id: 119609
+    why: fix commits read while building a tool
+  - repo: https://github.com/pdfminer/pdfminer.six
+    github_id: 23465887
+    why: fix commits read while building a tool
+  - repo: https://github.com/pennersr/django-allauth
+    github_id: 976994
+    why: fix commits read while building a tool
+  - repo: https://github.com/protocolbuffers/protobuf
+    github_id: 23357588
+    why: fix commits read while building a tool
+  - repo: https://github.com/psf/black
+    github_id: 125266328
+    why: fix commits read while building a tool
+  - repo: https://github.com/psf/requests
+    github_id: 1362490
+    why: fix commits read while building a tool
+  - repo: https://github.com/py-pdf/pypdf
+    github_id: 3119517
+    why: fix commits read while building a tool
+  - repo: https://github.com/pyasn1/pyasn1
+    github_id: 512723255
+    why: fix commits read while building a tool
+  - repo: https://github.com/pyca/cryptography
+    github_id: 11939484
+    why: fix commits read while building a tool
+  - repo: https://github.com/pyca/pynacl
+    github_id: 8350032
+    why: fix commits read while building a tool
+  - repo: https://github.com/pyca/pyopenssl
+    github_id: 15778059
+    why: fix commits read while building a tool
+  - repo: https://github.com/pydantic/pydantic
+    github_id: 90194616
+    why: fix commits read while building a tool
+  - repo: https://github.com/pygments/pygments
+    github_id: 205564111
+    why: fix commits read while building a tool
+  - repo: https://github.com/pylint-dev/pylint
+    github_id: 47671127
+    why: fix commits read while building a tool
+  - repo: https://github.com/pylixm/django-mdeditor
+    github_id: 123556917
+    why: fix commits read while building a tool
+  - repo: https://github.com/pylons/pyramid
+    github_id: 1020639
+    why: fix commits read while building a tool
+  - repo: https://github.com/pylons/waitress
+    github_id: 2999982
+    why: fix commits read while building a tool
+  - repo: https://github.com/pylons/webob
+    github_id: 2406348
+    why: fix commits read while building a tool
+  - repo: https://github.com/pymysql/pymysql
+    github_id: 2114213
+    why: fix commits read while building a tool
+  - repo: https://github.com/pypa/pip
+    github_id: 1446467
+    why: fix commits read while building a tool
+  - repo: https://github.com/pypa/pipenv
+    github_id: 79510167
+    why: fix commits read while building a tool
+  - repo: https://github.com/pypa/setuptools
+    github_id: 54980593
+    why: fix commits read while building a tool
+  - repo: https://github.com/pypa/virtualenv
+    github_id: 1446474
+    why: fix commits read while building a tool
+  - repo: https://github.com/pypa/wheel
+    github_id: 98346885
+    why: fix commits read while building a tool
+  - repo: https://github.com/pytest-dev/py
+    github_id: 68434790
+    why: fix commits read while building a tool
+  - repo: https://github.com/pytest-dev/pytest
+    github_id: 37489525
+    why: fix commits read while building a tool
+  - repo: https://github.com/python-babel/babel
+    github_id: 11150301
+    why: fix commits read while building a tool
+  - repo: https://github.com/python-hyper/h11
+    github_id: 57372073
+    why: fix commits read while building a tool
+  - repo: https://github.com/python-hyper/h2
+    github_id: 37996233
+    why: fix commits read while building a tool
+  - repo: https://github.com/python-hyper/hpack
+    github_id: 33873218
+    why: fix commits read while building a tool
+  - repo: https://github.com/python-imaging/pillow
+    github_id: 5171600
+    why: fix commits read while building a tool
+  - repo: https://github.com/python-ldap/python-ldap
+    github_id: 111794776
+    why: fix commits read while building a tool
+  - repo: https://github.com/python-openxml/python-docx
+    github_id: 13592924
+    why: fix commits read while building a tool
+  - repo: https://github.com/python-pillow/pillow
+    github_id: 5171600
+    why: fix commits read while building a tool
+  - repo: https://github.com/python-poetry/poetry-core
+    github_id: 238972646
+    why: fix commits read while building a tool
+  - repo: https://github.com/python-restx/flask-restx
+    github_id: 232805687
+    why: fix commits read while building a tool
+  - repo: https://github.com/python-semver/python-semver
+    github_id: 3375726
+    why: fix commits read while building a tool
+  - repo: https://github.com/python-social-auth/social-app-django
+    github_id: 69119240
+    why: fix commits read while building a tool
+  - repo: https://github.com/python-social-auth/social-core
+    github_id: 66776276
+    why: fix commits read while building a tool
+  - repo: https://github.com/pythoncharmers/python-future
+    github_id: 11403699
+    why: fix commits read while building a tool
+  - repo: https://github.com/qnighy/libwebp-sys2-rs
+    github_id: 244087416
+    why: fix commits read while building a tool
+  - repo: https://github.com/rdflib/pyrdfa3
+    github_id: 3907164
+    why: fix commits read while building a tool
+  - repo: https://github.com/readthedocs/readthedocs-sphinx-search
+    github_id: 190130026
+    why: fix commits read while building a tool
+  - repo: https://github.com/redis/redis-py
+    github_id: 363150
+    why: fix commits read while building a tool
+  - repo: https://github.com/requests/requests
+    github_id: 1362490
+    why: fix commits read while building a tool
+  - repo: https://github.com/rthalley/dnspython
+    github_id: 2261155
+    why: fix commits read while building a tool
+  - repo: https://github.com/samuelcolvin/pydantic
+    github_id: 90194616
+    why: fix commits read while building a tool
+  - repo: https://github.com/scikit-learn/scikit-learn
+    github_id: 843222
+    why: fix commits read while building a tool
+  - repo: https://github.com/scrapy/protego
+    github_id: 192757224
+    why: fix commits read while building a tool
+  - repo: https://github.com/scrapy/scrapy
+    github_id: 529502
+    why: fix commits read while building a tool
+  - repo: https://github.com/seleniumhq/selenium
+    github_id: 7613257
+    why: fix commits read while building a tool
+  - repo: https://github.com/simonw/datasette
+    github_id: 107914493
+    why: fix commits read while building a tool
+  - repo: https://github.com/snowflakedb/snowflake-connector-python
+    github_id: 62262074
+    why: fix commits read while building a tool
+  - repo: https://github.com/sqlalchemy/mako
+    github_id: 159240758
+    why: fix commits read while building a tool
+  - repo: https://github.com/sqlalchemy/sqlalchemy
+    github_id: 159271175
+    why: fix commits read while building a tool
+  - repo: https://github.com/squidfunk/mkdocs-material
+    github_id: 50617428
+    why: fix commits read while building a tool
+  - repo: https://github.com/starkbank/ecdsa-python
+    github_id: 146808796
+    why: fix commits read while building a tool
+  - repo: https://github.com/sybrenstuvel/python-rsa
+    github_id: 50107469
+    why: fix commits read while building a tool
+  - repo: https://github.com/tensorflow/tensorflow
+    github_id: 45717250
+    why: fix commits read while building a tool
+  - repo: https://github.com/teratermproject/teraterm
+    github_id: 710363878
+    why: fix commits read while building a tool
+  - repo: https://github.com/theskumar/python-dotenv
+    github_id: 23727790
+    why: fix commits read while building a tool
+  - repo: https://github.com/tiangolo/fastapi
+    github_id: 160919119
+    why: fix commits read while building a tool
+  - repo: https://github.com/tlsfuzzer/python-ecdsa
+    github_id: 617112
+    why: fix commits read while building a tool
+  - repo: https://github.com/tornadoweb/tornado
+    github_id: 301742
+    why: fix commits read while building a tool
+  - repo: https://github.com/tox-dev/filelock
+    github_id: 17098256
+    why: fix commits read while building a tool
+  - repo: https://github.com/tqdm/tqdm
+    github_id: 36804486
+    why: fix commits read while building a tool
+  - repo: https://github.com/twisted/twisted
+    github_id: 1985358
+    why: fix commits read while building a tool
+  - repo: https://github.com/uclouvain/openjpeg
+    github_id: 30830585
+    why: fix commits read while building a tool
+  - repo: https://github.com/ultrajson/ultrajson
+    github_id: 1418941
+    why: fix commits read while building a tool
+  - repo: https://github.com/unbit/uwsgi
+    github_id: 2541704
+    why: fix commits read while building a tool
+  - repo: https://github.com/urllib3/urllib3
+    github_id: 2410676
+    why: fix commits read while building a tool
+  - repo: https://github.com/warp-tech/russh
+    github_id: 456693383
+    why: fix commits read while building a tool
+  - repo: https://github.com/weblateorg/wlc
+    github_id: 54489946
+    why: fix commits read while building a tool
+  - repo: https://github.com/webmproject/libwebp
+    github_id: 23368445
+    why: fix commits read while building a tool
+  - repo: https://github.com/yaml/pyyaml
+    github_id: 2700147
+    why: fix commits read while building a tool
+  - repo: https://github.com/yt-dlp/yt-dlp
+    github_id: 307260205
+    why: fix commits read while building a tool
+  - repo: https://github.com/ytdl-org/youtube-dl
+    github_id: 1039520
+    why: fix commits read while building a tool
+  - repo: https://github.com/zopefoundation/restrictedpython
+    github_id: 8480726
+    why: fix commits read while building a tool

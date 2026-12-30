@@ -1,21 +1,31 @@
 # How new projects are chosen
 
-**Version 3, approved and frozen on 30 November 2026.** No project was chosen under version 1 or
-2. Each approved text is tagged in this repository (`selection-v1`, `selection-v2`,
-`selection-v3`). Any later change becomes a new version with a dated entry
-under "Changes", and projects keep the version they were chosen under.
+**Version 4, proposed on 30 December 2026.** It counts as approved and frozen only once the
+maintainer has merged it and tagged it `selection-v4`. No search is run and no candidate is looked
+up before that, and the script refuses to run. Each approved text is tagged in this repository
+(`selection-v1` to `selection-v3` so far). Any later change becomes a new version with a dated
+entry under "Changes", and projects keep the version they were chosen under. No project was chosen
+under version 1 or 2; version 3 chose 25 (`selection/README.md`).
 
 `scripts/select_projects.py` runs this rule, and `scripts/classify_application.py` is criterion
 2. The text and the scripts are meant to say the same thing; where they differ, the scripts
-win, and the difference is fixed in the next version.
+win, and the difference is fixed in the next version. `scripts/test_select_projects.py` and
+`scripts/test_classify_application.py` test the scripts, and check that the numbers, searches,
+file lists and reasons written here are the ones the scripts use.
+
+**What is frozen.** The tag covers this text, the scripts `select_projects.py`,
+`classify_application.py` and `audit_sample.py`, and `selection/used.yaml`. The runner compares them
+with the tag every time it starts, and stops if anything differs. If a fault in the runner shows
+up during the run, the run stops. The fix is a public pull request that may not change a
+criterion; the maintainer merges it and tags it `selection-v4-fix<n>`. Candidates it affects are
+decided again, as corrections in the log.
 
 ## Why there is a rule
 
-Only projects nobody tuned on count toward the headline false-clear bound. With no clear
+Only projects nobody has used count toward the headline false-clear bound. With no clear
 contradicted, the approximate 95% upper bound for *n* groups, assuming independent groups (see
-below), is `1 - 0.05^(1/n)`: 5 groups give 45.1%, 60
-give 4.9%, 150 give 2.0%. More held-out groups can only come from new projects. If candidates are
-picked after seeing how a tool scores on them, the bound means nothing. So the rule is written
+below), is `1 - 0.05^(1/n)`: 5 groups give 45.1%, 60 give 4.9%, 150 give 2.0%. More held-out groups
+can only come from new projects. If candidates are picked after seeing how a tool scores on them, the bound means nothing. So the rule is written
 down first and applied mechanically, and every candidate it turns up is recorded, included or
 not.
 
@@ -38,6 +48,10 @@ approximate 95% upper bound, assuming independent groups", never just "the 95% b
 - **Partly handled by the rule.** Forks are left out of the search, and renames, mirrors and
   declared copies are excluded (criterion 3).
 
+A later cutoff than version 3's should also mean that fewer of the new projects pin the same package
+versions as the 42 already used, so fewer of their groups repeat one a tool was tuned on. That
+hasn't been measured.
+
 ## Population
 
 The population the rule can actually reach is narrower than "Python web applications", and the
@@ -47,7 +61,8 @@ results describe only it:
 > Django, Flask or FastAPI in their name, description, topics or README**, have an application
 > entry point or a platform deployment manifest, were active in the year before the cutoff,
 > **declare their production dependencies with at least 10 exact pins or a lockfile**, and whose
-> dependencies still install.
+> dependencies still install. Projects already used by this benchmark or in building a tool under
+> test are left out.
 
 Each clause narrows it in a known direction:
 
@@ -56,7 +71,11 @@ Each clause narrows it in a known direction:
   reaches 9 of them; this search reaches 14. Redash, dispatch and readthedocs.org never name
   their framework and would be missed. Topics were read in November 2026 and READMEs at the
   pinned commits, so the figures are approximate.
-- **Stars.** Star-ranked selection favours mature, popular, well-documented projects.
+- **Stars.** Star-ranked selection favours mature, popular, well-documented projects. The search
+  also returns at most 1,000 results per framework, so if more repositories than that have 100
+  stars, the least starred of them can't be reached.
+- **Already used.** Version 3 took the best-known projects that passed. This set is what comes
+  after them, so it leans toward newer and less starred projects than version 3's did.
 - **The application test.** It's mechanical, so it misclassifies some projects (see criterion 2
   for how often, on known cases).
 - **Exact pins.** Projects with lockfiles or pinned, reproducible deployments are much more
@@ -72,12 +91,16 @@ ones that never name their framework, or ones with loose dependency specificatio
 ## Candidate source
 
 1. Run each of these GitHub repository searches once, through the REST search API
-   (`sort=stars`, `order=desc`, first 300 results), and save the raw responses in
-   `selection/search-<YYYY-MM-DD>/<framework>.json`. The folder's date is the **search
+   (`sort=stars`, `order=desc`, first 1,000 results, the most the API returns), and save the
+   raw responses in `selection/search-<YYYY-MM-DD>/<framework>.json`. The folder's date is the **search
    snapshot** id, and every log entry names it.
    - `django in:name,description,topics,readme language:Python stars:>=100 archived:false fork:false`
    - the same with `flask`
    - the same with `fastapi`
+
+   If GitHub marks a page as incomplete, that page is requested again, up to five times in all.
+   Nothing is saved until all three lists are complete, so a failed search leaves no snapshot and
+   is started again from the beginning.
 2. **Search order** is fixed by those saved files and nothing else. Each list is in the order the
    API returned it (descending stars at search time). The three lists are interleaved by rank:
    django #1, flask #1, fastapi #1, django #2, and so on. A list that runs out is skipped. A
@@ -86,6 +109,9 @@ ones that never name their framework, or ones with loose dependency specificatio
    the search is never re-run for the same snapshot.
 3. Candidates are handled strictly in that order. Nothing is added from memory or elsewhere,
    and nothing is skipped ahead of the stopping point.
+4. **Candidates that version 3 decided are eligible again**, and go through every criterion like
+   any other. Their new log entry also records the earlier decision. The exceptions are the
+   projects in `projects.yaml` and `selection/used.yaml` (criterion 3).
 
 ## Inclusion criteria
 
@@ -95,9 +121,11 @@ one that fails is recorded as `failed_at_criterion` with its reason.
 1. **A chosen commit, active at the cutoff.** The default branch is the one GitHub reports in
    the saved search response, as observed at selection time, and it is recorded in the log.
    Walking that branch's first-parent history back from its tip, the chosen commit is the first
-   one whose committer date is strictly before **2021-06-01 00:00 UTC**. It must be no more than
+   one whose committer date is strictly before **2024-06-01 00:00 UTC**. It must be no more than
    365 days before the cutoff, so that projects abandoned years earlier aren't pinned at their
-   last breath. Otherwise the reason is "no commit before cutoff" or "inactive at cutoff".
+   last breath. Otherwise the reason is "no commit before cutoff" or "inactive at cutoff". If the
+   repository, or the branch named in the search response, no longer exists or is private, the
+   reason is "repository or branch unavailable".
    From then on the full SHA is the pin. The branch is only recorded so an auditor can retrace
    the choice, even after a later branch rename or history rewrite. Every later criterion reads
    the tree at this commit.
@@ -110,38 +138,53 @@ one that fails is recorded as `failed_at_criterion` with its reason.
    the first that decides wins:
    1. **Excluded** if the description or lead contains a non-application marker: template,
       boilerplate, starter, cookiecutter, skeleton, scaffold, tutorial, workshop, vulnerable,
-      demo, demonstration, example (not in "for example"), sample, showcase, or "companion code".
-   2. **Excluded** as a library if the README tells the reader to `pip install` the repository's
-      own name, or mentions `INSTALLED_APPS`, which is how reusable Django apps are added.
+      demo, demonstration, example (not in "for example"), sample, showcase, "companion code", or
+      "this course".
+   2. **Excluded** as a library or command-line tool if the README tells the reader to install the
+      repository's own name as a package (`pip install`, `pipx install`, `uv tool install`,
+      `uv add`, `poetry add` or `pdm add`), or mentions `INSTALLED_APPS`, which is how reusable Django apps are added.
    3. **Included** if the tree has evidence of a running service: a platform deployment manifest
       at the root (`Procfile`, `app.json`, `fly.toml`, `render.yaml`, `app.yaml`), or an entry
       point. An entry point is a Python file, at most three folders deep, with a module-level
-      `app = <call>(` or `application = <call>(`. That's how Django
-      (`get_wsgi_application()`), Flask (`Flask(__name__)`, `create_app()`) and FastAPI
-      (`FastAPI()`) apps start; libraries build these in functions instead. Folders whose names
-      start with test, example, sample, demo, doc, sandbox, bench, script, tutorial or a dot are
-      skipped. Dockerfiles and compose files don't count, because libraries keep them for
+      `app = <call>(` or `application = <call>(` that **builds a web application**. The call, or
+      an argument of it, must be one of these: `get_wsgi_application()` or
+      `get_asgi_application()`; a class whose name ends in `Flask`, `FastAPI` or `Starlette`
+      (FastAPI's base); or a factory named `create_`, `make_`, `build_`, `get_` or `init_`,
+      ending in `app` or `application`, such as `create_app()`. Libraries build these in functions
+      instead. Command-line, task-queue and desktop objects (`typer.Typer()`, `Celery()`,
+      `QApplication()`) don't count. Folders whose names start with test, example, sample, demo,
+      doc, sandbox, bench, script, tutorial, node_modules, venv or a dot are skipped, and so are
+      folders with the word template, templates or cookiecutter in their name.
+      Dockerfiles and compose files don't count, because libraries keep them for
       development.
    4. **Otherwise excluded** as "ambiguous application status". Exclusion is the tie-break, so the
       decision never has to be argued.
 
    The script's output (decision, step, what matched, the lead it read) is stored in the log.
 
-   **How well it works on known cases.** The rule was developed against these cases, so these
-   are in-sample figures, not an error rate:
-   - It includes all 17 hand-picked applications in `projects.yaml`.
-   - It excludes all 5 known non-applications among the earlier candidates: a template, a book's
-     companion code, a tutorial, a demo, and a deliberately vulnerable app.
-   - It excludes 19 of 20 web libraries (Django, Flask, FastAPI, DRF, Celery, gunicorn, Werkzeug,
-     Tornado, sentry-python and others). The one it includes is uWSGI, which is mainly C and so
-     outside `language:Python`.
+   **How well it works on known cases.** The test was developed against these cases, so they are
+   in-sample figures, not an error rate. Read at their pinned commits:
+   - It includes all 41 web applications in `projects.yaml`, and excludes the one project there that
+     isn't a web application, openapi-python-client, which version 3 let in.
+   - Of the other four mistakes the version 3 audit found, two are fixed: a course whose README
+     says "this course", and a CMS framework whose entry point was in its project template. Two
+     remain: a course and a set of crawler exercises, each with a small Flask app in an ordinary
+     folder. Excluding those would take words such as "course", which also describe real
+     applications.
 
-   An earlier keyword-only version of the test included 7 of the 17 applications. The real
-   error rate is estimated after selection by the audit sample (see "Auditability").
-3. **Not already pinned and not a duplicate.** Excluded, mechanically, if any of these holds:
-   - the GitHub repository id matches a pinned project, which catches renames;
+   Version 4 only narrows version 3: given the same tree, everything version 3 excluded is still
+   excluded. The version 3 audit put the error at 5 of 20 inclusions and 0 of 20 exclusions
+   (`selection/README.md`). Version 4's own error is estimated after selection (see
+   "Auditability").
+3. **Not already used, pinned or a duplicate.** Excluded, mechanically, if any of these holds:
+   - the repository is listed in `selection/used.yaml`: public repositories outside
+     `projects.yaml` that were considered by hand, or that Development says it scanned, read or
+     used while building a tool, including those it only fetched fix commits from. Every entry has
+     its GitHub repository id, so renames are caught. The reason is "already used";
+   - the GitHub repository id matches a pinned project, which catches renames. Every project in
+     `projects.yaml` has its id;
    - the chosen commit's SHA matches a pinned project's commit, which catches mirrors and
-     imports with shared history;
+     imports with shared history, or that of a candidate included earlier in this run;
    - the description or lead contains the phrase "fork of", "mirror of" or "copy of".
 
    "Based on", "derived from" and "ported from" don't exclude: those projects have their own
@@ -169,11 +212,18 @@ measured only after a project is in.
 
 The first rule that matches, at the chosen commit:
 
-1. A lockfile at the root: `poetry.lock`, `Pipfile.lock`, `pdm.lock` or `uv.lock`, taking only its
-   main or default group, never dev, test or optional groups. If there are several, the first in
-   this list wins. A `poetry.lock` without per-package categories (Poetry 1.5 and later) gives
-   its main group as the closure of the `[tool.poetry.dependencies]` in `pyproject.toml`
-   through the lockfile's dependency lists.
+1. A lockfile at the root: `poetry.lock`, `Pipfile.lock` or `pdm.lock`, taking only its main or
+   default group, never dev, test or optional groups. If there are several, the first in this list
+   wins. (`uv.lock` isn't on the list: uv's lockfile was released after the
+   cutoff. A repository with only that falls through to the next rules.)
+   - What counts is what the lockfile installs on `linux/amd64` for one Python version, so
+     environment markers are applied. The pins are counted for the starting Python version below,
+     and worked out again for each version tried.
+   - For `poetry.lock`, the main group is the closure of `[tool.poetry.dependencies]` in
+     `pyproject.toml` through the lockfile's dependency lists. An optional dependency counts only
+     when a requested extra brings it in.
+   - A package locked from git, a URL or a folder isn't an exact pin, and is left out.
+   - A lockfile that can't be read has no pins, so the reason is "fewer than 10 exact pins".
 2. The requirements files installed in the project's own production install step, which is the
    final stage of its root `Dockerfile`: **every** file passed to `pip install -r` there, in
    order, except names caught by the rule below. Includes they pull in with `-r` are followed,
@@ -192,20 +242,23 @@ matches, the reason is "no production dependency file".
 
 1. **Python version.** The first stated version found, in this order: `runtime.txt`,
    `.python-version`, the final-stage `FROM python:` in the root `Dockerfile`, the lower bound of
-   `python_requires` or `[tool.poetry.dependencies] python`, the lowest version in the CI matrix.
+   `python_requires`, `[tool.poetry.dependencies] python` or `requires-python`, the lowest version in the CI matrix.
    Only the minor version is used. If none is stated, use the oldest CPython minor that was still
-   in upstream support on the cutoff date (3.6 for 2021-06-01).
+   in upstream support on the cutoff date (3.8 for 2024-06-01).
 2. **Attempts.** Run `pip install` on the production dependency file, network on, in the
    official `python:<minor>-<debian>` Docker image **for `linux/amd64`**, the platform these
    projects were built and deployed for. `<debian>` is the Debian release that was stable on
-   the cutoff date (`buster` for 2021-06-01). For a Python minor never published on that
-   release, use the oldest Debian release it was published on. Today's default image would
+   the cutoff date (`bookworm` for 2024-06-01). For a Python minor never published on that
+   release, use the newest earlier Debian release it was published on (`bullseye`, `buster`,
+   `stretch`), then `trixie`. Today's default image would
    bring a compiler and libraries years newer than the project's, and an arm64 host lacks
    wheels that existed for x86-64, so either would exclude projects for reasons that aren't
    theirs. If it fails, try the next minor up, then the one
    after: three versions at most, with no other changes (no edits to pins, no extra system
    packages beyond the image). A failure that is only a network error (timeout, connection
-   reset, HTTP 5xx) is retried up to twice and doesn't use up a version.
+   reset, HTTP 5xx) is retried up to twice and doesn't use up a version. An install still
+   running after 60 minutes counts as failed. So does a lockfile with fewer than 10 pins for the
+   version being tried.
 3. **Success** is `pip install` exiting 0: the dependencies installed. The version that
    succeeded is recorded and becomes the project's `python` in `projects.yaml`. If all three
    versions fail, the reason is "dependencies do not install", with the last error line.
@@ -217,9 +270,18 @@ matches, the reason is "no production dependency file".
 
 ## Stopping
 
-Stop at **30 new included projects**, or when all three lists are used up. Record the stopping
-point: the last rank handled in each list. Thirty is about what the harness and labelling work
-can cover in Phase 1. It's fixed in advance, like the pin threshold.
+**Stop at exactly 25 included projects.** The set is the first 25 in search order, and it's closed
+before any workload is written. Record the stopping point: the last rank handled in each list.
+Nothing is added or replaced afterwards, whatever turns out about a project: that it can't be run,
+that it has few advisories, or that the application test got it wrong.
+
+**If the lists run out before 25**, the set is the projects found, however few:
+
+- No criterion is loosened, no second search is run and nothing is added by hand.
+- The number found and the funnel are published before any workload is written, and every result
+  states the number of projects and groups it rests on.
+- More projects could only come from a new version of this rule, with its own snapshot, as a
+  separate later set. They are never added to this one.
 
 ## Keeping them held out
 
@@ -244,14 +306,15 @@ changing a tool in response. Both are closed off.
 
 - `search_snapshot`: the search folder's date, joining the entry to the saved responses
 - repository URL, full name and GitHub repository id
+- the decision, reason and rule version from an earlier snapshot, if there was one
 - framework list and rank in it, and position in the interleaved order
 - rule version
 - `decision`: `included` or `excluded`
 - `failed_at_criterion`: the number (1 to 6) of the first criterion that failed, or null when
   included, and for criterion 2 the script's step (2.1 to 2.4) and output
-- `reason`: one of a fixed list of short reasons, matching the criterion: "no commit before
-  cutoff", "inactive at cutoff", "not an application", "ambiguous application status",
-  "already pinned or duplicate", "no OSI licence", "no production dependency file", "fewer than
+- `reason`: one of a fixed list of short reasons, matching the criterion: "repository or
+  branch unavailable", "no commit before cutoff", "inactive at cutoff", "not an application", "ambiguous application status",
+  "already pinned or duplicate", "already used", "no OSI licence", "no production dependency file", "fewer than
   10 exact pins", "dependencies do not install"
 - default branch as observed at selection time, chosen commit and its committer date, and the
   cutoff
@@ -268,8 +331,9 @@ After selection stops, 40 logged criterion-2 decisions are drawn at random, 20 i
 excluded, with the seed set to the search snapshot's date as an integer (`YYYYMMDD`). Someone
 who didn't run the selection judges each one by hand as application or not, from the README and
 the tree. The disagreement rate is published as the test's estimated error, with an exact 95%
-interval. Under this version the audit **never changes a decision**. A high error rate can only
-lead to a version 2 for a later snapshot.
+interval. The 40 candidates judged in the version 3 audit are left out of the draw, because they
+shaped this version of the test. Under this version the audit **never changes a decision**. A high
+error rate can only lead to a new version for a later snapshot.
 
 ### The funnel
 
@@ -289,7 +353,8 @@ hand (13 held-out). Their history is stated here so readers can weigh it:
   library code was read; the projects' own code was not.
 
 Results report these 13 separately from projects chosen under this rule, so the rule-chosen
-held-out bound can be quoted without them.
+held-out bound can be quoted without them. Since release 0.2.0 all 42 projects chosen before
+version 4 are `role: tuning`.
 
 ## Changes
 
@@ -313,3 +378,26 @@ held-out bound can be quoted without them.
   changes only the install image and platform (criterion 6). The version 2 log stays; every
   candidate is decided again under version 3, and the new entries are appended. No decision
   was influenced by any tool's output.
+- 2026-12-30: version 4, proposed for a new set of 25, because version 3's three lists ran out. The
+  choices about reach rest on the version 3 log and funnel only. The application test was checked
+  against the pinned projects, which can't be candidates. No search was run and no candidate looked up.
+  - **Cutoff: 2024-06-01 instead of 2021-06-01.** "No commit before cutoff" was version 3's biggest
+    loss: 361 of 800 candidates, and 217 of 250 on the FastAPI list. Three years later still leaves
+    two and a half years for advisories to be published against the pinned versions, and it's
+    before uv's lockfile was released (August 2024).
+  - **Search depth: 1,000 results per framework instead of 300.** Version 3 included 9, 10 and 6
+    projects from ranks 1 to 100, 101 to 200 and 201 to 300, so the yield hadn't dried up at 300.
+    The star minimum stays at 100.
+  - **Candidates excluded by version 3 are eligible again.** They were excluded for what their 2021
+    commit held, not for any result. Version 4 reads a different commit.
+  - **The application test** counts only calls that build a web application, skips project-template
+    folders, and recognises "this course" and more ways to install a package by its own name.
+    `pip install -U <name>` now counts too; a letter-case slip made version 3 miss it.
+  - **Stop at exactly 25**, with a stated outcome if the lists run out.
+  - **`selection/used.yaml`** leaves out repositories used outside `projects.yaml`: 5 considered by
+    hand, 5 that Development used and 171 it fetched fix commits from (issue 82). The 17 pinned
+    projects that had no repository id now have one.
+  - Lockfiles are read for one platform and Python version. Version 3 ignored environment markers,
+    so a Windows-only package could make a project fail to install.
+  - The runner refuses to start unless the frozen files match the tag. Vanished repositories,
+    unreadable lockfiles, incomplete searches and endless installs now have a stated outcome.

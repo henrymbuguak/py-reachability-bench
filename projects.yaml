@@ -47,6 +47,7 @@ schema: 1
 projects:
   - name: shop
     repo: https://github.com/henrymbuguak/Shopping-Cart-Using-Django-2.0-and-Python-3.6
+    github_id: 115421862
     commit: 1aa90f67f4559a36d8049d8a2d3fe622791ee95c
     commit_date: 2017-12-30
     framework: django
@@ -62,6 +63,7 @@ projects:
 
   - name: justdjango
     repo: https://github.com/justdjango/django-ecommerce
+    github_id: 183395917
     commit: 260952e75344a88a2b4af56a357ec457fa354542
     commit_date: 2020-12-03
     framework: django
@@ -78,6 +80,7 @@ projects:
 
   - name: healthchecks
     repo: https://github.com/healthchecks/healthchecks
+    github_id: 38067078
     commit: a0cd2c63e97d97064a856983a8f1fa579ead140d
     commit_date: 2021-05-26
     framework: django
@@ -96,6 +99,7 @@ projects:
 
   - name: babybuddy
     repo: https://github.com/babybuddy/babybuddy
+    github_id: 107898477
     commit: d9485f0208b529c1e19ccfeb8a52e78c76615767
     commit_date: 2021-05-31
     framework: django
@@ -112,6 +116,7 @@ projects:
 
   - name: djangogirls
     repo: https://github.com/DjangoGirls/djangogirls
+    github_id: 20439809
     commit: a20a44996a2bab088e3ce36e6ec0fcdb5c4f5b22
     commit_date: 2021-05-10
     framework: django
@@ -127,6 +132,7 @@ projects:
 
   - name: fastapi-realworld
     repo: https://github.com/nsidnev/fastapi-realworld-example-app
+    github_id: 168056889
     commit: 9f1be60d9e96e2644bf65f80dc0e144bb76cc770
     commit_date: 2021-02-14
     framework: fastapi
@@ -140,6 +146,7 @@ projects:
 
   - name: saleor
     repo: https://github.com/saleor/saleor
+    github_id: 8162715
     commit: bd154e57bf17d6a8b5b29a5bc9fe822b646f965f
     commit_date: 2021-06-01
     framework: django
@@ -153,6 +160,7 @@ projects:
 
   - name: kitsune
     repo: https://github.com/mozilla/kitsune
+    github_id: 489645
     commit: 788bba1c983f4e2a7df970baceb5c85da89d6dea
     commit_date: 2021-06-01
     framework: django
@@ -169,6 +177,7 @@ projects:
 
   - name: readthedocs
     repo: https://github.com/readthedocs/readthedocs.org
+    github_id: 841835
     commit: 177dcb13ce1302874a2784006d80bbaba94bab58
     commit_date: 2021-06-01
     framework: django
@@ -182,6 +191,7 @@ projects:
 
   - name: djangoproject.com
     repo: https://github.com/django/djangoproject.com
+    github_id: 690903
     commit: 692636486a6dba42aaa096df15e03e395be3cab9
     commit_date: 2021-05-26
     framework: django
@@ -196,6 +206,7 @@ projects:
 
   - name: netbox
     repo: https://github.com/netbox-community/netbox
+    github_id: 52796596
     commit: 8d0a3c8e6932f4c523919180d3e75608cdf54a9b
     commit_date: 2021-06-01
     framework: django
@@ -223,6 +234,7 @@ projects:
 
   - name: ralph
     repo: https://github.com/allegro/ralph
+    github_id: 4359038
     commit: eb316c3490986bcaffd95430b66b576dcd8e6d78
     commit_date: 2021-05-25
     framework: django
@@ -236,6 +248,7 @@ projects:
 
   - name: djangopackages
     repo: https://github.com/djangopackages/djangopackages
+    github_id: 2351637
     commit: 93650acee095d686b25d797e0a898f9e75657f19
     commit_date: 2021-05-07
     framework: django
@@ -249,6 +262,7 @@ projects:
 
   - name: flaskbb
     repo: https://github.com/flaskbb/flaskbb
+    github_id: 12751570
     commit: 354bebcf3607298c4d86ac089c3c31aa53ce657f
     commit_date: 2021-05-19
     framework: flask
@@ -263,6 +277,7 @@ projects:
 
   - name: dispatch
     repo: https://github.com/Netflix/dispatch
+    github_id: 239569600
     commit: 515cd130ce1aa8f7bd88a7b480caee15302b8cc1
     commit_date: 2021-06-01
     framework: fastapi
@@ -276,6 +291,7 @@ projects:
 
   - name: redash
     repo: https://github.com/getredash/redash
+    github_id: 13926404
     commit: 041b184d37caaa5d40e8ecd47fab6b9e45a25e1d
     commit_date: 2021-05-14
     framework: flask
@@ -289,6 +305,7 @@ projects:
 
   - name: ctfd
     repo: https://github.com/CTFd/CTFd
+    github_id: 28681142
     commit: 11954542586c03184c60e9e475a761a85b91ede6
     commit_date: 2021-06-01
     framework: flask

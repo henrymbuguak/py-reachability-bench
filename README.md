@@ -16,7 +16,9 @@ it themselves.
 | `HELD-OUT.md` | Who may see held-out material, and how it is sealed before each release |
 | `scripts/select_projects.py` | Runs the selection rule: saves the search snapshot, applies criteria 1 to 6 in order, writes `selection/log.yaml` |
 | `scripts/classify_application.py` | The mechanical application test, criterion 2 of the selection rule |
+| `scripts/test_select_projects.py`, `scripts/test_classify_application.py` | Offline tests of the selection scripts, and of their agreement with `SELECTION.md` |
 | `scripts/audit_sample.py` | Draws the criterion-2 audit sample from `selection/log.yaml` |
+| `selection/used.yaml` | Repositories outside `projects.yaml` that were already used or looked at, which selection leaves out |
 | `labels/README.md` | The format for advisory labels: per project, reachable, not-reachable or unknown, with evidence and a second method |
 | `labels/<project>.yaml` | The labels for the six original tuning projects; those for the other 36 are in the [`seal-1` release](https://github.com/henrymbuguak/py-reachability-bench/releases/tag/seal-1) |
 | `labels/osv-snapshot.yaml` | The pinned OSV snapshot the labels and tool runs read advisories from |
