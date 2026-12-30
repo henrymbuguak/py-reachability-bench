@@ -4,7 +4,8 @@
 advisory against a package it installs, how that was shown, and the second, independent
 method that confirmed it. This file defines the format. It contains no labels.
 
-Labels for tuning projects are kept here, in `labels/<project>.yaml`. Labels for held-out
+Labels for the six original tuning projects are kept here, in `labels/<project>.yaml`; those for the
+36 projects that were held out until v1.0.0-rc.1 are in the `seal-1` release. Labels for held-out
 projects are written by Curation and kept in the sealed repository, at the same path and in the
 same format, until the release that uses them (`HELD-OUT.md`). No label is ever made from, or
 checked against, a tool's output.
