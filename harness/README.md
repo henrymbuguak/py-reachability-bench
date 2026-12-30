@@ -58,6 +58,10 @@ server from the OS package manager or a tool its Dockerfile installs with its ow
 Those packages go into the same pip run; the image label records them with the requirements
 files, so changing either reinstalls.
 
+A package that a lockfile takes from a git repository instead of PyPI is not among the pins read from
+that lockfile, so it is not installed by itself. List it here at the commit the lockfile resolved, as
+`name@https://github.com/<owner>/<repository>/archive/<full commit>.zip`; no other address is accepted.
+
 `also_installs.os` lists the Debian packages the deployment installs with the OS package manager
 (the binaries its code runs: OCR, image and PDF tools, a database client), named explicitly in
 `projects.yaml` with their `source`; the harness does not read Dockerfiles. A Dockerfile on

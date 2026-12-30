@@ -301,6 +301,17 @@ def test_also_installs_are_part_of_what_an_image_is_installed_from(monkeypatch) 
     assert trace.needs_install(shop, trace.tag_for(shop), False) is False
 
 
+def test_also_installs_take_a_package_at_a_full_commit_only() -> None:
+    zipped = "lib@https://github.com/some-one/lib/archive/{}.zip"
+    data = yaml.safe_load((trace.ROOT / "projects.yaml").read_text())
+    shop = data["projects"][0]
+    for package, accepted in ((zipped.format("a" * 40), True), (zipped.format("main"), False),
+                              (zipped.format("a" * 40).replace("github.com", "example.org"), False),
+                              (zipped.format("a" * 40).replace("@", " @ "), False)):
+        shop["also_installs"] = {"packages": [package], "source": "test"}
+        assert (not any("also_installs" in m for m in trace.check(data, None))) is accepted, package
+
+
 @pytest.mark.parametrize("also", [
     {"packages": ["gunicorn==19.9.0"]},                       # no source
     {"packages": [], "source": "Dockerfile"},                  # nothing to install

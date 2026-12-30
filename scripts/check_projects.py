@@ -24,6 +24,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SHA = re.compile(r"^[0-9a-f]{40}$")
+# also_installs.packages: a pip requirement without spaces, or a package at a pinned GitHub commit
+PACKAGE = re.compile(r"[A-Za-z0-9][\w.\-\[\],]*(?:[=<>!~]=?[\w.*+!\-]+)?")
+ARCHIVE = re.compile(r"[A-Za-z0-9][\w.\-]*@https://github\.com/[\w.-]+/[\w.-]+/archive/[0-9a-f]{40}\.zip")
 REPO = re.compile(r"^https://github\.com/([\w.-]+)/([\w.-]+)$")
 FRAMEWORKS = {"django", "flask", "fastapi", "none"}
 ROLES = {"tuning", "held-out"}
@@ -118,15 +121,14 @@ def check(data: dict[str, Any], clones: Path | None) -> list[str]:
                 and set(also) <= {"packages", "os", "source"} and also["source"]
                 and (also.get("packages") or also.get("os"))
                 and isinstance(also.get("packages", []), list)
-                and all(isinstance(r, str) and re.fullmatch(r"[A-Za-z0-9][\w.\-\[\],]*"
-                                                            r"(?:[=<>!~]=?[\w.*+!\-]+)?", r)
+                and all(isinstance(r, str) and (PACKAGE.fullmatch(r) or ARCHIVE.fullmatch(r))
                         for r in also.get("packages", []))
                 and isinstance(also.get("os", []), list)
                 and all(isinstance(r, str) and re.fullmatch(r"[a-z0-9][a-z0-9+.\-]+", r)
                         for r in also.get("os", []))):
             problems.append(f"{label}: also_installs needs source and packages (pip requirements "
-                            "such as name or name==1.2, no spaces), os (Debian package names), "
-                            "or both")
+                            "such as name or name==1.2, no spaces, or name@ and the .zip of a "
+                            "full GitHub commit), os (Debian package names), or both")
         if clones is not None and REPO.match(p["repo"]) and SHA.match(str(p["commit"])):
             problems += check_clone(p, clones)
     held_out = sum(p.get("role") == "held-out" for p in projects)
