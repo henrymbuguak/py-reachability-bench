@@ -31,7 +31,7 @@ it themselves.
 
 ## Status (30 December 2026)
 
-All 42 pinned projects are now `tuning`, and none is held-out.
+67 projects are pinned: 42 are `tuning` and 25 are held-out.
 
 - **The six original tuning projects: complete, in this repository.** 812 labels: 242 reachable, 447
   not-reachable and 123 unknown. Each is confirmed by a second method. 421 also have a run check (a
@@ -43,10 +43,12 @@ All 42 pinned projects are now `tuning`, and none is held-out.
   this repository.** Its archive holds their workloads, observations and 5,474 labels. They were held out
   until the results of the evaluation of vexproof v1.0.0-rc.1 were published, so they can't give a
   held-out figure again. `selection` in `projects.yaml` still tells the 25 chosen by rule from the 11 picked by hand.
-- **Held-out projects: none.** The next held-out figure needs a new selection (`HELD-OUT.md`).
+- **The 25 held-out projects: chosen, with nothing made for them yet.** `SELECTION.md` version 4 chose them on
+  30 December 2026 (`selection/README.md`). Their workloads, observations and labels don't exist yet, and will
+  be made and sealed in the order that `HELD-OUT.md` sets.
 
 A command that takes every tuning project by default (`harness/trace.py all`, `scripts/label_targets.py`)
-now takes all 42, but the files of the 36 are not here. Name the projects you want. For any of the 36,
+now takes all 42 of them, but the files of the 36 are not here. Name the projects you want. For any of the 36,
 unpack the `seal-1` archive into an empty folder and point the command at it (`--workloads` and `--out`,
 or `--observations` and `--labels`). Before running photonix, run `workloads/data/fetch.py` in that folder:
 it downloads two files that the archive leaves out.

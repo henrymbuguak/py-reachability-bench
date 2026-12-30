@@ -1,0 +1,382 @@
+# Criterion-2 audit sample (SELECTION.md, "Audit sample for the application test").
+# Drawn by scripts/audit_sample.py. NOT JUDGED YET: the judge must be someone who didn't run the
+# selection. Verdicts are added later and never change a decision in log.yaml.
+search_snapshot: '2026-12-30'
+rule_version: 4
+seed: 20261230
+population:
+  included: 134
+  excluded: 399
+drawn_by: uv run scripts/audit_sample.py 2026-12-30
+judged_by: null
+judged_at: null
+result: null
+sample:
+- full_name: riffusion/riffusion-hobby
+  github_id: 570696986
+  position: 319
+  commit: 70fb80f5655615a4d7bb631611aa752940327324
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - riffusion/server.py
+- full_name: opencve/opencve
+  github_id: 298383750
+  position: 434
+  commit: 9e8cb5e02411b5dbff0730b399e03a1c346edd30
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - opencve/app.py
+- full_name: intelowlproject/IntelOwl
+  github_id: 231109256
+  position: 270
+  commit: 6d0d5f053b13b3f5fcedf0e7d8e4a22d348bba89
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - integrations/malware_tools_analyzers/app.py
+  - integrations/pcap_analyzers/app.py
+  - integrations/tor_analyzers/app.py
+  - intel_owl/wsgi.py
+- full_name: charent/ChatLM-mini-Chinese
+  github_id: 683650472
+  position: 885
+  commit: 2696eb8d1601188bef57fe39f884463ea8dd7182
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - api_demo.py
+- full_name: Python3WebSpider/ProxyPool
+  github_id: 96698133
+  position: 185
+  commit: 78b324498bc3ae9370a78bb08a7b89f1f25a50e3
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - proxypool/processors/server.py
+- full_name: Alfredredbird/tookie-osint
+  github_id: 681836129
+  position: 367
+  commit: 8a3ecf0ac3cfdef22e4d22145b5388545f1a1c65
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - webui/webui.py
+- full_name: redimp/otterwiki
+  github_id: 139766915
+  position: 672
+  commit: 246b09bf7b20d3d80f4af5559eeeb8dd9fbf1c7f
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - otterwiki/server.py
+- full_name: dot-agent/nextpy
+  github_id: 675660259
+  position: 707
+  commit: e8cc331f724da378d4325e3c9035ff867bf9a522
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - ai-notebooks/giftshop/app/__init__.py
+  - nextpy/backend/app_shim.py
+- full_name: flaskbb/flaskbb
+  github_id: 12751570
+  position: 446
+  commit: 16641f6019fc6525c402d637179f9fce4689a8e1
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - celery_worker.py
+- full_name: endurain-project/endurain
+  github_id: 710526044
+  position: 664
+  commit: 0e149c09f4b5bcb52ed20ac9f47071802fc3e157
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - backend/main.py
+- full_name: HisAtri/LrcApi
+  github_id: 668944707
+  position: 832
+  commit: e4df59b34ccf1422f30d34b6eea4d6109dcf49dc
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - api/__init__.py
+- full_name: Kedreamix/Linly-Talker
+  github_id: 706012006
+  position: 520
+  commit: 8171a8dade1126e3bdbca54f51ecbab2e0ecc03f
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - LLM/Linly-api-fast.py
+- full_name: SamR1/FitTrackee
+  github_id: 87005375
+  position: 893
+  commit: 0cebae42db64859f318fda17d21dd36744fdd48a
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - fittrackee/__main__.py
+  - fittrackee/cli/app.py
+- full_name: python/pythondotorg
+  github_id: 6127047
+  position: 831
+  commit: 54913530ba3040ab3db6520cbaebd4ccee387163
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - Procfile
+  - pydotorg/wsgi.py
+- full_name: Qexo/Qexo
+  github_id: 425805910
+  position: 700
+  commit: 5dfa710e311c607af0f012dcaa2c2610b6b61140
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - core/asgi.py
+- full_name: twtrubiks/docker-tutorial
+  github_id: 106928246
+  position: 722
+  commit: a961ebef4a108f439d1e2eaa6c09e1c49fc02418
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - api/django_rest_framework_tutorial/asgi.py
+  - api/django_rest_framework_tutorial/wsgi.py
+- full_name: zhaoyingjun/chatbot
+  github_id: 116697549
+  position: 356
+  commit: 91a752a357d126ea627d4db8d0046224bd5fdd51
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - Chatbot-tensowflow2.0/Distribute_seq2seqchatbot/web/app.py
+  - Chatbot-tensowflow2.0/Seq2seqchatbot/web/app.py
+  - Chatbot_pytorch/Seq2seqchatbot/web/app.py
+- full_name: kaixindelele/ChatPaper
+  github_id: 611305072
+  position: 48
+  commit: 045205730c164ae6192b99538f1ca666de75d19a
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - HuggingFaceDeploy/app.py
+- full_name: netbox-community/netbox
+  github_id: 52796596
+  position: 56
+  commit: 3f345cdbee016243ab5162456ea5415472a2f2df
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - netbox/netbox/wsgi.py
+- full_name: liangliangyy/DjangoBlog
+  github_id: 72640835
+  position: 168
+  commit: d33d6eadef01d4da48d8e53ea3bc27e77c042c8c
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - djangoblog/wsgi.py
+- full_name: datamodel-code-generator/datamodel-code-generator
+  github_id: 189179081
+  position: 441
+  commit: decc4933400961bed09dd971ffdf0a0d84b4770d
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: mirumee/ariadne
+  github_id: 140265025
+  position: 500
+  commit: c63477b4e79ba0892e5ab6e2f532295e99fc3ee5
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: ag2ai/faststream
+  github_id: 572911222
+  position: 357
+  commit: 0d3291dc514a8fd619c4267032fe5dbac0006659
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: django-compressor/django-compressor
+  github_id: 504028
+  position: 480
+  commit: 3306f64f3146f18dcd2e625e4536680df19bdd3e
+  classifier_decision: excluded
+  classifier_step: '2.1'
+  classifier_reason: not an application
+  classifier_matched:
+  - template
+- full_name: fastapi/typer
+  github_id: 229937405
+  position: 123
+  commit: 04eba6b70203287176d2823753513226bf778872
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: pyeventsourcing/eventsourcing
+  github_id: 41365202
+  position: 628
+  commit: 9d3ef487a96933305e931794d29b6f052b364cd5
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: flasgger/flasgger
+  github_id: 39790596
+  position: 338
+  commit: bb1a86b2d71ed0bdd3e8183570a9ce9d1f5abac1
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: vitalik/django-ninja
+  github_id: 265194554
+  position: 121
+  commit: c6d44b62a180fcf8ddfd73d67e0274a77b9d30ae
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: flask-api/flask-api
+  github_id: 16862339
+  position: 741
+  commit: 5c92f76278315e2d1cfbf55d4acaa66102c6c622
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: squidfunk/mkdocs-material
+  github_id: 50617428
+  position: 88
+  commit: 2412a1b7bc0713730ec3d134b26fe503d9421c41
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: ansible-community/ara
+  github_id: 60729995
+  position: 653
+  commit: 8eda9c87086a289cf9bf41a2d4cc4060e2d50ad7
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+- full_name: ai-boost/awesome-prompts
+  github_id: 745546184
+  position: 227
+  commit: 7e65bba3ce147b03ab665f40c1bf2d4b2a07ca6b
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+- full_name: microsoft/RD-Agent
+  github_id: 781261349
+  position: 57
+  commit: cbd4de8946d0645b29a1f7af3a8d1732aeb7c818
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+- full_name: srbhr/Resume-Matcher
+  github_id: 253975496
+  position: 77
+  commit: a1cc1706ffab7d2527a49d4061b20ae792ba9cc3
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+- full_name: cookiecutter-flask/cookiecutter-flask
+  github_id: 12153248
+  position: 260
+  commit: 59a49485b8258e982b4a409f75fb5d9c759ca9e3
+  classifier_decision: excluded
+  classifier_step: '2.1'
+  classifier_reason: not an application
+  classifier_matched:
+  - template
+  - starter
+  - template
+  - cookiecutter
+  - template
+  - cookiecutter
+- full_name: mariocesar/sorl-thumbnail
+  github_id: 1073323
+  position: 776
+  commit: 16dcfc8395bb0cb96289a21f5c2ca719db1e5852
+  classifier_decision: excluded
+  classifier_step: '2.1'
+  classifier_reason: not an application
+  classifier_matched:
+  - template
+- full_name: pallets-eco/blinker
+  github_id: 11147893
+  position: 546
+  commit: 744663eada53786069d135ead4543834b239f85a
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+- full_name: AI4Finance-Foundation/FinRobot
+  github_id: 763842651
+  position: 242
+  commit: 3811c9fd5775d7cbc173d9f9b43cb2912cce10b2
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: zostera/django-bootstrap3
+  github_id: 12082924
+  position: 577
+  commit: a6565be14ed0edff98b84d2874dc709cbecb1118
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: wagtail/awesome-wagtail
+  github_id: 63629422
+  position: 613
+  commit: bbdd6e08e8984061485e70f29f41b16591c72c2f
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
