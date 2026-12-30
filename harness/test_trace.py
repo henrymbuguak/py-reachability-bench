@@ -67,7 +67,8 @@ def test_overrides_hash_covers_only_the_projects_own_entry(tmp_path: Path) -> No
     ({"name": "no-such-project", "run": {}}, "not in projects.yaml"),
     ({"name": "shop", "commit": "0" * 40}, "only settings, run and also_installs"),
     ({"name": "shop", "run": {"resolver": "2020"}}, "run.resolver is legacy"),
-    ({"name": "shop", "run": {"python": "three"}}, "run.python must be a minor"),
+    ({"name": "shop", "run": {"python": "three"}}, "run.python must be a version"),
+    ({"name": "shop", "run": {"python": "3.12.2.1"}}, "run.python must be a version"),
     ({"name": "shop", "run": {"debug": True}}, "run takes only"),
 ])
 def test_bad_overrides_are_refused(tmp_path: Path, entry: dict, message: str) -> None:
@@ -407,6 +408,18 @@ def test_the_image_follows_the_selection_version(monkeypatch, selection, image):
     monkeypatch.setattr(trace.select_projects, "_images", {})
     p = {"name": "x", "selection": selection, "python": {"version": "3.8", "source": "x"}}
     assert trace.base_image(p) == image
+
+
+def test_a_stated_patch_version_picks_the_image_and_names_it(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(trace, "image_is_here", lambda tag: True)
+    shop = trace.projects(write(tmp_path, {"projects": [{"name": "shop", "run": {"python": "3.9.18"}}]}))["shop"]
+    assert trace.python_minor(shop) == "3.9"  # what lockfile markers are read with
+    assert trace.base_image(shop).startswith("python:3.9.18-")
+    assert trace.tag_for(shop).split("-fd")[0].endswith("-py3.9.18")
+    # the project's own statement still gives a minor only
+    stated = {**shop, "run": None, "python": {"version": "3.9.18", "source": "x"}}
+    assert trace.base_image(stated).startswith("python:3.9-")
+    assert trace.tag_for(stated).endswith("-py3.9")
 
 
 @pytest.mark.parametrize("selection,first,later", [

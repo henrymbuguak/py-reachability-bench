@@ -24,7 +24,8 @@ A probe sends one input, or runs one regression test, so that every function it 
 attributable to that input (labels/README.md, "Run check"). It starts the app with the project's
 workload's startup() and setup() unless it defines its own, with the same services and server.
 
-The Python minor is `run.python` in projects.yaml if set, else `python.version`. `run.env` sets
+The Python minor is `run.python` in projects.yaml if set, else `python.version`. `run.python` may name
+a patch version (3.12.2) where the app needs that one: its image is then used. `run.env` sets
 environment variables, `run.files` writes files into the tree before installing (a settings
 file the app needs to start, for example), `run.root` names the folder holding manage.py, `run.services` lists
 containers a workload needs (a database, a cache), started on an internal network with no
@@ -149,10 +150,10 @@ def base_image(p: dict[str, Any]) -> str | None:
     """
     v3 = selection_version(p) == 3
     first = selection_v3.DEBIAN_AT_CUTOFF if v3 else select_projects.DEBIAN[0]
-    tag = f"python:{python_minor(p)}-{first}"
+    tag = f"python:{python_release(p)}-{first}"
     if image_is_here(tag):
         return tag
-    return (selection_v3 if v3 else select_projects).image_for(python_minor(p))
+    return (selection_v3 if v3 else select_projects).image_for(python_release(p))
 
 
 def image_is_here(tag: str) -> bool:
@@ -172,9 +173,15 @@ def python_minor(p: dict[str, Any]) -> str:
     return ".".join(str(stated).split(".")[:2])
 
 
+def python_release(p: dict[str, Any]) -> str:
+    """The Python the image has: the patch version if run.python names one, else the minor."""
+    stated = str((p.get("run") or {}).get("python") or "")
+    return stated if stated.count(".") == 2 else python_minor(p)
+
+
 def tag_for(p: dict[str, Any]) -> str:
-    """One image per commit, Python minor and run.files (which are baked in at install)."""
-    tag = f"prb/{p['name']}:{p['commit'][:12]}-py{python_minor(p)}"
+    """One image per commit, Python version and run.files (which are baked in at install)."""
+    tag = f"prb/{p['name']}:{p['commit'][:12]}-py{python_release(p)}"
     files = (p.get("run") or {}).get("files")
     if files:
         tag += "-f" + hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()[:8]
@@ -380,10 +387,10 @@ def build(p: dict[str, Any], clones: Path, rebuild: bool) -> str:
     tag = tag_for(p)
     if not needs_install(p, tag, rebuild):
         return tag
-    minor = python_minor(p)
+    version = python_release(p)
     base = base_image(p)
     if base is None:
-        raise SystemExit(f"{p['name']}: no python:{minor} image")
+        raise SystemExit(f"{p['name']}: no python:{version} image")
     clone = ensure_clone(p, clones)
     with tempfile.TemporaryDirectory() as tmp:
         tree = Path(tmp) / "src"

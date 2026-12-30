@@ -85,8 +85,8 @@ def check(data: dict[str, Any], clones: Path | None) -> list[str]:
             else:
                 if "resolver" in run and run["resolver"] != "legacy":
                     problems.append(f"{label}: run.resolver is legacy, or left out")
-                if "python" in run and not re.fullmatch(r"3\.\d+", str(run["python"])):
-                    problems.append(f"{label}: run.python must be a minor such as 3.8")
+                if "python" in run and not re.fullmatch(r"3\.\d+(\.\d+)?", str(run["python"])):
+                    problems.append(f"{label}: run.python must be a version such as 3.8 or 3.8.18")
                 for key in ("env", "files"):
                     if key in run and not (isinstance(run[key], dict) and all(
                             isinstance(v, str) for v in run[key].values())):
