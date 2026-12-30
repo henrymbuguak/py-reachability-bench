@@ -49,7 +49,8 @@ Never on the host. For each project:
    folder and the workloads are mounted read-only, and only the output folder is writable.
 
 The Python minor is `run.python` in `projects.yaml` if set, otherwise the version the project
-states. `run.env` and `run.files` hold what an app needs to start (placeholder keys, a config
+states. `run.python` may name a patch version (`3.12.2`) where the app needs that one, as when the
+minor's present image can't import a pinned package: the image of that version is then used. `run.env` and `run.files` hold what an app needs to start (placeholder keys, a config
 file); they are test values, never secrets. `run.root` names the folder that holds `manage.py`
 when it is not the repository root.
 
