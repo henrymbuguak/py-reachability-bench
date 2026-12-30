@@ -82,6 +82,49 @@ def _profile(frame, event, arg):
         _PHASE[0].add((_C, owner, getattr(arg, "__name__", None)))
 
 
+class _TypingExtensions:
+    """Keeps typing_extensions whole when it is first imported under the profile.
+
+    Before Python 3.11, calling a Python profile function inside a class body can drop the body's
+    own `__class__` if a method uses super(), a CPython fault. typing_extensions sets one in
+    ParamSpec and others so that typing takes them for its own; without it, correct code such as
+    Protocol[P] is refused. So the calls its import makes are recorded from a copy that is then
+    thrown away, and the module itself is imported with the profile off.
+    """
+
+    def find_spec(self, name, path=None, target=None):
+        if name != "typing_extensions":
+            return None
+        sys.meta_path.remove(self)  # once; the search below finds the module itself
+        spec = importlib.util.find_spec(name)
+        if spec is not None and hasattr(spec.loader, "exec_module"):
+            execute = spec.loader.exec_module
+            spec.loader.exec_module = lambda module: self.execute(module, spec, execute)
+        return spec
+
+    @staticmethod
+    def execute(module, spec, execute):
+        import typing
+
+        had = dict(vars(typing))
+        copy = ModuleType(spec.name)
+        copy.__spec__, copy.__file__ = spec, spec.origin
+        try:
+            execute(copy)
+        except Exception:
+            pass  # the fault itself, met inside the copy
+        vars(typing).clear()  # the module patches typing, and so did its copy
+        vars(typing).update(had)
+        profile, trace = sys.getprofile(), sys.gettrace()
+        sys.setprofile(None)
+        sys.settrace(None)
+        try:
+            execute(module)
+        finally:
+            sys.settrace(trace)
+            sys.setprofile(profile)
+
+
 def _lines(frame, event, arg):
     if event == "line":
         _LINES.setdefault(frame.f_code.co_filename, set()).add(frame.f_lineno)
@@ -386,6 +429,7 @@ def main():
     sys.path.insert(0, str(project))
     os.chdir(str(scratch))
     started = time.time()
+    sys.meta_path.insert(0, _TypingExtensions())
     # The profile is on from startup(): a thread started in one phase records into the current one.
     sys.setprofile(_profile)
     threading.setprofile(_profile)

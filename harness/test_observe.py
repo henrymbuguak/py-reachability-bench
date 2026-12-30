@@ -80,9 +80,11 @@ WORKLOAD = textwrap.dedent("""
 """)
 
 
-def observe(tmp_path: Path, workload: str) -> dict:
+def observe(tmp_path: Path, workload: str, files: dict[str, str] | None = None) -> dict:
     project = tmp_path / "app"
     project.mkdir()
+    for name, text in (files or {}).items():
+        (project / name).write_text(text)
     (project / "startlib.py").write_text(LIBRARY)
     (project / "latelib.py").write_text(LATE)
     workloads = tmp_path / "workloads"
@@ -345,3 +347,40 @@ def observe_in(tmp_path: Path, workload: str, env: dict) -> dict:
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))
+
+
+# As typing_extensions' ParamSpec before Python 3.10: its body sets __class__, and a method uses
+# super(). Before Python 3.11 a profile function called in the body drops that __class__.
+TYPING_EXTENSIONS = textwrap.dedent("""
+    import typing
+
+    def at_import():
+        return typing.TypeVar
+
+    typing.patched_by = typing.__dict__.get("patched_by", 0) + 1
+
+    class ParamSpec(list):
+        __class__ = at_import()
+        after = len("a compiled call later in the body")
+
+        def __init__(self, name):
+            super().__init__([self])
+""")
+
+
+@pytest.mark.parametrize("phase", ["startup", "run"])
+def test_typing_extensions_is_whole_and_its_import_recorded(tmp_path: Path, phase: str) -> None:
+    asked = """
+import typing, typing_extensions
+if not isinstance(typing_extensions.ParamSpec("P"), typing.TypeVar) or typing.patched_by != 1:
+    raise SystemExit("typing_extensions is not whole")
+"""
+    body = textwrap.indent(asked, "    ")
+    workload = "".join(
+        f"def {name}(project, settings, scratch{', state' if name == 'run' else ''}):\n"
+        + (body if name == phase else "    pass\n") + ("    return []\n" if name == "run" else "")
+        for name in ("startup", "setup", "run"))
+    observed = observe(tmp_path, workload, {"typing_extensions.py": TYPING_EXTENSIONS})
+    field = {"startup": "startup_functions", "run": "executed_functions"}[phase]
+    assert "typing_extensions.at_import" in observed[field]
+    assert "typing_extensions" in observed["loaded_modules"]
