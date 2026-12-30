@@ -39,7 +39,8 @@ unknown, not unreachable.
 Never on the host. For each project:
 
 1. **Install, network on.** `git archive` of the pinned commit (nothing from a working copy) is
-   copied into `python:<minor>-<debian>` on `linux/amd64`, the image selection version 3 uses,
+   copied into `python:<minor>-<debian>` on `linux/amd64`, the image the project's selection version uses
+   (version 3 for those picked before it),
    and the requirements in `projects.yaml` are installed. The result is kept as the image
    `prb/<name>:<commit12>-py<minor>`, labelled with the requirements files it was installed from,
    and is reinstalled when they change; `--rebuild` replaces it.

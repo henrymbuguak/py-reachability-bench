@@ -397,5 +397,28 @@ def test_a_single_kind_needs_a_name(monkeypatch) -> None:
         trace.main()
 
 
+
+@pytest.mark.parametrize("selection,image", [
+    ("hand", "python:3.8-buster"), ("rule-v3", "python:3.8-buster"),
+    ("rule-v4", "python:3.8-bookworm")])
+def test_the_image_follows_the_selection_version(monkeypatch, selection, image):
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, "", ""))
+    monkeypatch.setattr(trace.selection_v3, "_images", {})
+    monkeypatch.setattr(trace.select_projects, "_images", {})
+    p = {"name": "x", "selection": selection, "python": {"version": "3.8", "source": "x"}}
+    assert trace.base_image(p) == image
+
+
+@pytest.mark.parametrize("selection,pins", [
+    ("hand", {"django": "3.2", "pywin32": "300"}), ("rule-v3", {"django": "3.2", "pywin32": "300"}),
+    ("rule-v4", {"django": "3.2"})])
+def test_the_lockfile_reading_follows_the_selection_version(tmp_path, selection, pins):
+    write_lock = {"default": {"django": {"version": "==3.2"}, "pywin32": {
+        "version": "==300", "markers": "sys_platform == 'win32'"}}}
+    (tmp_path / "Pipfile.lock").write_text(json.dumps(write_lock))
+    p = {"name": "x", "selection": selection, "python": {"version": "3.8", "source": "x"}}
+    assert trace.lockfile_pins(p, tmp_path, "Pipfile.lock") == pins
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))

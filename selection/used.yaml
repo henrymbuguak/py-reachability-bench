@@ -1,0 +1,22 @@
+# Repositories outside projects.yaml that someone has already used or looked at by hand. Selection
+# leaves them out (SELECTION.md, criterion 3). This file is frozen with the rule: additions come
+# before the selection-v4 tag, never after the search.
+#
+# github_id is null when it isn't recorded; the repository URL is then compared.
+
+repositories:
+  - repo: https://github.com/miguelgrinberg/flasky
+    github_id: 15412237
+    why: considered by hand before the rule
+  - repo: https://github.com/miguelgrinberg/microblog
+    github_id: 7200116
+    why: considered by hand before the rule
+  - repo: https://github.com/fastapi/full-stack-fastapi-template
+    github_id: null
+    why: considered by hand before the rule
+  - repo: https://github.com/wagtail/bakerydemo
+    github_id: null
+    why: considered by hand before the rule
+  - repo: https://github.com/python/pythondotorg
+    github_id: null
+    why: considered by hand before the rule

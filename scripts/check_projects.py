@@ -39,6 +39,7 @@ def check(data: dict[str, Any], clones: Path | None) -> list[str]:
     projects = data.get("projects") or []
     names: set[str] = set()
     repos: set[str] = set()
+    ids: set[int] = set()
     for p in projects:
         label = p.get("name", "?")
         missing = REQUIRED - p.keys()
@@ -51,6 +52,12 @@ def check(data: dict[str, Any], clones: Path | None) -> list[str]:
         if p["repo"] in repos:
             problems.append(f"{label}: repository pinned twice")
         repos.add(p["repo"])
+        # Selection leaves pinned projects out by repository id, so each one must have it.
+        if not isinstance(p.get("github_id"), int):
+            problems.append(f"{label}: github_id must be the GitHub repository id")
+        elif p["github_id"] in ids:
+            problems.append(f"{label}: github_id pinned twice")
+        ids.add(p.get("github_id"))
         if not REPO.match(p["repo"]):
             problems.append(f"{label}: repo is not a GitHub URL")
         if not SHA.match(str(p["commit"])):

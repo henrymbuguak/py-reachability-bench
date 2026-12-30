@@ -4,6 +4,18 @@
 
 ### Added
 
+- `SELECTION.md` version 4, for a new held-out set of exactly 25 projects: cutoff 2024-06-01, up to
+  1,000 search results per framework, a narrower application test, and a stated outcome if the
+  candidates run out. It takes effect when it is tagged `selection-v4`; the runner refuses to start
+  before that. `selection/used.yaml` lists repositories that are left out because they were already used.
+- `HELD-OUT.md`: a new order for the next set. Workloads and observations are sealed first, the tool
+  runs once and the hash of its output is published, Curation labels a mixed list without knowing which
+  alerts are scored, and only then is the result scored.
+- `projects.yaml`: `github_id` for the 17 projects that had none. `scripts/check_projects.py` now
+  requires it.
+- `scripts/test_select_projects.py` and `scripts/test_classify_application.py`: offline tests.
+- `harness/selection_v3.py`: version 3's install image and lockfile reading, unchanged. The harness keeps
+  using them for the 42 projects pinned before version 4, so their observations can still be reproduced.
 - HELD-OUT.md: two rules for the next held-out set. No plugin, skill or MCP server of a tool under test may
   be available where labels are written, and Development and Curation exchange messages only through public
   issues and pull requests in this repository.
