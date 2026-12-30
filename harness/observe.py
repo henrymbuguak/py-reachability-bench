@@ -82,6 +82,56 @@ def _profile(frame, event, arg):
         _PHASE[0].add((_C, owner, getattr(arg, "__name__", None)))
 
 
+class _OwnClass:
+    """Keeps modules whole whose classes set their own `__class__`, when imported under the profile.
+
+    Before Python 3.11, calling a Python profile function inside a class body can drop the body's
+    own `__class__` if a method uses super(), a CPython fault. typing_extensions sets one in
+    ParamSpec and others so that typing takes them for its own, and Django's LazyObject and the
+    proxies of wrapt and lazy_object_proxy so that isinstance() sees the object they stand for;
+    without it, correct code such as Protocol[P] or @admin.register is refused. So the calls such
+    a module's import makes are recorded from a copy that is then thrown away, and the module
+    itself is imported with the profile off.
+    """
+
+    def __init__(self):
+        self.names = {"typing_extensions", "django.utils.functional", "wrapt.wrappers",
+                      "lazy_object_proxy.slots"}
+
+    def find_spec(self, name, path=None, target=None):
+        if name not in self.names:
+            return None
+        self.names.discard(name)  # once; the search below finds the module itself
+        spec = importlib.util.find_spec(name)
+        if spec is not None and hasattr(spec.loader, "exec_module"):
+            execute = spec.loader.exec_module
+            spec.loader.exec_module = lambda module: self.execute(module, spec, execute)
+        return spec
+
+    @staticmethod
+    def execute(module, spec, execute):
+        import typing
+
+        had = dict(vars(typing))
+        copy = ModuleType(spec.name)
+        copy.__spec__, copy.__file__, copy.__package__ = spec, spec.origin, spec.parent
+        try:
+            execute(copy)
+        except Exception:
+            pass  # the fault itself, met inside the copy
+        if spec.name == "typing_extensions":  # it patches typing, and so did its copy
+            vars(typing).clear()
+            vars(typing).update(had)
+        profile, trace = sys.getprofile(), sys.gettrace()
+        sys.setprofile(None)
+        sys.settrace(None)
+        try:
+            execute(module)
+        finally:
+            sys.settrace(trace)
+            sys.setprofile(profile)
+
+
 def _lines(frame, event, arg):
     if event == "line":
         _LINES.setdefault(frame.f_code.co_filename, set()).add(frame.f_lineno)
@@ -386,6 +436,7 @@ def main():
     sys.path.insert(0, str(project))
     os.chdir(str(scratch))
     started = time.time()
+    sys.meta_path.insert(0, _OwnClass())
     # The profile is on from startup(): a thread started in one phase records into the current one.
     sys.setprofile(_profile)
     threading.setprofile(_profile)
