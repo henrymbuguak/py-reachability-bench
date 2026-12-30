@@ -125,7 +125,9 @@ def check(data: dict[str, Any], clones: Path | None) -> list[str]:
     held_out = sum(p.get("role") == "held-out" for p in projects)
     if len(projects) < MIN_PROJECTS:
         problems.append(f"{len(projects)} projects; the benchmark needs at least {MIN_PROJECTS}")
-    if held_out == 0:
+    # None is left between a release that published their results and the next selection (HELD-OUT.md).
+    if held_out == 0 and not any(
+            str(p.get("why_tuning")).startswith("results published in ") for p in projects):
         problems.append("no held-out project")
     for e in data.get("excluded") or []:
         if not e.get("repo") or not e.get("reason"):
