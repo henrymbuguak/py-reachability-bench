@@ -420,6 +420,30 @@ def test_the_image_follows_the_selection_version(monkeypatch, selection, image):
     assert trace.base_image(p) == image
 
 
+@pytest.mark.parametrize("selection,first,later", [
+    ("rule-v3", "python:3.8-buster", "python:3.8-bullseye"),
+    ("rule-v4", "python:3.8-bookworm", "python:3.8-bullseye")])
+@pytest.mark.parametrize("here", [True, False])
+def test_docker_hub_is_asked_only_for_an_image_that_is_not_here(
+        monkeypatch, selection, first, later, here):
+    asked = []
+
+    def fake_run(cmd, **kwargs):
+        assert cmd[:3] in (["docker", "image", "inspect"], ["docker", "manifest", "inspect"])
+        if cmd[1] == "image":
+            return subprocess.CompletedProcess(cmd, 0 if here and cmd[3] == first else 1, "", "")
+        asked.append(cmd[3])
+        return subprocess.CompletedProcess(cmd, 0 if cmd[3] == later else 1, "",
+                                           "" if cmd[3] == later else "no such manifest")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    monkeypatch.setattr(trace.selection_v3, "_images", {})
+    monkeypatch.setattr(trace.select_projects, "_images", {})
+    p = {"name": "x", "selection": selection, "python": {"version": "3.8", "source": "x"}}
+    assert trace.base_image(p) == (first if here else later)
+    assert asked == ([] if here else [first, later])
+
+
 @pytest.mark.parametrize("selection,pins", [
     ("hand", {"django": "3.2", "pywin32": "300"}), ("rule-v3", {"django": "3.2", "pywin32": "300"}),
     ("rule-v4", {"django": "3.2"})])
