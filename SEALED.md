@@ -49,3 +49,21 @@ One entry per seal (`HELD-OUT.md`, "Sealing"). An entry is never edited; a corre
 - **Third-party files**: the sealed repository's `THIRD-PARTY-NOTICES.md` lists them with their licences.
   Three data files are not included; `workloads/data/fetch.py` there downloads them and checks their
   SHA-256.
+
+## Evaluation run on seal 2: vexproof v1.0.0-rc.2, 2026-12-31
+
+- **Tool**: [vexproof](https://github.com/henrymbuguak/vexproof) `v1.0.0-rc.2`, commit
+  `28058d41b2bd3b73db82dcdd726f034c494780b7`.
+- **Command**, run once from the vexproof checkout:
+
+  ```bash
+  caffeinate -i uv run --frozen vexproof bench-run ../py-reachability-bench --release --osv-snapshot ../py-reachability-bench/labels/osv-snapshot-2026-12-30.yaml --output ../out.json
+  ```
+
+- **Seal used**: Seal 2, with this repository at `714a575b160f83c6be8c89609543b4ab5c2295f9`. The tool was
+  given nothing from the sealed repository.
+- **OSV snapshot**: `labels/osv-snapshot-2026-12-30.yaml`, 30 December 2026, SHA-256
+  `2210721ec864cd35cc003c09b4ed6a7d6bb268140ecd948e3961bf84c84ab796`.
+- **SHA-256 of the complete output**:
+  `7161186938f62759a80f49705089e601a5af93743c4e33bfb92a94a70c2d9c45`.
+- The output stays with Release evaluation until the results are published.
