@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Changed
+
+- **The 25 `rule-v4` projects are now `role: tuning`**, because their
+  [results](https://github.com/henrymbuguak/vexproof/pull/163) were published in v1.0.0-rc.2
+  (`HELD-OUT.md`, "After a release"). All 67 projects are tuning and none is held-out. Their pins and
+  `selection` are unchanged.
+- Their workloads and observations are in the
+  [`seal-2` release](https://github.com/henrymbuguak/py-reachability-bench/releases/tag/seal-2), and
+  their labels and run checks in the
+  [`seal-3` release](https://github.com/henrymbuguak/py-reachability-bench/releases/tag/seal-3), not
+  in this repository.
+- **A tool that scans every tuning project will now scan 67, not 42.** Commit
+  `b671da2013a18b929ba88eb1015633a4c3ad6952` is the last version with 42. `harness/trace.py all` and
+  `scripts/label_targets.py` without a project name also take all 67, but 61 need the files of a seal
+  release, so name the projects you want (`README.md`, "Status").
+
 ### Added
 
 - `SEALED.md`, seal 3: the labels of the 422 alerts on the list for the vexproof `v1.0.0-rc.2` run.
