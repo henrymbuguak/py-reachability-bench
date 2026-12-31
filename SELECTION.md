@@ -52,6 +52,10 @@ This set has the same cutoff as version 4's, so its projects may pin the same pa
 those 25, which a tool may since have been tuned on. Groups that repeat one of theirs are then not
 new evidence. How many do hasn't been measured.
 
+After scoring, the results also report how many checked groups are on a package version that a project
+in an earlier set installs, and give the figures without those groups. The headline stays the figure
+with all groups.
+
 ## Population
 
 The population the rule can actually reach is narrower than "Python web applications", and the
