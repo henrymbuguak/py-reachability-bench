@@ -119,24 +119,24 @@ def repo(tmp_path, monkeypatch):
 
 def test_not_frozen_without_the_tag(repo):
     repo.git("tag", "selection-v3")
-    repo.git("tag", "selection-v4-fix1")
-    assert "tag selection-v4 does not exist" in sp.frozen_problem()
+    repo.git("tag", "selection-v5-fix1")
+    assert "tag selection-v5 does not exist" in sp.frozen_problem()
 
 
 @pytest.mark.parametrize("path", sp.FROZEN)
 def test_not_frozen_when_a_file_differs(repo, path):
-    repo.git("tag", "selection-v4")
+    repo.git("tag", "selection-v5")
     assert sp.frozen_problem() is None
     (repo.path / path).write_text("changed\n")
     assert path in sp.frozen_problem()
 
 
 def test_a_tagged_fix_is_accepted_and_the_newest_counts(repo):
-    repo.git("tag", "selection-v4")
+    repo.git("tag", "selection-v5")
     for n in range(1, 11):
         (repo.path / sp.FROZEN[1]).write_text(f"fix {n}\n")
         repo.git("commit", "-qam", f"fix {n}")
-        repo.git("tag", f"selection-v4-fix{n}")
+        repo.git("tag", f"selection-v5-fix{n}")
     assert sp.frozen_problem() is None  # fix10 is newer than fix9
 
 
@@ -316,7 +316,7 @@ def test_duplicates_within_the_run_and_declared_copies():
 
 def test_used_repositories_are_left_out_by_id_or_address():
     used = sp.used()
-    assert len(used) == 181 and len({u["repo"].lower() for u in used}) == 181
+    assert len(used) == 224 and len({u["repo"].lower() for u in used}) == 224
     assert all({"repo", "github_id", "why"} == u.keys() for u in used)
     assert all(type(u["github_id"]) is int for u in used)  # an address alone misses renames
     assert not {u["github_id"] for u in used} & {p["github_id"] for p in sp.pinned()}

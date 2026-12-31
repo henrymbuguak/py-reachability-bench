@@ -4,6 +4,9 @@
 
 ### Changed
 
+- `SELECTION.md` version 5, proposed for the next held-out set. It adds 43 repositories to
+  `selection/used.yaml` that Development named on issue 82. The criteria are version 4's. It takes effect
+  once it is merged and tagged `selection-v5`, and no search is run before that.
 - **The 25 `rule-v4` projects are now `role: tuning`**, because their
   [results](https://github.com/henrymbuguak/vexproof/pull/163) were published in v1.0.0-rc.2
   (`HELD-OUT.md`, "After a release"). All 67 projects are tuning and none is held-out. Their pins and

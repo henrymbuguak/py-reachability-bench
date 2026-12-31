@@ -1,11 +1,11 @@
 # How new projects are chosen
 
-**Version 4, proposed on 30 December 2026.** It counts as approved and frozen only once the
-maintainer has merged it and tagged it `selection-v4`. No search is run and no candidate is looked
+**Version 5, proposed on 31 December 2026.** It counts as approved and frozen only once the
+maintainer has merged it and tagged it `selection-v5`. No search is run and no candidate is looked
 up before that, and the script refuses to run. Each approved text is tagged in this repository
-(`selection-v1` to `selection-v3` so far). Any later change becomes a new version with a dated
+(`selection-v1` to `selection-v4` so far). Any later change becomes a new version with a dated
 entry under "Changes", and projects keep the version they were chosen under. No project was chosen
-under version 1 or 2; version 3 chose 25 (`selection/README.md`).
+under version 1 or 2; versions 3 and 4 chose 25 each (`selection/README.md`).
 
 `scripts/select_projects.py` runs this rule, and `scripts/classify_application.py` is criterion
 2. The text and the scripts are meant to say the same thing; where they differ, the scripts
@@ -17,7 +17,7 @@ file lists and reasons written here are the ones the scripts use.
 `classify_application.py` and `audit_sample.py`, and `selection/used.yaml`. The runner compares them
 with the tag every time it starts, and stops if anything differs. If a fault in the runner shows
 up during the run, the run stops. The fix is a public pull request that may not change a
-criterion; the maintainer merges it and tags it `selection-v4-fix<n>`. Candidates it affects are
+criterion; the maintainer merges it and tags it `selection-v5-fix<n>`. Candidates it affects are
 decided again, as corrections in the log.
 
 ## Why there is a rule
@@ -48,9 +48,9 @@ approximate 95% upper bound, assuming independent groups", never just "the 95% b
 - **Partly handled by the rule.** Forks are left out of the search, and renames, mirrors and
   declared copies are excluded (criterion 3).
 
-A later cutoff than version 3's should also mean that fewer of the new projects pin the same package
-versions as the 42 already used, so fewer of their groups repeat one a tool was tuned on. That
-hasn't been measured.
+This set has the same cutoff as version 4's, so its projects may pin the same package versions as
+those 25, which a tool may since have been tuned on. Groups that repeat one of theirs are then not
+new evidence. How many do hasn't been measured.
 
 ## Population
 
@@ -74,8 +74,8 @@ Each clause narrows it in a known direction:
 - **Stars.** Star-ranked selection favours mature, popular, well-documented projects. The search
   also returns at most 1,000 results per framework, so if more repositories than that have 100
   stars, the least starred of them can't be reached.
-- **Already used.** Version 3 took the best-known projects that passed. This set is what comes
-  after them, so it leans toward newer and less starred projects than version 3's did.
+- **Already used.** Versions 3 and 4 took the best-known projects that passed. This set is what comes
+  after them, so it leans toward less starred projects than theirs did.
 - **The application test.** It's mechanical, so it misclassifies some projects (see criterion 2
   for how often, on known cases).
 - **Exact pins.** Projects with lockfiles or pinned, reproducible deployments are much more
@@ -109,7 +109,7 @@ ones that never name their framework, or ones with loose dependency specificatio
    the search is never re-run for the same snapshot.
 3. Candidates are handled strictly in that order. Nothing is added from memory or elsewhere,
    and nothing is skipped ahead of the stopping point.
-4. **Candidates that version 3 decided are eligible again**, and go through every criterion like
+4. **Candidates that an earlier version decided are eligible again**, and go through every criterion like
    any other. Their new log entry also records the earlier decision. The exceptions are the
    projects in `projects.yaml` and `selection/used.yaml` (criterion 3).
 
@@ -164,18 +164,19 @@ one that fails is recorded as `failed_at_criterion` with its reason.
 
    **How well it works on known cases.** The test was developed against these cases, so they are
    in-sample figures, not an error rate. Read at their pinned commits:
-   - It includes all 41 web applications in `projects.yaml`, and excludes the one project there that
-     isn't a web application, openapi-python-client, which version 3 let in.
+   - Of the 42 projects chosen before version 4, it includes all 41 web applications, and excludes the
+     one that isn't a web application, openapi-python-client, which version 3 let in.
    - Of the other four mistakes the version 3 audit found, two are fixed: a course whose README
      says "this course", and a CMS framework whose entry point was in its project template. Two
      remain: a course and a set of crawler exercises, each with a small Flask app in an ordinary
      folder. Excluding those would take words such as "course", which also describe real
      applications.
 
-   Version 4 only narrows version 3: given the same tree, everything version 3 excluded is still
+   Version 5 uses version 4's test unchanged. That test let in one project known not to be a web
+   application, the command-line tool qodo-cover, and only narrows version 3's: given the same tree, everything version 3 excluded is still
    excluded. The version 3 audit put the error at 5 of 20 inclusions and 0 of 20 exclusions
-   (`selection/README.md`). Version 4's own error is estimated after selection (see
-   "Auditability").
+   (`selection/README.md`). Version 4's audit sample is drawn but
+   not judged yet. This version's own error is estimated after selection (see "Auditability").
 3. **Not already used, pinned or a duplicate.** Excluded, mechanically, if any of these holds:
    - the repository is listed in `selection/used.yaml`: public repositories outside
      `projects.yaml` that were considered by hand, or that Development says it scanned, read or
@@ -331,8 +332,8 @@ After selection stops, 40 logged criterion-2 decisions are drawn at random, 20 i
 excluded, with the seed set to the search snapshot's date as an integer (`YYYYMMDD`). Someone
 who didn't run the selection judges each one by hand as application or not, from the README and
 the tree. The disagreement rate is published as the test's estimated error, with an exact 95%
-interval. The 40 candidates judged in the version 3 audit are left out of the draw, because they
-shaped this version of the test. Under this version the audit **never changes a decision**. A high
+interval. Candidates drawn for an earlier audit, 40 for version 3 and 40 for version 4, are left out,
+because an audit can shape the test. Under this version the audit **never changes a decision**. A high
 error rate can only lead to a new version for a later snapshot.
 
 ### The funnel
@@ -354,7 +355,7 @@ hand (13 held-out). Their history is stated here so readers can weigh it:
 
 Results report these 13 separately from projects chosen under this rule, so the rule-chosen
 held-out bound can be quoted without them. Since release 0.2.0 all 42 projects chosen before
-version 4 are `role: tuning`.
+version 4 are `role: tuning`, and since the results of vexproof v1.0.0-rc.2 so are version 4's 25.
 
 ## Changes
 
@@ -401,3 +402,12 @@ version 4 are `role: tuning`.
     so a Windows-only package could make a project fail to install.
   - The runner refuses to start unless the frozen files match the tag. Vanished repositories,
     unreadable lockfiles, incomplete searches and endless installs now have a stated outcome.
+- 2026-12-31: version 5, proposed for a new set of 25, because the results on version 4's set are
+  published. No search was run and no candidate looked up, other than reading the listed repositories' ids.
+  - **`selection/used.yaml`** gains the 43 repositories that Development named on 31 December 2026
+    (issue 82), 224 in all: 8 it scanned on 26 December, which its first answer missed, 33 it fetched fix
+    commits from, and 2 that a pinned project installs from outside PyPI. None of them is a pinned project.
+  - **Nothing else changes in what is chosen:** the cutoff, searches, criteria, application test, install
+    procedure and stopping point are version 4's.
+  - Candidates drawn for an earlier audit are left out of the audit sample whether or not they were
+    judged. The script already did this; the text now says so.

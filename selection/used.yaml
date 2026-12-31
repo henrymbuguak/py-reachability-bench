@@ -1,10 +1,10 @@
 # Repositories outside projects.yaml that someone has already used or looked at. Selection leaves
 # them out (SELECTION.md, criterion 3). This file is frozen with the rule: additions come before
-# the selection-v4 tag, never after the search.
+# the tag of the version in force (now selection-v5), never after the search.
 #
-# repo is the address as it was listed; github_id was read from GitHub on 30 December 2026 and is
+# repo is the address as it was listed; github_id was read from GitHub on 30 or 31 December 2026 and is
 # what catches a repository that has been renamed. Two addresses can share an id, when one is an
-# old name of the other. The last two groups are Development's list, from its answer on issue 82.
+# old name of the other. All but the first group are Development's lists, from its answers on issue 82.
 
 repositories:
   # Considered by hand before SELECTION.md existed.
@@ -554,4 +554,140 @@ repositories:
     why: fix commits read while building a tool
   - repo: https://github.com/zopefoundation/restrictedpython
     github_id: 8480726
+    why: fix commits read while building a tool
+
+  # Added for version 5, from Development's answer of 31 December 2026 on issue 82.
+  # Scanned on 26 December 2026.
+  - repo: https://github.com/apache/superset
+    github_id: 39464018
+    why: scanned while building a tool
+  - repo: https://github.com/gothinkster/flask-realworld-example-app
+    github_id: 91505476
+    why: scanned while building a tool
+  - repo: https://github.com/mealie-recipes/mealie
+    github_id: 319167362
+    why: scanned while building a tool
+  - repo: https://github.com/mozilla/bedrock
+    github_id: 1616665
+    why: scanned while building a tool
+  - repo: https://github.com/pretix/pretix
+    github_id: 23791087
+    why: scanned while building a tool
+  - repo: https://github.com/pypi/warehouse
+    github_id: 9120498
+    why: scanned while building a tool
+  - repo: https://github.com/quay/quay
+    github_id: 220517730
+    why: scanned while building a tool
+  - repo: https://github.com/searxng/searxng
+    github_id: 357241735
+    why: scanned while building a tool
+
+  # Installed by a pinned project from outside PyPI.
+  - repo: https://github.com/JSv4/PDF-Preprocessors
+    github_id: 690867960
+    why: installed by a pinned project from outside PyPI; used while building a tool; now Open-Source-Legal/PDF-Preprocessors
+  - repo: https://github.com/mozilla/silme
+    github_id: 49578205
+    why: installed by a pinned project from outside PyPI; used while building a tool
+
+  # Fix commits were fetched from these for the evaluation of the version 4 projects.
+  - repo: https://github.com/apache/spark
+    github_id: 17165658
+    why: fix commits read while building a tool
+  - repo: https://github.com/chainlit/chainlit
+    github_id: 613984283
+    why: fix commits read while building a tool
+  - repo: https://github.com/cole/aiosmtplib
+    github_id: 23762079
+    why: fix commits read while building a tool
+  - repo: https://github.com/deeplook/svglib
+    github_id: 77148264
+    why: fix commits read while building a tool
+  - repo: https://github.com/degant/spark
+    github_id: 648351007
+    why: fix commits read while building a tool
+  - repo: https://github.com/duckdb/duckdb
+    github_id: 138754790
+    why: fix commits read while building a tool
+  - repo: https://github.com/dynaconf/dynaconf
+    github_id: 40736676
+    why: fix commits read while building a tool
+  - repo: https://github.com/fonttools/fonttools
+    github_id: 11639637
+    why: fix commits read while building a tool
+  - repo: https://github.com/google/sentencepiece
+    github_id: 84183882
+    why: fix commits read while building a tool
+  - repo: https://github.com/graphql-python/graphql-core
+    github_id: 143207933
+    why: fix commits read while building a tool
+  - repo: https://github.com/grpc/grpc
+    github_id: 27729880
+    why: fix commits read while building a tool
+  - repo: https://github.com/huggingface/datasets
+    github_id: 250213286
+    why: fix commits read while building a tool
+  - repo: https://github.com/huggingface/sentence-transformers
+    github_id: 198616978
+    why: fix commits read while building a tool
+  - repo: https://github.com/huggingface/transformers
+    github_id: 155220641
+    why: fix commits read while building a tool
+  - repo: https://github.com/jowilf/starlette-admin
+    github_id: 530277810
+    why: fix commits read while building a tool
+  - repo: https://github.com/jupyter-lsp/jupyterlab-lsp
+    github_id: 202873062
+    why: fix commits read while building a tool
+  - repo: https://github.com/jupyter-server/jupyter_server
+    github_id: 68849978
+    why: fix commits read while building a tool
+  - repo: https://github.com/jupyter/jupyter_core
+    github_id: 32897150
+    why: fix commits read while building a tool
+  - repo: https://github.com/jupyter/nbconvert
+    github_id: 33653617
+    why: fix commits read while building a tool
+  - repo: https://github.com/jupyterlab/extension-template
+    github_id: 627816898
+    why: fix commits read while building a tool
+  - repo: https://github.com/jupyterlab/jupyterlab
+    github_id: 60374819
+    why: fix commits read while building a tool
+  - repo: https://github.com/langchain-ai/langchain
+    github_id: 552661142
+    why: fix commits read while building a tool
+  - repo: https://github.com/miguelgrinberg/python-socketio
+    github_id: 39119843
+    why: fix commits read while building a tool
+  - repo: https://github.com/modelscope/modelscope
+    github_id: 517552648
+    why: fix commits read while building a tool
+  - repo: https://github.com/open-telemetry/opentelemetry-python
+    github_id: 185478926
+    why: fix commits read while building a tool
+  - repo: https://github.com/opencv/opencv
+    github_id: 5108051
+    why: fix commits read while building a tool
+  - repo: https://github.com/pydata/numexpr
+    github_id: 14829536
+    why: fix commits read while building a tool
+  - repo: https://github.com/pytorch/pytorch
+    github_id: 65600975
+    why: fix commits read while building a tool
+  - repo: https://github.com/saghul/pycares
+    github_id: 4949798
+    why: fix commits read while building a tool
+  - repo: https://github.com/snowflakedb/drivers
+    github_id: 1003572824
+    why: fix commits read while building a tool
+  - repo: https://github.com/sqlfluff/sqlfluff
+    github_id: 155790228
+    why: fix commits read while building a tool
+  - repo: https://github.com/timocafe/tewart-pytorch
+    github_id: 964749345
+    why: fix commits read while building a tool; now timocafe/pytorch
+  - repo: https://github.com/widgetti/solara
+    github_id: 467834772
     why: fix commits read while building a tool

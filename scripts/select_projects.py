@@ -2,19 +2,19 @@
 # requires-python = ">=3.12"
 # dependencies = ["pyyaml==6.0.3", "packaging==24.2", "markdown-it-py==3.0.0", "docutils==0.21.2"]
 # ///
-"""Run SELECTION.md (version 4): save the searches, then apply criteria 1 to 6 in search order.
+"""Run SELECTION.md (version 5): save the searches, then apply criteria 1 to 6 in search order.
 
     uv run scripts/select_projects.py search                 # saves selection/search-<today>/
     uv run scripts/select_projects.py run --snapshot DATE --work DIR [--no-install]
 
 `run` appends one entry per candidate to selection/log.yaml and resumes where the log stops, so
-it can be interrupted. Included projects are logged with selection: rule-v4. It stops at 25
+it can be interrupted. Included projects are logged with selection: rule-v5. It stops at 25
 included projects or when the lists run out. Candidates are cloned into DIR. Their code never
 runs on this machine: the classifier only reads files, and dependencies are installed inside the
 official python:<minor> Docker image.
 
-Neither command runs until the approved rule is tagged selection-v4, or while the rule, the
-scripts or selection/used.yaml differ from that tag (or from a later selection-v4-fix<n>).
+Neither command runs until the approved rule is tagged selection-v5, or while the rule, the
+scripts or selection/used.yaml differ from that tag (or from a later selection-v5-fix<n>).
 
 --no-install stops each candidate after criterion 5 and logs it as "pending install". That's for
 dry runs only; a pending entry is never counted as included.
@@ -49,7 +49,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import classify_application  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-RULE_VERSION = 4
+RULE_VERSION = 5
 FRAMEWORKS = ["django", "flask", "fastapi"]
 QUERY = ("{fw} in:name,description,topics,readme language:Python stars:>=100 archived:false"
          " fork:false")
@@ -93,7 +93,7 @@ class Unavailable(Exception):
 
 
 def frozen_problem() -> str | None:
-    """Why the rule isn't frozen, or None. The newest selection-v4 tag must match the files here."""
+    """Why the rule isn't frozen, or None. The newest selection-v5 tag must match the files here."""
     name = f"selection-v{RULE_VERSION}"
     tags = git(ROOT, "tag", "--list", name, f"{name}-fix*", "--sort=version:refname").splitlines()
     if name not in tags:
