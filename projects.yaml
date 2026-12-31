@@ -686,7 +686,8 @@ projects:
     framework: flask
     licence: GPL-3.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null
@@ -698,7 +699,8 @@ projects:
     framework: django
     licence: GPL-3.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null # left for Curation, under the seal (HELD-OUT.md)
@@ -710,7 +712,8 @@ projects:
     framework: fastapi
     licence: LGPL-3.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.9", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null
@@ -722,7 +725,8 @@ projects:
     framework: flask
     licence: Apache-2.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.9", source: selection/log.yaml}
     requirements: [backend/requirements.txt]
     settings: null
@@ -734,7 +738,8 @@ projects:
     framework: fastapi
     licence: AGPL-3.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.10", source: selection/log.yaml}
     requirements: [poetry.lock]
     settings: null
@@ -746,7 +751,8 @@ projects:
     framework: flask
     licence: AGPL-3.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null
@@ -758,7 +764,8 @@ projects:
     framework: django
     licence: AGPL-3.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.9", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null # left for Curation, under the seal (HELD-OUT.md)
@@ -770,7 +777,8 @@ projects:
     framework: none
     licence: AGPL-3.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.9", source: selection/log.yaml}
     requirements: [poetry.lock]
     settings: null
@@ -783,7 +791,8 @@ projects:
     framework: django
     licence: AGPL-3.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.11", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null # left for Curation, under the seal (HELD-OUT.md)
@@ -795,7 +804,8 @@ projects:
     framework: flask
     licence: MIT
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.10", source: selection/log.yaml}
     requirements: [poetry.lock]
     settings: null
@@ -807,7 +817,8 @@ projects:
     framework: flask
     licence: MIT
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null
@@ -819,7 +830,8 @@ projects:
     framework: django
     licence: Apache-2.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.12", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null # left for Curation, under the seal (HELD-OUT.md)
@@ -831,7 +843,8 @@ projects:
     framework: django
     licence: GPL-2.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.12", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null # left for Curation, under the seal (HELD-OUT.md)
@@ -843,7 +856,8 @@ projects:
     framework: flask
     licence: MIT
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.9", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null
@@ -855,7 +869,8 @@ projects:
     framework: django
     licence: BSD-3-Clause
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [requirements/prod.txt]
     settings: null # left for Curation, under the seal (HELD-OUT.md)
@@ -867,7 +882,8 @@ projects:
     framework: fastapi
     licence: GPL-3.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.10", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null
@@ -879,7 +895,8 @@ projects:
     framework: django
     licence: GPL-3.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.11", source: selection/log.yaml}
     requirements: [requirements_withoutmysql.txt]
     settings: null # left for Curation, under the seal (HELD-OUT.md)
@@ -891,7 +908,8 @@ projects:
     framework: fastapi
     licence: Apache-2.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [poetry.lock]
     settings: null
@@ -903,7 +921,8 @@ projects:
     framework: django
     licence: AGPL-3.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.10", source: selection/log.yaml}
     requirements: [poetry.lock]
     settings: null # left for Curation, under the seal (HELD-OUT.md)
@@ -915,7 +934,8 @@ projects:
     framework: flask
     licence: AGPL-3.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.12", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null
@@ -927,7 +947,8 @@ projects:
     framework: django
     licence: BSD-3-Clause
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.11", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null # left for Curation, under the seal (HELD-OUT.md)
@@ -939,7 +960,8 @@ projects:
     framework: django
     licence: Apache-2.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.10", source: selection/log.yaml}
     requirements: [requirements/production.txt]
     settings: null # left for Curation, under the seal (HELD-OUT.md)
@@ -951,7 +973,8 @@ projects:
     framework: fastapi
     licence: Apache-2.0
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.9", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null
@@ -963,7 +986,8 @@ projects:
     framework: fastapi
     licence: MIT
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.8", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null
@@ -975,7 +999,8 @@ projects:
     framework: flask
     licence: MIT
     selection: rule-v4
-    role: held-out
+    role: tuning
+    why_tuning: results published in v1.0.0-rc.2
     python: {version: "3.7", source: selection/log.yaml}
     requirements: [requirements.txt]
     settings: null

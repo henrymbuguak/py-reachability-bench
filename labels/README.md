@@ -5,7 +5,8 @@ advisory against a package it installs, how that was shown, and the second, inde
 method that confirmed it. This file defines the format. It contains no labels.
 
 Labels for the six original tuning projects are kept here, in `labels/<project>.yaml`; those for the
-36 projects that were held out until v1.0.0-rc.1 are in the `seal-1` release. Labels for held-out
+36 projects that were held out until v1.0.0-rc.1 are in the `seal-1` release, and those for the 25 that
+were held out until v1.0.0-rc.2 (23 of them have labels) in the `seal-3` release. Labels for held-out
 projects are written by Curation and kept in the sealed repository, at the same path and in the
 same format, until the release that uses them (`HELD-OUT.md`). No label is ever made from, or
 checked against, a tool's output.
@@ -29,7 +30,7 @@ where an advisory is an alias group:
 The snapshot is one fixed download of OSV's PyPI export, recorded in `labels/osv-snapshot.yaml`
 (`date`, `url`, `sha256` of the zip, `advisories`: the count of records, and `archive`: a
 permanent copy of the same zip, since OSV replaces its export daily). A new snapshot is a new
-file, never an edit (`labels/osv-snapshot-2026-12-30.yaml` is the one for the held-out set chosen under
+file, never an edit (`labels/osv-snapshot-2026-12-30.yaml` is the one for the set chosen under
 `SELECTION.md` version 4); only `archive` may be filled in later, as the hash fixes the content.
 
 ## One file per project

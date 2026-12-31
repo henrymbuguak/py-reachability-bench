@@ -2,7 +2,7 @@
 
 One section per search snapshot, newest first. Every decision is in `log.yaml`.
 
-- [Search snapshot 2026-12-30](#search-snapshot-2026-12-30): rule version 4, 25 projects, held-out
+- [Search snapshot 2026-12-30](#search-snapshot-2026-12-30): rule version 4, 25 projects, held-out until v1.0.0-rc.2, now tuning
 - [Search snapshot 2026-11-30](#search-snapshot-2026-11-30): rule version 3, 25 projects, now tuning
 
 # Search snapshot 2026-12-30
@@ -16,7 +16,8 @@ so the lists didn't run out: they hold 3,000 results and 2,703 different reposit
 rank handled was django 383, flask 383 and fastapi 382. The set is closed: nothing is added or
 replaced, whatever turns out about a project.
 
-The included projects are in `projects.yaml` with `selection: rule-v4` and `role: held-out`. In search order:
+The included projects are in `projects.yaml` with `selection: rule-v4`. They were `role: held-out`
+until the results of v1.0.0-rc.2 were published. In search order:
 
 nl8590687/ASRT_SpeechRecognition, xhongc/music-tag-web, vastsa/FileCodeBox, xlang-ai/OpenAgents, plastic-labs/honcho, KoboldAI/KoboldAI-Client, WebODM/WebODM, qodo-ai/qodo-cover, FuzzyGrim/Yamtrack, yoheinakajima/instagraph, tiny-pilot/tinypilot, swirlai/swirl-search, rafalp/Misago, fabston/TradingView-Webhook-Bot, Cloud-CV/EvalAI, endurain-project/endurain, Qexo/Qexo, dot-agent/nextpy, mwmbl/mwmbl, zoffline/zwift-offline, mozilla/pontoon, Open-Source-Legal/OpenContracts, charent/ChatLM-mini-Chinese, claffin/cloudproxy, qzq1111/flask-restful-example.
 
