@@ -2,8 +2,85 @@
 
 One section per search snapshot, newest first. Every decision is in `log.yaml`.
 
+- [Search snapshot 2026-12-31](#search-snapshot-2026-12-31): rule version 5, 25 projects, held-out
 - [Search snapshot 2026-12-30](#search-snapshot-2026-12-30): rule version 4, 25 projects, held-out until v1.0.0-rc.2, now tuning
 - [Search snapshot 2026-11-30](#search-snapshot-2026-11-30): rule version 3, 25 projects, now tuning
+
+# Search snapshot 2026-12-31
+
+Rule: `SELECTION.md` version 5 (tag `selection-v5`). Search responses: `search-2026-12-31/`.
+
+## Result
+
+**25 projects included**, the fixed stopping point. The run stopped at interleaved position 1,863,
+so the lists didn't run out: they hold 3,000 results and 2,704 different repositories. The last
+rank handled was django 695, flask 695 and fastapi 694. The set is closed: nothing is added or
+replaced, whatever turns out about a project.
+
+The included projects are in `projects.yaml` with `selection: rule-v5` and `role: held-out`. In search order:
+
+51bitquant/howtrader, kiwitcms/kiwitcms, TencentBlueKing/bk-sops, psincraian/pepy, ristekoss/susunjadwal-backend, Azure-Samples/chat-with-your-data-solution-accelerator, thinkany-ai/rag-search, nsupdate-info/nsupdate.info, logamee/lin-cms-flask, freelawproject/courtlistener, kreneskyp/ix, vas3k/vas3k.club, aledipa/Free-GPT4-WEB-API, adithya-s-k/marker-api, RansomLook/RansomLook, codefuse-ai/ModelCache, vulnerability-lookup/vulnerability-lookup, laike9m/Python-Type-Challenges, mimo-x/Code-Review-GPT-Gitlab, baoliay2008/lccn_predictor, felipeall/resumeio-to-pdf, wujunwei928/parse-video-py, TsinghuaDatabaseGroup/DB-GPT, SkyCascade/SkyLearn, video-db/StreamRAG.
+
+## Funnel
+
+1,863 candidates were decided. Each is counted at the first criterion it failed, under the list where it
+came first.
+
+| Criterion | Reason | django | flask | fastapi | Total |
+| --- | --- | --- | --- | --- | --- |
+| 1 | inactive at cutoff | 142 | 206 | 18 | 366 |
+| 1 | no commit before cutoff | 38 | 138 | 383 | 559 |
+| 2 | ambiguous application status | 134 | 118 | 57 | 309 |
+| 2 | not an application | 181 | 131 | 72 | 384 |
+| 3 | already pinned or duplicate | 34 | 14 | 5 | 53 |
+| 3 | already used | 2 | 1 | 0 | 3 |
+| 4 | no OSI licence | 7 | 21 | 11 | 39 |
+| 5 | fewer than 10 exact pins | 10 | 28 | 11 | 49 |
+| 5 | no production dependency file | 24 | 20 | 14 | 58 |
+| 6 | dependencies do not install | 11 | 5 | 2 | 18 |
+|  | **included** | 8 | 9 | 8 | 25 |
+|  | **handled** | 591 | 691 | 581 | 1,863 |
+
+Version 4 had decided 1,018 of these candidates the day before. None of the 25 is among them: the first
+one included is at position 1,041.
+
+## How the run went
+
+- **Search.** Run once on 31 December 2026, 14:47 to 14:50 UTC. Each list returned the full 1,000 results. The
+  least starred result has 430 (django), 315 (flask) and 436 (fastapi) stars. The snapshot was committed
+  before any candidate was handled, and published with the results.
+- **Run.** 14:51 to 18:43 UTC, with one stop and no correction entry. The rule, the scripts and `used.yaml`
+  match the tag.
+- **The stop.** At position 1,439, AnasAboreeda/Penetration-Testing-Study-Notes, the malware protection of
+  the Mac that ran the selection removed a security testing script from the clone while the application test
+  was reading it. The runner stopped without a decision, and stopped the same way when resumed. The unchanged
+  runner then decided that one candidate in a Linux container without network access: excluded, "ambiguous
+  application status". The run went on from there on the Mac. No other clone had lost a file, checked after
+  the stop and again at the end.
+- **Cloning ahead.** A small helper outside this repository prepared clones shortly before the runner reached
+  them. Where the version 4 run had cloned a candidate, it copied that git data and fetched the default branch
+  again; otherwise it used the runner's own `clone()`. It decided nothing.
+- No decision used any tool's output.
+
+## Known errors and limits
+
+- **Two licences are wrong in the log.** TencentBlueKing/bk-sops is logged as BSD-3-Clause and
+  logamee/lin-cms-flask as ISC. Both are MIT: their licence files also hold third-party licences, and the
+  script took one of those. MIT passes criterion 4 too, so no decision changes. `projects.yaml` says MIT.
+- **System libraries and old pins.** 18 candidates failed to install. Archery failed on python-ldap and Verbi
+  on PyAudio, which need system packages the rule doesn't add. Others pin versions that pip couldn't find or
+  that conflict with each other. The log keeps only pip's last line, which often doesn't give the cause.
+- **The application test** still lets in some projects that aren't applications (`SELECTION.md`, criterion 2).
+  The audit sample measures how many.
+
+## Audit sample
+
+40 criterion-2 decisions, 20 the application test included and 20 it excluded, drawn with seed 20261231 by
+`scripts/audit_sample.py` from 212 inclusions and 652 exclusions. The candidates drawn for the two earlier
+audits were left out first. The sample is in `audit-2026-12-31.yaml`.
+
+**It hasn't been judged yet.** The session that ran the selection can't be the judge. The verdicts can't
+change a decision.
 
 # Search snapshot 2026-12-30
 
