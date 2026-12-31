@@ -77,6 +77,23 @@ def test_a_later_web_entry_point_in_the_same_file_counts(tmp_path):
     assert run(tmp_path, {"thing/main.py": text}) == ("included", "2.3")
 
 
+def test_marker_in_the_repository_name(tmp_path):
+    root = tree(tmp_path, {"app.py": "app = Flask(__name__)\n"})
+    assert ca.classify("tutorial/garden", "", root)["decision"] == "included"  # the owner's name doesn't count
+    for name in ("docker-tutorial", "django_blog_tutorial", "flask-restful-example"):
+        c = ca.classify(f"someone/{name}", "", root)
+        assert (c["decision"], c["step"]) == ("excluded", "2.1"), name
+
+
+@pytest.mark.parametrize("path,counts", [
+    ("api_demo.py", False), ("data/example.py", False), ("ai-notebooks/shop/app.py", False),
+    ("templated_tests/python_fastapi/app.py", False), ("speed/vllm_example/server.py", False),
+    ("latest/app.py", True), ("contest.py", True), ("attested/app.py", True)])
+def test_entry_points_that_show_or_test_something_else(tmp_path, path, counts):
+    got = run(tmp_path, {path: "app = FastAPI()\n"})
+    assert got == (("included", "2.3") if counts else ("excluded", "2.4"))
+
+
 @pytest.mark.parametrize("folder", [
     "tests", "examples", "docs", "scripts", ".github", "cms/project_template/project_name",
     "app-templates", "templates", "cookiecutter-thing",

@@ -12,8 +12,8 @@ whose criterion-2 decision was logged. It is split by the classifier's own decis
 excluded at criterion 2, whatever happened at later criteria). Each stratum is sorted by
 interleaved position; then `random.Random(YYYYMMDD).sample` draws 20 from the included stratum
 and, with the same generator, 20 from the excluded stratum (or the whole stratum, if smaller).
-Candidates judged in the audit of an earlier snapshot are left out of the population: that audit
-shaped the present test, so they can't measure it.
+Candidates drawn for the audit of an earlier snapshot are left out of the population, judged or not:
+an earlier audit can shape the present test, so they can't measure it.
 """
 
 from __future__ import annotations

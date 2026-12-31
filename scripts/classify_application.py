@@ -45,8 +45,11 @@ ENTRY_DEPTH = 3  # Python files at the root or up to three folders down
 SKIP_PREFIXES = ("test", "example", "sample", "demo", "doc", "sandbox", "bench",
                  "script", "tutorial", "node_modules", "venv", ".")
 # A folder with one of these words in its name holds files to copy into a new project
-# (project_template, app-templates), so an entry point there isn't this repository's own.
-SKIP_WORDS = {"template", "templates", "cookiecutter"}
+# (project_template, app-templates), or shows or tests something else (ai-notebooks, api_demo.py), so an
+# entry point there isn't this repository's own. The same words count in a Python file's name.
+SKIP_WORDS = {"template", "templates", "templated", "cookiecutter", "demo", "demos", "example",
+              "examples", "sample", "samples", "tutorial", "tutorials", "notebook", "notebooks",
+              "test", "tests"}
 MIN_LETTERS = 20  # a shorter paragraph is a badge row or a tagline fragment, not the lead
 README_NAMES = ["readme.md", "readme.markdown", "readme.rst", "readme.txt", "readme"]
 
@@ -167,9 +170,12 @@ def web_entry_point(text: str) -> bool:
     return False
 
 
+def has_skip_word(name: str) -> bool:
+    return bool(SKIP_WORDS & set(re.split(r"[^a-z0-9]+", name.lower())))
+
+
 def skipped(folder: str) -> bool:
-    name = folder.lower()
-    return name.startswith(SKIP_PREFIXES) or bool(SKIP_WORDS & set(re.split(r"[^a-z0-9]+", name)))
+    return folder.lower().startswith(SKIP_PREFIXES) or has_skip_word(folder)
 
 
 def deployment_evidence(root: Path) -> list[str]:
@@ -180,7 +186,7 @@ def deployment_evidence(root: Path) -> list[str]:
         for p in sorted(folder.iterdir()):
             if p.is_symlink():
                 continue
-            if p.is_file() and p.suffix == ".py":
+            if p.is_file() and p.suffix == ".py" and not has_skip_word(p.stem):
                 text = p.read_text(encoding="utf-8", errors="replace")
                 if web_entry_point(text):
                     found.append(str(p.relative_to(root)))
@@ -196,8 +202,9 @@ def classify(full_name: str, description: str, root: Path) -> dict[str, object]:
     lead, headings = read_readme(readme) if readme else ("", [])
     words = tokens(description) + tokens(lead)
 
-    hits = find(words, NOT_APPLICATION) + [" ".join(p) for p in NOT_APPLICATION_PHRASES
-                                           if contains(words, p)]
+    name = tokens(full_name.split("/")[-1])
+    hits = [*find(name, NOT_APPLICATION), *find(words, NOT_APPLICATION),
+            *(" ".join(p) for p in NOT_APPLICATION_PHRASES if contains(words, p))]
     if hits:
         return result("excluded", "2.1", "not an application", hits, lead)
 
