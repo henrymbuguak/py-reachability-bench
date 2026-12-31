@@ -75,9 +75,32 @@ excluded by version 3 and 5 are new.
 `scripts/audit_sample.py` from 134 inclusions and 399 exclusions. The candidates judged in the version 3
 audit were left out first. The sample is in `audit-2026-12-30.yaml`.
 
-**It hasn't been judged yet.** The rule asks for someone who didn't run the selection, so the session that
-ran it can't be the judge. The error estimate is added once the verdicts are in. They can't change a
-decision.
+It was judged on 31 December 2026 by an AI agent session that didn't run the selection. It got the addresses
+and commits in random order, without the test's decisions, and answered from the READMEs and file lists. The
+vexproof plugin's tool descriptions were visible in that session; it reports using none of its tools. Verdicts
+and reasons are in the file. No decision in `log.yaml` changed.
+
+The judge could answer "unsure". How to count that was fixed before judging: as a disagreement, with the
+figures without the unsure answers beside it.
+
+**The test disagreed with the judge, or the judge was unsure, on 9 of 40 (22.5%; exact 95% interval 10.8% to
+38.5%).** Without the 2 unsure answers it is 7 of 38 (18.4%; 7.7% to 34.3%).
+
+| Stratum | Population | Disagree or unsure | Exact 95% interval | Without unsure |
+| --- | --- | --- | --- | --- |
+| Included by the test | 134 | 7 of 20 | 15.4% to 59.2% | 5 of 18 (9.7% to 53.5%) |
+| Excluded by the test | 399 | 2 of 20 | 1.2% to 31.7% | 2 of 20 (1.2% to 31.7%) |
+
+**Weighted by stratum size, the estimated error is 16.3%**, or 14.5% without the unsure answers.
+
+- **Included, judged not an application:** charent/ChatLM-mini-Chinese (model training; its API script is a
+  demo), dot-agent/nextpy (a framework), riffusion/riffusion-hobby (a library), twtrubiks/docker-tutorial (a
+  tutorial) and Alfredredbird/tookie-osint (a terminal tool).
+- **Included, unsure:** zhaoyingjun/chatbot and kaixindelele/ChatPaper.
+- **Excluded, judged an application:** ansible-community/ara and srbhr/Resume-Matcher.
+
+ChatLM-mini-Chinese and nextpy are among the 25 included projects. They stay, as qodo-cover does, because the
+audit never changes a decision.
 
 # Search snapshot 2026-11-30
 

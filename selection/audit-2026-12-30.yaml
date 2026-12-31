@@ -1,16 +1,66 @@
 # Criterion-2 audit sample (SELECTION.md, "Audit sample for the application test").
-# Drawn by scripts/audit_sample.py. NOT JUDGED YET: the judge must be someone who didn't run the
-# selection. Verdicts are added later and never change a decision in log.yaml.
+# Drawn by scripts/audit_sample.py; verdicts by hand. Under rule version 4 the audit never
+# changes a decision in log.yaml. judged_application: null means the judge was unsure.
 search_snapshot: '2026-12-30'
 rule_version: 4
 seed: 20261230
+drawn_by: uv run scripts/audit_sample.py 2026-12-30
 population:
   included: 134
   excluded: 399
-drawn_by: uv run scripts/audit_sample.py 2026-12-30
-judged_by: null
-judged_at: null
-result: null
+judged_by: an AI agent session (Claude Opus 5.6) that did not run the selection; it saw a shuffled list
+  of addresses and commits, without the test's decisions
+judged_at: '2026-12-31'
+question: Is this repository, at the chosen commit, a web application or service meant to be deployed
+  and run, rather than a library, framework, reusable app, CLI tool, course, template or collection? Judged
+  from the README and the tree.
+possible_influences: The judge knew many of the projects in general, and had been told that its answers
+  would be compared with this repository's. The vexproof plugin's tool descriptions were visible in its
+  session; it reports using none of its tools.
+result:
+  judged: 40
+  agree: 31
+  disagree: 7
+  unsure: 2
+  counting_rule: 'fixed before judging: unsure counts as a disagreement; the figures without the unsure
+    answers are given beside it'
+  disagreement_rate: 0.225
+  exact_95_interval:
+  - 0.108
+  - 0.385
+  weighted_disagreement_rate: 0.163
+  included_stratum:
+    disagree_or_unsure: 7
+    of: 20
+    exact_95_interval:
+    - 0.154
+    - 0.592
+  excluded_stratum:
+    disagree_or_unsure: 2
+    of: 20
+    exact_95_interval:
+    - 0.012
+    - 0.317
+  without_unsure:
+    disagree: 7
+    of: 38
+    disagreement_rate: 0.184
+    exact_95_interval:
+    - 0.077
+    - 0.343
+    weighted_disagreement_rate: 0.145
+    included_stratum:
+      disagree: 5
+      of: 18
+      exact_95_interval:
+      - 0.097
+      - 0.535
+    excluded_stratum:
+      disagree: 2
+      of: 20
+      exact_95_interval:
+      - 0.012
+      - 0.317
 sample:
 - full_name: riffusion/riffusion-hobby
   github_id: 570696986
@@ -21,6 +71,10 @@ sample:
   classifier_reason: null
   classifier_matched:
   - riffusion/server.py
+  judged_application: false
+  agrees: false
+  note: README calls it a library for music and audio generation; the Flask server and Streamlit playground
+    are extras, and the web app is in another repository.
 - full_name: opencve/opencve
   github_id: 298383750
   position: 434
@@ -30,6 +84,10 @@ sample:
   classifier_reason: null
   classifier_matched:
   - opencve/app.py
+  judged_application: true
+  agrees: true
+  note: README describes a CVE tracking platform with user accounts, a public instance, and self-install
+    steps using PostgreSQL, Redis and Celery.
 - full_name: intelowlproject/IntelOwl
   github_id: 231109256
   position: 270
@@ -42,6 +100,10 @@ sample:
   - integrations/pcap_analyzers/app.py
   - integrations/tor_analyzers/app.py
   - intel_owl/wsgi.py
+  judged_application: true
+  agrees: true
+  note: README describes a threat intelligence application with a REST API and built-in GUI; the tree
+    has a Django backend, a frontend and Docker files.
 - full_name: charent/ChatLM-mini-Chinese
   github_id: 683650472
   position: 885
@@ -51,6 +113,10 @@ sample:
   classifier_reason: null
   classifier_matched:
   - api_demo.py
+  judged_application: false
+  agrees: false
+  note: README is about training a small Chinese language model; the API script is only a demo beside
+    the training code.
 - full_name: Python3WebSpider/ProxyPool
   github_id: 96698133
   position: 185
@@ -60,6 +126,10 @@ sample:
   classifier_reason: null
   classifier_matched:
   - proxypool/processors/server.py
+  judged_application: true
+  agrees: true
+  note: README describes a proxy pool service with an API and Redis storage, run with docker-compose;
+    the tree also has Kubernetes files.
 - full_name: Alfredredbird/tookie-osint
   github_id: 681836129
   position: 367
@@ -69,6 +139,9 @@ sample:
   classifier_reason: null
   classifier_matched:
   - webui/webui.py
+  judged_application: false
+  agrees: false
+  note: README describes a username-search OSINT tool run from the terminal; its web UI is listed as beta.
 - full_name: redimp/otterwiki
   github_id: 139766915
   position: 672
@@ -78,6 +151,10 @@ sample:
   classifier_reason: null
   classifier_matched:
   - otterwiki/server.py
+  judged_application: true
+  agrees: true
+  note: README describes a wiki run with docker-compose and opened in a browser; the tree has a Dockerfile
+    and helm chart.
 - full_name: dot-agent/nextpy
   github_id: 675660259
   position: 707
@@ -88,6 +165,9 @@ sample:
   classifier_matched:
   - ai-notebooks/giftshop/app/__init__.py
   - nextpy/backend/app_shim.py
+  judged_application: false
+  agrees: false
+  note: README says Nextpy is a framework; the apps in the tree are examples.
 - full_name: flaskbb/flaskbb
   github_id: 12751570
   position: 446
@@ -97,6 +177,10 @@ sample:
   classifier_reason: null
   classifier_matched:
   - celery_worker.py
+  judged_application: true
+  agrees: true
+  note: README describes forum software written in Flask; the tree has wsgi.py, a Celery worker and an
+    installation guide.
 - full_name: endurain-project/endurain
   github_id: 710526044
   position: 664
@@ -106,6 +190,10 @@ sample:
   classifier_reason: null
   classifier_matched:
   - backend/main.py
+  judged_application: true
+  agrees: true
+  note: README describes a self-hosted fitness tracking service deployed with Docker images; the tree
+    has a backend, a frontend and docker-compose.
 - full_name: HisAtri/LrcApi
   github_id: 668944707
   position: 832
@@ -115,6 +203,10 @@ sample:
   classifier_reason: null
   classifier_matched:
   - api/__init__.py
+  judged_application: true
+  agrees: true
+  note: README describes a Flask lyrics API service listening on port 28883, with a Dockerfile and docker
+    run deployment steps.
 - full_name: Kedreamix/Linly-Talker
   github_id: 706012006
   position: 520
@@ -124,6 +216,10 @@ sample:
   classifier_reason: null
   classifier_matched:
   - LLM/Linly-api-fast.py
+  judged_application: true
+  agrees: true
+  note: README describes a digital-human dialogue system used through its own Gradio web UI (webui.py,
+    app.py), with port, IP and SSL settings for deployment.
 - full_name: SamR1/FitTrackee
   github_id: 87005375
   position: 893
@@ -134,6 +230,10 @@ sample:
   classifier_matched:
   - fittrackee/__main__.py
   - fittrackee/cli/app.py
+  judged_application: true
+  agrees: true
+  note: README describes a self-hosted web application for tracking workouts; the tree has a Flask backend,
+    a Vue client and a Dockerfile.
 - full_name: python/pythondotorg
   github_id: 6127047
   position: 831
@@ -144,6 +244,10 @@ sample:
   classifier_matched:
   - Procfile
   - pydotorg/wsgi.py
+  judged_application: true
+  agrees: true
+  note: README says it is the repository for python.org; the tree is a Django site with Procfile, Dockerfile
+    and docker-compose.
 - full_name: Qexo/Qexo
   github_id: 425805910
   position: 700
@@ -153,6 +257,10 @@ sample:
   classifier_reason: null
   classifier_matched:
   - core/asgi.py
+  judged_application: true
+  agrees: true
+  note: README describes an online Hexo blog editor that users deploy; the tree is a Django project with
+    Dockerfile, docker-compose and vercel.json.
 - full_name: twtrubiks/docker-tutorial
   github_id: 106928246
   position: 722
@@ -163,6 +271,9 @@ sample:
   classifier_matched:
   - api/django_rest_framework_tutorial/asgi.py
   - api/django_rest_framework_tutorial/wsgi.py
+  judged_application: false
+  agrees: false
+  note: README is a beginner's Docker tutorial; the Django API in the tree is teaching material.
 - full_name: zhaoyingjun/chatbot
   github_id: 116697549
   position: 356
@@ -174,6 +285,10 @@ sample:
   - Chatbot-tensowflow2.0/Distribute_seq2seqchatbot/web/app.py
   - Chatbot-tensowflow2.0/Seq2seqchatbot/web/app.py
   - Chatbot_pytorch/Seq2seqchatbot/web/app.py
+  judged_application: null
+  agrees: null
+  note: README presents a train-it-yourself chatbot project for practice, but its last step runs a web
+    chat app (web/app.py with templates); no deployment instructions, so it could be either.
 - full_name: kaixindelele/ChatPaper
   github_id: 611305072
   position: 48
@@ -183,6 +298,10 @@ sample:
   classifier_reason: null
   classifier_matched:
   - HuggingFaceDeploy/app.py
+  judged_application: null
+  agrees: null
+  note: README gives equal standing to command-line scripts and to a Flask web service with docker-compose,
+    so whether it is a CLI tool or a deployed service is not settled.
 - full_name: netbox-community/netbox
   github_id: 52796596
   position: 56
@@ -192,6 +311,10 @@ sample:
   classifier_reason: null
   classifier_matched:
   - netbox/netbox/wsgi.py
+  judged_application: true
+  agrees: true
+  note: README describes a network source-of-truth application; the tree is a full Django project with
+    wsgi.py and upgrade.sh.
 - full_name: liangliangyy/DjangoBlog
   github_id: 72640835
   position: 168
@@ -201,6 +324,10 @@ sample:
   classifier_reason: null
   classifier_matched:
   - djangoblog/wsgi.py
+  judged_application: true
+  agrees: true
+  note: README describes a complete Django blog site to configure and run; the tree has a Dockerfile,
+    docker-compose and wsgi.py.
 - full_name: datamodel-code-generator/datamodel-code-generator
   github_id: 189179081
   position: 441
@@ -210,6 +337,10 @@ sample:
   classifier_reason: not an application
   classifier_matched:
   - installs its own name
+  judged_application: false
+  agrees: true
+  note: README describes a command-line code generator that turns OpenAPI and other schemas into Python
+    models.
 - full_name: mirumee/ariadne
   github_id: 140265025
   position: 500
@@ -219,6 +350,9 @@ sample:
   classifier_reason: not an application
   classifier_matched:
   - installs its own name
+  judged_application: false
+  agrees: true
+  note: README says it is a Python library for implementing GraphQL servers.
 - full_name: ag2ai/faststream
   github_id: 572911222
   position: 357
@@ -228,6 +362,10 @@ sample:
   classifier_reason: not an application
   classifier_matched:
   - installs its own name
+  judged_application: false
+  agrees: true
+  note: README describes a framework for writing message-queue producers and consumers, installed with
+    pip.
 - full_name: django-compressor/django-compressor
   github_id: 504028
   position: 480
@@ -237,6 +375,9 @@ sample:
   classifier_reason: not an application
   classifier_matched:
   - template
+  judged_application: false
+  agrees: true
+  note: README describes a reusable Django app that compresses JS and CSS through template tags.
 - full_name: fastapi/typer
   github_id: 229937405
   position: 123
@@ -246,6 +387,9 @@ sample:
   classifier_reason: not an application
   classifier_matched:
   - installs its own name
+  judged_application: false
+  agrees: true
+  note: README says Typer is a library for building CLI applications.
 - full_name: pyeventsourcing/eventsourcing
   github_id: 41365202
   position: 628
@@ -255,6 +399,9 @@ sample:
   classifier_reason: not an application
   classifier_matched:
   - installs its own name
+  judged_application: false
+  agrees: true
+  note: README says it is a library for event sourcing in Python.
 - full_name: flasgger/flasgger
   github_id: 39790596
   position: 338
@@ -264,6 +411,9 @@ sample:
   classifier_reason: not an application
   classifier_matched:
   - installs its own name
+  judged_application: false
+  agrees: true
+  note: README says it is a Flask extension that adds Swagger UI to an API; demo_app is only a demo.
 - full_name: vitalik/django-ninja
   github_id: 265194554
   position: 121
@@ -273,6 +423,9 @@ sample:
   classifier_reason: not an application
   classifier_matched:
   - installs its own name
+  judged_application: false
+  agrees: true
+  note: README says it is a web framework for building APIs with Django.
 - full_name: flask-api/flask-api
   github_id: 16862339
   position: 741
@@ -282,6 +435,10 @@ sample:
   classifier_reason: not an application
   classifier_matched:
   - installs its own name
+  judged_application: false
+  agrees: true
+  note: README says it is a drop-in replacement for Flask, installed with pip and imported to build browsable
+    APIs.
 - full_name: squidfunk/mkdocs-material
   github_id: 50617428
   position: 88
@@ -291,6 +448,9 @@ sample:
   classifier_reason: not an application
   classifier_matched:
   - installs its own name
+  judged_application: false
+  agrees: true
+  note: README describes a documentation framework on top of MkDocs that generates static sites.
 - full_name: ansible-community/ara
   github_id: 60729995
   position: 653
@@ -299,6 +459,11 @@ sample:
   classifier_step: '2.4'
   classifier_reason: ambiguous application status
   classifier_matched: []
+  judged_application: true
+  agrees: false
+  note: README documents running its Django REST API server and web reporting UI from container images,
+    with a live demo; it also ships an Ansible plugin and CLI, but most of the design centres on that
+    server.
 - full_name: ai-boost/awesome-prompts
   github_id: 745546184
   position: 227
@@ -307,6 +472,9 @@ sample:
   classifier_step: '2.4'
   classifier_reason: ambiguous application status
   classifier_matched: []
+  judged_application: false
+  agrees: true
+  note: README is a curated list of prompts; the tree holds only prompt files and assets.
 - full_name: microsoft/RD-Agent
   github_id: 781261349
   position: 57
@@ -315,6 +483,10 @@ sample:
   classifier_step: '2.4'
   classifier_reason: ambiguous application status
   classifier_matched: []
+  judged_application: false
+  agrees: true
+  note: README is an unfilled template; the tree is a Python package of agent and factor-extraction modules
+    and scripts, with no web app or service files.
 - full_name: srbhr/Resume-Matcher
   github_id: 253975496
   position: 77
@@ -323,6 +495,10 @@ sample:
   classifier_step: '2.4'
   classifier_reason: ambiguous application status
   classifier_matched: []
+  judged_application: true
+  agrees: false
+  note: README runs it as a Streamlit web app, or with docker-compose at localhost:80, and mentions a
+    script for deploying to Streamlit servers.
 - full_name: cookiecutter-flask/cookiecutter-flask
   github_id: 12153248
   position: 260
@@ -337,6 +513,9 @@ sample:
   - cookiecutter
   - template
   - cookiecutter
+  judged_application: false
+  agrees: true
+  note: README says it is a cookiecutter template for generating Flask projects.
 - full_name: mariocesar/sorl-thumbnail
   github_id: 1073323
   position: 776
@@ -346,6 +525,9 @@ sample:
   classifier_reason: not an application
   classifier_matched:
   - template
+  judged_application: false
+  agrees: true
+  note: 'README says ''Thumbnails for Django'': a reusable Django app added to other projects.'
 - full_name: pallets-eco/blinker
   github_id: 11147893
   position: 546
@@ -354,6 +536,10 @@ sample:
   classifier_step: '2.4'
   classifier_reason: ambiguous application status
   classifier_matched: []
+  judged_application: false
+  agrees: true
+  note: README describes a signal/event dispatching library; the tree is an installable package with docs
+    and tests.
 - full_name: AI4Finance-Foundation/FinRobot
   github_id: 763842651
   position: 242
@@ -363,6 +549,10 @@ sample:
   classifier_reason: not an application
   classifier_matched:
   - installs its own name
+  judged_application: false
+  agrees: true
+  note: README describes a pip-installable AI agent platform used through tutorial notebooks; the tree
+    has no web app or service.
 - full_name: zostera/django-bootstrap3
   github_id: 12082924
   position: 577
@@ -372,6 +562,10 @@ sample:
   classifier_reason: not an application
   classifier_matched:
   - installs its own name
+  judged_application: false
+  agrees: true
+  note: README describes a package added to INSTALLED_APPS for Bootstrap 3 template tags; the only runnable
+    site is an example.
 - full_name: wagtail/awesome-wagtail
   github_id: 63629422
   position: 613
@@ -380,3 +574,6 @@ sample:
   classifier_step: '2.4'
   classifier_reason: ambiguous application status
   classifier_matched: []
+  judged_application: false
+  agrees: true
+  note: README is a curated list of Wagtail resources; there is no code in the tree.
