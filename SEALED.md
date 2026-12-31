@@ -67,3 +67,10 @@ One entry per seal (`HELD-OUT.md`, "Sealing"). An entry is never edited; a corre
 - **SHA-256 of the complete output**:
   `7161186938f62759a80f49705089e601a5af93743c4e33bfb92a94a70c2d9c45`.
 - The output stays with Release evaluation until the results are published.
+
+## Alert list for the vexproof v1.0.0-rc.2 run on seal 2, 2026-12-31
+
+- **SHA-256 of the complete output it belongs to**:
+  `7161186938f62759a80f49705089e601a5af93743c4e33bfb92a94a70c2d9c45`.
+- **SHA-256 of the list**: `9cdabd39979bf73960fcdd5ce69a3132cab2d83d2ec4af2a301359298e4defc5`.
+- **SHA-256 of the key**: `56e5be580c8c93b98910686ab95589c71af067da353800d139d131097566eb50`.
