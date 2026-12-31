@@ -4,6 +4,8 @@
 
 ### Added
 
+- `SEALED.md`, seal 2: the workloads and observations of the 25 held-out projects chosen under
+  `SELECTION.md` version 4, without labels.
 - `also_installs.packages` accepts a package at a full GitHub commit, for lockfiles that take one from a
   git repository. The harness reads only PyPI pins from lockfiles, so such a package was silently missing.
 - `labels/osv-snapshot-2026-12-30.yaml`: the OSV snapshot for the 25 held-out projects, OSV's PyPI export

@@ -25,3 +25,27 @@ One entry per seal (`HELD-OUT.md`, "Sealing"). An entry is never edited; a corre
 - **Third-party files**: the sealed repository's `THIRD-PARTY-NOTICES.md` lists them with their licences.
   Two data files with no known licence are not included; `workloads/data/fetch.py` there downloads them
   and checks their SHA-256.
+
+## Seal 2, 2026-12-31
+
+- **Covers**: workloads, import-sweep settings and recorded observations. No labels: they are written
+  after the evaluation run, and sealed separately (`HELD-OUT.md`, "The order: seal, run, label, score").
+- **Sealed repository commit** (`py-reachability-bench-sealed`): `7514dc47e41083d17c2db8d3ce89382cc87a5712`
+- **SHA-256 of `git archive --format=tar <commit>`**:
+  `84241282d391a69f5c28dd35c0b144955bac12329ab9a56c8a2437cb106be1d4`, the same from two separate fresh
+  clones, with git 2.54.0 (Apple Git-157).
+- **Checked against** this repository at `714a575b160f83c6be8c89609543b4ab5c2295f9`.
+- **OSV snapshot**: `labels/osv-snapshot-2026-12-30.yaml`, 30 December 2026, SHA-256
+  `2210721ec864cd35cc003c09b4ed6a7d6bb268140ecd948e3961bf84c84ab796`, with a permanent copy in the release
+  `osv-pypi-2026-12-30`.
+- **Projects covered: 25**, all chosen by rule (`selection: rule-v4`), each with a sweep and a workload:
+  asrt_speechrecognition, music-tag-web, filecodebox, openagents, honcho, koboldai-client,
+  webodm, qodo-cover, yamtrack, instagraph, tinypilot, swirl-search, misago,
+  tradingview-webhook-bot, evalai, endurain, qexo, nextpy, mwmbl, zwift-offline, pontoon,
+  opencontracts, chatlm-mini-chinese, cloudproxy, flask-restful-example.
+- **Projects with no run-time check: none.**
+- **Labels for these projects: none.** The commit also holds the 36 projects of seal 1 with their labels;
+  this seal doesn't cover them.
+- **Third-party files**: the sealed repository's `THIRD-PARTY-NOTICES.md` lists them with their licences.
+  Three data files are not included; `workloads/data/fetch.py` there downloads them and checks their
+  SHA-256.
