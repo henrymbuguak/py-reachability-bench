@@ -74,3 +74,28 @@ One entry per seal (`HELD-OUT.md`, "Sealing"). An entry is never edited; a corre
   `7161186938f62759a80f49705089e601a5af93743c4e33bfb92a94a70c2d9c45`.
 - **SHA-256 of the list**: `9cdabd39979bf73960fcdd5ce69a3132cab2d83d2ec4af2a301359298e4defc5`.
 - **SHA-256 of the key**: `56e5be580c8c93b98910686ab95589c71af067da353800d139d131097566eb50`.
+
+## Seal 3, 2026-12-31
+
+The labels of the alert list above, written under `HELD-OUT.md` step 4 without knowing which alerts are
+scored.
+
+- **Sealed commit**: `009eb24ac3d8e2158afa2445f9a7a1fd5849bab2` in the private repository
+  `py-reachability-bench-sealed`.
+- **SHA-256 of its archive** (`git archive --format=tar <commit>`):
+  `cc6557b125ae31f8b30b3414c72975f4ca564ac128cc90c1ef3fe764cd503961`.
+- **List labelled**: the one with SHA-256
+  `9cdabd39979bf73960fcdd5ce69a3132cab2d83d2ec4af2a301359298e4defc5`, whole: 422 alerts in 23 of seal 2's
+  25 projects. The other two have no alert on it.
+- **Each label has a second method**: a second reader who was not shown the first label. A disagreement
+  makes the label unknown.
+- **Run checks: 121.** They cover every reachable label, every label about native code, and a random
+  sample of at least 10% of the others per project, drawn with a recorded seed before any check ran.
+- **OSV snapshot**: `labels/osv-snapshot-2026-12-30.yaml`, 30 December 2026, SHA-256
+  `2210721ec864cd35cc003c09b4ed6a7d6bb268140ecd948e3961bf84c84ab796`.
+- **Seal 2's workloads and observations are unchanged.** Observations made for the run checks are beside
+  them.
+- **Tool check**: no vexproof plugin, skill, MCP server or command was available to the labelling session
+  or to its ten second readers.
+- **Known gap**: one workload of seal 2 left part of its application unexercised. It stays as sealed, and
+  the commit records it.

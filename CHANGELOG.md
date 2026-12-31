@@ -4,6 +4,7 @@
 
 ### Added
 
+- `SEALED.md`, seal 3: the labels of the 422 alerts on the list for the vexproof `v1.0.0-rc.2` run.
 - `SEALED.md`, seal 2: the workloads and observations of the 25 held-out projects chosen under
   `SELECTION.md` version 4, without labels.
 - `also_installs.packages` accepts a package at a full GitHub commit, for lockfiles that take one from a
