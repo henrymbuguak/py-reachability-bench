@@ -1005,6 +1005,307 @@ projects:
     requirements: [requirements.txt]
     settings: null
 
+  # --- chosen by SELECTION.md version 5, search snapshot 2026-12-31 ---
+  - name: howtrader
+    repo: https://github.com/51bitquant/howtrader
+    github_id: 308662682
+    commit: 91072127078f1730a9c97cb040eb29634b2fa07f
+    commit_date: 2024-03-03
+    framework: flask
+    licence: MIT
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: kiwitcms
+    repo: https://github.com/kiwitcms/kiwitcms
+    github_id: 92381207
+    commit: 2934fc04f848e5811916ac901f9650d908283c30
+    commit_date: 2024-05-20
+    framework: django
+    licence: GPL-2.0
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.11", source: selection/log.yaml}
+    requirements: [requirements/base.txt]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: bk-sops
+    repo: https://github.com/TencentBlueKing/bk-sops
+    github_id: 153093579
+    commit: 7a5bacff169e167e63f52a566800dab0bc196f9a
+    commit_date: 2024-05-30
+    framework: django
+    licence: MIT # the log says BSD-3-Clause, from a third-party text in the same file
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.6", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: pepy
+    repo: https://github.com/psincraian/pepy
+    github_id: 135076214
+    commit: 4d2e1a89c1295307878992511de16c65354cc071
+    commit_date: 2024-05-25
+    framework: flask
+    licence: MIT
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [Pipfile.lock]
+    settings: null
+  - name: susunjadwal-backend
+    repo: https://github.com/ristekoss/susunjadwal-backend
+    github_id: 413543575
+    commit: 5b8f71068b62a0f1f684c616cb8e40c087861725
+    commit_date: 2023-08-07
+    framework: flask
+    licence: MIT
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: chat-with-your-data-solution-accelerator
+    repo: https://github.com/Azure-Samples/chat-with-your-data-solution-accelerator
+    github_id: 649943230
+    commit: 8a56849d42570f4c3d2124fcfa65d8b302d247fc
+    commit_date: 2024-05-31
+    framework: flask
+    licence: MIT
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.10", source: selection/log.yaml}
+    requirements: [poetry.lock]
+    settings: null
+  - name: rag-search
+    repo: https://github.com/thinkany-ai/rag-search
+    github_id: 777273508
+    commit: 0ca2d96876e04436a6af8e988f4555723e2b9577
+    commit_date: 2024-04-12
+    framework: fastapi
+    licence: Apache-2.0
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.9", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: nsupdate.info
+    repo: https://github.com/nsupdate-info/nsupdate.info
+    github_id: 13284138
+    commit: 74b1a17189e86c896dbacd4270abb6897046def5
+    commit_date: 2024-05-21
+    framework: django
+    licence: BSD-3-Clause
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [Pipfile.lock]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: lin-cms-flask
+    repo: https://github.com/logamee/lin-cms-flask
+    github_id: 165864588
+    commit: ae4a649a678e9e57d537d92c9a634648d6985e2d
+    commit_date: 2023-07-04
+    framework: flask
+    licence: MIT # the log says ISC, from a third-party text in the same file
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.9", source: selection/log.yaml}
+    requirements: [requirements-prod.txt]
+    settings: null
+  - name: courtlistener
+    repo: https://github.com/freelawproject/courtlistener
+    github_id: 22257580
+    commit: 7aac7069eecd15d6b9a1ec0b092fdf73db8e2561
+    commit_date: 2024-05-29
+    framework: django
+    licence: AGPL-3.0
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.12", source: selection/log.yaml}
+    requirements: [poetry.lock]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: ix
+    repo: https://github.com/kreneskyp/ix
+    github_id: 623760713
+    commit: d5868fc1d56d5616306e15b1a10a06256cc6e4d2
+    commit_date: 2024-03-03
+    framework: django
+    licence: MIT
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.9", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: vas3k.club
+    repo: https://github.com/vas3k/vas3k.club
+    github_id: 254190180
+    commit: 767a51f6013223a1877b2c4d4337acbf6582c16d
+    commit_date: 2024-05-16
+    framework: django
+    licence: MIT
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [Pipfile.lock]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: free-gpt4-web-api
+    repo: https://github.com/aledipa/Free-GPT4-WEB-API
+    github_id: 632131209
+    commit: 98208698543ca4c94e695052564f23ba0c8c0ca0
+    commit_date: 2024-05-31
+    framework: flask
+    licence: GPL-3.0
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.12", source: selection/log.yaml}
+    requirements: [Pipfile.lock]
+    settings: null
+  - name: marker-api
+    repo: https://github.com/adithya-s-k/marker-api
+    github_id: 798932873
+    commit: 7c7d973a8d95a6202583e414345f42a831f779ec
+    commit_date: 2024-05-31
+    framework: fastapi
+    licence: GPL-3.0
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.9", source: selection/log.yaml}
+    requirements: [poetry.lock]
+    settings: null
+  - name: ransomlook
+    repo: https://github.com/RansomLook/RansomLook
+    github_id: 524920744
+    commit: 7aa0a8a1225788f5262c0f8e6c6e4296f12dc832
+    commit_date: 2024-05-26
+    framework: flask
+    licence: GPL-3.0
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.10", source: selection/log.yaml}
+    requirements: [poetry.lock]
+    settings: null
+  - name: modelcache
+    repo: https://github.com/codefuse-ai/ModelCache
+    github_id: 712694669
+    commit: fedf74d51dce5f6fa614c9cfa80beb7eb70edbbb
+    commit_date: 2024-05-25
+    framework: flask
+    licence: Apache-2.0
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: vulnerability-lookup
+    repo: https://github.com/vulnerability-lookup/vulnerability-lookup
+    github_id: 572446652
+    commit: 212bcdecc404c218db3a038525d27ee3f7d39e53
+    commit_date: 2024-05-22
+    framework: flask
+    licence: AGPL-3.0
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.10", source: selection/log.yaml}
+    requirements: [poetry.lock]
+    settings: null
+  - name: python-type-challenges
+    repo: https://github.com/laike9m/Python-Type-Challenges
+    github_id: 708647543
+    commit: 07e0ec62a8689306630f2ba8bf756e7a630240d3
+    commit_date: 2024-04-11
+    framework: flask
+    licence: MIT
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.12", source: selection/log.yaml}
+    requirements: [pdm.lock]
+    settings: null
+  - name: code-review-gpt-gitlab
+    repo: https://github.com/mimo-x/Code-Review-GPT-Gitlab
+    github_id: 707248455
+    commit: 50b80e013ccb5607ea423ed94e380c5d6cf66644
+    commit_date: 2024-03-06
+    framework: flask
+    licence: MIT
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.9", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: lccn_predictor
+    repo: https://github.com/baoliay2008/lccn_predictor
+    github_id: 494329163
+    commit: 8df87ea39ef269d4fce96fa135c0da8cd91941ed
+    commit_date: 2024-04-26
+    framework: fastapi
+    licence: MIT
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.10", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: resumeio-to-pdf
+    repo: https://github.com/felipeall/resumeio-to-pdf
+    github_id: 561940055
+    commit: 6f9060bce5fd27937072eafeb78627410390f562
+    commit_date: 2024-03-10
+    framework: fastapi
+    licence: MIT
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.9", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: parse-video-py
+    repo: https://github.com/wujunwei928/parse-video-py
+    github_id: 781236985
+    commit: 6de8b5d78c90d8d5fbc4c8ef9f51e6f3c26cd26f
+    commit_date: 2024-05-11
+    framework: fastapi
+    licence: MIT
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.10", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: db-gpt
+    repo: https://github.com/TsinghuaDatabaseGroup/DB-GPT
+    github_id: 622408193
+    commit: 05c94e9c724da17bdb7bb1501d688dbb5bcfaa0d
+    commit_date: 2024-05-18
+    framework: fastapi
+    licence: Apache-2.0
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.10", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
+  - name: skylearn
+    repo: https://github.com/SkyCascade/SkyLearn
+    github_id: 865974516
+    commit: dece50a73552d9d7707d5a1149132f3f9daf099f
+    commit_date: 2024-05-24
+    framework: django
+    licence: MIT
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.8", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null # left for Curation, under the seal (HELD-OUT.md)
+  - name: streamrag
+    repo: https://github.com/video-db/StreamRAG
+    github_id: 744024490
+    commit: 31197ee407ac188624d293dd7a0b7f6db7ec1d2d
+    commit_date: 2024-01-31
+    framework: flask
+    licence: MIT
+    selection: rule-v5
+    role: held-out
+    python: {version: "3.9", source: selection/log.yaml}
+    requirements: [requirements.txt]
+    settings: null
 
 # Candidates screened in and left out, with the reason. They stay listed so the selection can be
 # checked: nothing was dropped for how a tool scored on it.

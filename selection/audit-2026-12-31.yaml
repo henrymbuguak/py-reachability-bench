@@ -1,0 +1,374 @@
+# Criterion-2 audit sample (SELECTION.md, "Audit sample for the application test").
+# Drawn by scripts/audit_sample.py. NOT JUDGED YET: the judge must be someone who did not run the
+# selection. Verdicts are added later and never change a decision in log.yaml.
+search_snapshot: '2026-12-31'
+rule_version: 5
+seed: 20261231
+population:
+  included: 212
+  excluded: 652
+drawn_by: uv run scripts/audit_sample.py 2026-12-31
+judged_by: null
+judged_at: null
+result: null
+sample:
+- full_name: fief-dev/fief
+  github_id: 444125382
+  position: 1821
+  commit: 9c7e72e4d37c078c722a5445bc12a6c1e159b274
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - fief/app.py
+  - fief/apps/api/app.py
+  - fief/apps/auth/app.py
+  - fief/apps/dashboard/app.py
+- full_name: starsliao/TenSunS
+  github_id: 452931090
+  position: 655
+  commit: 77deea5dcd0093f6b1ee63aa60fa34e886e7a6fe
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - flask-consul/manager.py
+- full_name: django/djangoproject.com
+  github_id: 690903
+  position: 657
+  commit: 115dc263a30c969eb0eb0731aec4045642ecccc6
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - Procfile
+  - djangoproject/wsgi.py
+- full_name: felipeall/resumeio-to-pdf
+  github_id: 561940055
+  position: 1639
+  commit: 6f9060bce5fd27937072eafeb78627410390f562
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - fly.toml
+  - app/main.py
+- full_name: LibreChat-AI/rag-api
+  github_id: 773345074
+  position: 1474
+  commit: 12427916d74d61ca02751c6358fbd21014a5757f
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - main.py
+- full_name: paperless-ngx/paperless-ngx
+  github_id: 458648791
+  position: 13
+  commit: e6b856e13f1de2daaf7887a8457044a78bacead5
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - src/paperless/asgi.py
+  - src/paperless/wsgi.py
+- full_name: kiwitcms/kiwitcms
+  github_id: 92381207
+  position: 1053
+  commit: 2934fc04f848e5811916ac901f9650d908283c30
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - tcms/wsgi.py
+- full_name: Cloud-CV/EvalAI
+  github_id: 71516397
+  position: 642
+  commit: be3c597d2c77ec9e1c8ce930b0cd5051a68f5b73
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - evalai/wsgi.py
+- full_name: nl8590687/ASRT_SpeechRecognition
+  github_id: 84089270
+  position: 128
+  commit: c289bfb6f7747c90635f22949d0d6ecc7bd2a769
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - asrserver_http.py
+- full_name: Tuhinshubhra/ExtAnalysis
+  github_id: 185171098
+  position: 1341
+  commit: 969e33ccce2b592bc847349f644f3bb8d440272d
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - extanalysis.py
+- full_name: Websoft9/websoft9
+  github_id: 322456167
+  position: 759
+  commit: 6b867f07433a8be9e16c4b41aac18e0912c863c7
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - apphub/src/main.py
+  - apphub/src/media.py
+- full_name: pinry/pinry
+  github_id: 8568252
+  position: 390
+  commit: fd116a5abe59266a61a6105706a8548a512c765c
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - pinry/wsgi.py
+- full_name: aboutcode-org/vulnerablecode
+  github_id: 91780998
+  position: 1740
+  commit: 433d3a65e13d1de77d17c8ee627aca7283da0a09
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - vulnerablecode/wsgi.py
+- full_name: plastic-labs/honcho
+  github_id: 689777286
+  position: 243
+  commit: a4632d4076d28d0a1acf4ab39a18b060defb8f2c
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - fly.toml
+  - src/main.py
+- full_name: iam-veeramalla/python-for-devops
+  github_id: 704025289
+  position: 233
+  commit: 14518aeb0a2e08f470f60892bbc83b0b7ba8b5eb
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - Day-15/github-jira.py
+  - simple-python-app/app.py
+- full_name: xtekky/gpt4free
+  github_id: 620936652
+  position: 24
+  commit: dd409d3f1ae3300146d43c7d2e870915cb79c9ef
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - g4f/gui/server/app.py
+- full_name: SunoAI-API/Suno-API
+  github_id: 777801345
+  position: 856
+  commit: 7952fb9b6f79c5ea831a279ce1e7469f3243565d
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - main.py
+- full_name: nsupdate-info/nsupdate.info
+  github_id: 13284138
+  position: 1211
+  commit: 74b1a17189e86c896dbacd4270abb6897046def5
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - src/nsupdate/wsgi.py
+- full_name: snarfed/bridgy
+  github_id: 2968000
+  position: 1199
+  commit: 699e583dea0395257df7125499337395b6d02b61
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - app.yaml
+  - flask_app.py
+  - flask_background.py
+- full_name: DHI/terracotta
+  github_id: 124049306
+  position: 1346
+  commit: 018f96341bbfcd3876f6f89a30b0fc59ec855599
+  classifier_decision: included
+  classifier_step: '2.3'
+  classifier_reason: null
+  classifier_matched:
+  - terracotta/server/app.py
+- full_name: evennia/evennia
+  github_id: 16120959
+  position: 633
+  commit: c40479f091db4dcc548e9a2826597d721083dda7
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: currenjin/site-for-developers
+  github_id: 567985067
+  position: 855
+  commit: 4c7ba5a91ffea6dd4e4ac66d81ea555c70eb47bc
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+- full_name: jrief/django-admin-sortable2
+  github_id: 11240449
+  position: 1469
+  commit: 28d65cc3534a436566d0e7ec350e60a080948d38
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+- full_name: fastapi-users/fastapi-users
+  github_id: 213025388
+  position: 304
+  commit: 6ac64ad293c39d14f5b226fd3a85c78d52add04b
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+- full_name: ionelmc/python-hunter
+  github_id: 32343292
+  position: 1489
+  commit: 5689bae52b2a8e32e7a4e509534486f136330a24
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+- full_name: TaskingAI/TaskingAI
+  github_id: 740338525
+  position: 360
+  commit: 3cdb2ac1a6aeeed821a0bc9317370f43b9388802
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: sml2h3/ddddocr
+  github_id: 385876627
+  position: 149
+  commit: d69979f642d63a3de66ba601d217d9428570f84d
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: castorini/rank_llm
+  github_id: 675847796
+  position: 1378
+  commit: 7db69439b261162a10a60d597d6b42d323f6a7f1
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+- full_name: qodo-ai/qodo-cover
+  github_id: 802434683
+  position: 332
+  commit: 4cbfe4e8e2552087efe07b8ce14c3355010eb47a
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+- full_name: shibing624/text2vec
+  github_id: 221121871
+  position: 383
+  commit: b2c4876bbe6180429ca069068c69924a54c9c311
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: vsys-host/shkeeper.io
+  github_id: 488519742
+  position: 1519
+  commit: cfe84509f7b0726a06c35f3285037922e0fee0e1
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+- full_name: run-llama/llama_index
+  github_id: 560704231
+  position: 20
+  commit: e73f57ea8a59eec18c60f660a2cd3b3a5fc95af6
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+- full_name: ydf0509/funboost
+  github_id: 441725814
+  position: 1141
+  commit: 4f4c3d7f70346200b13100a5b46b4dffef5c8e94
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: NVlabs/VILA
+  github_id: 762193211
+  position: 483
+  commit: 48aadd55c450b182f82f88ad340800428fa3a161
+  classifier_decision: excluded
+  classifier_step: '2.1'
+  classifier_reason: not an application
+  classifier_matched:
+  - demo
+- full_name: django-commons/django-simple-history
+  github_id: 1447882
+  position: 549
+  commit: 2a2bec97e0415feee7ab8d80e4492480506f3a09
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+- full_name: rotemweiss57/gpt-newspaper
+  github_id: 745931082
+  position: 1020
+  commit: b86aff2d2c208c6abc44a51f443948bfae2d08cc
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+- full_name: codingjoe/django-health-check
+  github_id: 2238739
+  position: 981
+  commit: 251b1562c1a7b4bb95b46066fbde0bfaac41567b
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name
+- full_name: long2ice/fastapi-cache
+  github_id: 290160721
+  position: 845
+  commit: 865dba19a51d27c9015249c43c82e5b544d60ed6
+  classifier_decision: excluded
+  classifier_step: '2.4'
+  classifier_reason: ambiguous application status
+  classifier_matched: []
+- full_name: plotly/dash
+  github_id: 33702544
+  position: 45
+  commit: 560b230e8339fb6c945cf0c23d43a18c59ec0ea4
+  classifier_decision: excluded
+  classifier_step: '2.1'
+  classifier_reason: not an application
+  classifier_matched:
+  - tutorial
+- full_name: RealOrangeOne/django-tasks
+  github_id: 755166719
+  position: 1605
+  commit: b8385aba09b6d4c836afe4139f0e4b8029908a5d
+  classifier_decision: excluded
+  classifier_step: '2.2'
+  classifier_reason: not an application
+  classifier_matched:
+  - installs its own name

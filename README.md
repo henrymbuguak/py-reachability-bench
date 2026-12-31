@@ -32,7 +32,7 @@ it themselves.
 
 ## Status (31 December 2026)
 
-All 67 pinned projects are now `tuning`, and none is held-out.
+92 projects are pinned: 67 are `tuning` and 25 are held-out.
 
 - **The six original tuning projects: complete, in this repository.** 812 labels: 242 reachable, 447
   not-reachable and 123 unknown. Each is confirmed by a second method. 421 also have a run check (a
@@ -52,7 +52,9 @@ All 67 pinned projects are now `tuning`, and none is held-out.
   that evaluation's list, not every advisory that affects these projects; `filecodebox` and `tinypilot`
   had no alert on it. The [results](https://github.com/henrymbuguak/vexproof/pull/163) are published, so
   these projects can't give a held-out figure again.
-- **Held-out projects: none.** The next held-out figure needs a new selection (`HELD-OUT.md`).
+- **The 25 held-out projects: chosen, with nothing made for them yet.** `SELECTION.md` version 5 chose them on
+  31 December 2026 (`selection/README.md`). Their workloads, observations and labels don't exist yet, and will
+  be made and sealed in the order that `HELD-OUT.md` sets.
 
 A command that takes every tuning project by default (`harness/trace.py all`, `scripts/label_targets.py`)
 now takes all 67 of them, but the files of 61 are not here. Name the projects you want. For any of the 61,

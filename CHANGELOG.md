@@ -28,6 +28,10 @@
 
 ### Added
 
+- Selection run on search snapshot 2026-12-31 under `SELECTION.md` version 5: 25 held-out projects added
+  (`selection: rule-v5`), 92 pinned in all. The run stopped at 25, after 1,863 of 2,704 candidates. The
+  funnel, one stop during the run and known errors are in `selection/README.md`. The audit sample is drawn,
+  not judged yet.
 - `SEALED.md`, seal 3: the labels of the 422 alerts on the list for the vexproof `v1.0.0-rc.2` run.
 - `SEALED.md`, seal 2: the workloads and observations of the 25 held-out projects chosen under
   `SELECTION.md` version 4, without labels.
