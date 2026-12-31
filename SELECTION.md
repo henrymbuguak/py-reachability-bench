@@ -140,7 +140,7 @@ one that fails is recorded as `failed_at_criterion` with its reason.
    heading, parsed (never rendered) with markdown-it-py 3.0.0 in CommonMark mode, or with
    docutils 0.21.2 for `.rst`. Images, badges and raw HTML are dropped. Steps run in order, and
    the first that decides wins:
-   1. **Excluded** if the description or lead contains a non-application marker: template,
+   1. **Excluded** if the repository's name, description or lead contains a non-application marker: template,
       boilerplate, starter, cookiecutter, skeleton, scaffold, tutorial, workshop, vulnerable,
       demo, demonstration, example (not in "for example"), sample, showcase, "companion code", or
       "this course".
@@ -158,7 +158,9 @@ one that fails is recorded as `failed_at_criterion` with its reason.
       instead. Command-line, task-queue and desktop objects (`typer.Typer()`, `Celery()`,
       `QApplication()`) don't count. Folders whose names start with test, example, sample, demo,
       doc, sandbox, bench, script, tutorial, node_modules, venv or a dot are skipped, and so are
-      folders with the word template, templates or cookiecutter in their name.
+      folders, and Python files, with one of these words in their name: template, templates, templated,
+      cookiecutter, demo, demos, example, examples, sample, samples, tutorial, tutorials, notebook,
+      notebooks, test or tests.
       Dockerfiles and compose files don't count, because libraries keep them for
       development.
    4. **Otherwise excluded** as "ambiguous application status". Exclusion is the tie-break, so the
@@ -168,19 +170,27 @@ one that fails is recorded as `failed_at_criterion` with its reason.
 
    **How well it works on known cases.** The test was developed against these cases, so they are
    in-sample figures, not an error rate. Read at their pinned commits:
-   - Of the 42 projects chosen before version 4, it includes all 41 web applications, and excludes the
-     one that isn't a web application, openapi-python-client, which version 3 let in.
+   - Of the 42 projects chosen before version 4, it includes 40 of the 41 web applications, and excludes
+     the one that isn't a web application, openapi-python-client, which version 3 let in. The one it
+     misses is fastapi-realworld-example-app, for the word "example" in its name.
    - Of the other four mistakes the version 3 audit found, two are fixed: a course whose README
      says "this course", and a CMS framework whose entry point was in its project template. Two
      remain: a course and a set of crawler exercises, each with a small Flask app in an ordinary
      folder. Excluding those would take words such as "course", which also describe real
      applications.
 
-   Version 5 uses version 4's test unchanged. That test let in one project known not to be a web
-   application, the command-line tool qodo-cover, and only narrows version 3's: given the same tree, everything version 3 excluded is still
-   excluded. The version 3 audit put the error at 5 of 20 inclusions and 0 of 20 exclusions
-   (`selection/README.md`). Version 4's audit sample is drawn but
-   not judged yet. This version's own error is estimated after selection (see "Auditability").
+   The version 4 audit found the test wrong, or its judge unsure, on 7 of 20 inclusions and 2 of 20
+   exclusions (`selection/README.md`). Version 5 narrows the test in two ways because of it: a marker in the
+   repository's name counts, and an entry point in a folder or file named as a demo, example, sample,
+   tutorial, notebook, test or template doesn't. Run again on the logged version 4 inclusions, this
+   excludes 7 of 149, among them 2 of the 5 that the audit's judge called not an application, and
+   qodo-cover. Three of those 5 stay included: a framework, a library and a terminal tool. Excluding every README
+   that says "framework" or "library" would also exclude real applications such as CTFd. The two wrong
+   exclusions aren't fixed either: exclusion is the tie-break.
+
+   Version 5 only narrows version 4, which only narrowed version 3: given the same tree, everything an
+   earlier version excluded is still excluded. Version 5's own error is estimated after selection (see
+   "Auditability").
 3. **Not already used, pinned or a duplicate.** Excluded, mechanically, if any of these holds:
    - the repository is listed in `selection/used.yaml`: public repositories outside
      `projects.yaml` that were considered by hand, or that Development says it scanned, read or
@@ -411,7 +421,11 @@ version 4 are `role: tuning`, and since the results of vexproof v1.0.0-rc.2 so a
   - **`selection/used.yaml`** gains the 43 repositories that Development named on 31 December 2026
     (issue 82), 224 in all: 8 it scanned on 26 December, which its first answer missed, 33 it fetched fix
     commits from, and 2 that a pinned project installs from outside PyPI. None of them is a pinned project.
-  - **Nothing else changes in what is chosen:** the cutoff, searches, criteria, application test, install
-    procedure and stopping point are version 4's.
+  - **The application test** also reads the repository's name for non-application markers, and skips entry
+    points in folders and files named as demos, examples, samples, tutorials, notebooks, tests or templates.
+    The version 4 audit is the reason, and the change was checked on logged decisions and pinned
+    projects only.
+  - **Nothing else changes in what is chosen:** the cutoff, searches, other criteria, install procedure
+    and stopping point are version 4's.
   - Candidates drawn for an earlier audit are left out of the audit sample whether or not they were
     judged. The script already did this; the text now says so.

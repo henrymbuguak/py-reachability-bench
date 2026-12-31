@@ -4,8 +4,12 @@
 
 ### Changed
 
+- The version 4 audit sample is judged (`selection/README.md`): the application test was wrong, or the judge
+  unsure, on 9 of 40. No decision changed.
 - `SELECTION.md` version 5, proposed for the next held-out set. It adds 43 repositories to
-  `selection/used.yaml` that Development named on issue 82. The criteria are version 4's. Results will
+  `selection/used.yaml` that Development named on issue 82. It also narrows the application test, because of the version 4
+  audit: a marker word in the repository's name counts, and entry points in demo, example, notebook, test or
+  template files don't. The other criteria are version 4's. Results will
   also report the groups on package versions that an earlier set installs, and the figures without them. It
   takes effect once it is merged and tagged `selection-v5`, and no search is run before that.
 - **The 25 `rule-v4` projects are now `role: tuning`**, because their
