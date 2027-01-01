@@ -28,6 +28,11 @@
 
 ### Added
 
+- `SEALED.md`, seal 4: the workloads and observations of the 25 held-out projects chosen under
+  `SELECTION.md` version 5, without labels.
+- `labels/osv-snapshot-2026-12-31.yaml`: the OSV snapshot for the 25 held-out projects of version 5, OSV's PyPI
+  export of 31 December 2026 (27,537 records), with a permanent copy in the release `osv-pypi-2026-12-31`.
+  It is fixed before their first seal. The earlier snapshots are unchanged.
 - Selection run on search snapshot 2026-12-31 under `SELECTION.md` version 5: 25 held-out projects added
   (`selection: rule-v5`), 92 pinned in all. The run stopped at 25, after 1,863 of 2,704 candidates. The
   funnel, one stop during the run and known errors are in `selection/README.md`. The audit sample is drawn,

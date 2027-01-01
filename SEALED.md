@@ -99,3 +99,28 @@ scored.
   or to its ten second readers.
 - **Known gap**: one workload of seal 2 left part of its application unexercised. It stays as sealed, and
   the commit records it.
+
+## Seal 4, 2027-01-01
+
+- **Covers**: workloads, import-sweep settings and recorded observations. No labels: they are written
+  after the evaluation run, and sealed separately (`HELD-OUT.md`, "The order: seal, run, label, score").
+- **Sealed repository commit** (`py-reachability-bench-sealed`): `6b4988c099af9132796779a0cd92968ea396ca34`
+- **SHA-256 of `git archive --format=tar <commit>`**:
+  `0bee6bfbfc6469b7f5a05a9f7c6963a4fe8f7257276ecae6af4e0c1fa83eb8f2`, the same from two separate fresh
+  clones, with git 2.54.0 (Apple Git-157).
+- **Checked against** this repository at `7ee0c8a85d320717781d76a3be03291953e4878b`.
+- **OSV snapshot**: `labels/osv-snapshot-2026-12-31.yaml`, 31 December 2026, SHA-256
+  `e54b4366ff724d38c60d970bf9638ae0609af534bbdabd0c0374e60ed35d9b4a`, with a permanent copy in the release
+  `osv-pypi-2026-12-31`.
+- **Projects covered: 25**, all chosen by rule (`selection: rule-v5`), each with a sweep and a workload:
+  howtrader, kiwitcms, bk-sops, pepy, susunjadwal-backend, chat-with-your-data-solution-accelerator,
+  rag-search, nsupdate.info, lin-cms-flask, courtlistener, ix, vas3k.club, free-gpt4-web-api,
+  marker-api, ransomlook, modelcache, vulnerability-lookup, python-type-challenges,
+  code-review-gpt-gitlab, lccn_predictor, resumeio-to-pdf, parse-video-py, db-gpt, skylearn, streamrag.
+- **Projects with no run-time check: none.**
+- **Labels for these projects: none.** The commit also holds the projects of seals 1 to 3; this seal
+  doesn't cover them.
+- **Known gaps**: some workloads leave part of their application unexercised. The sealed commit records which.
+- **Third-party files**: the sealed repository's `THIRD-PARTY-NOTICES.md` lists them with their licences.
+  Some data files are not included; `workloads/data/fetch.py` there downloads them and checks their
+  SHA-256.
