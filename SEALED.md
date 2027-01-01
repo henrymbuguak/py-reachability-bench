@@ -142,3 +142,10 @@ scored.
 - **SHA-256 of the complete output**:
   `28493aaa5e7f29b6c39ec9b97f1d685d0013d686d33c3fed00a385d2903340d8`.
 - The output stays with Release evaluation until the results are published.
+
+## Alert list for the vexproof v1.0.0-rc.3 run on seal 4, 2027-01-01
+
+- **SHA-256 of the complete output it belongs to**:
+  `28493aaa5e7f29b6c39ec9b97f1d685d0013d686d33c3fed00a385d2903340d8`.
+- **SHA-256 of the list**: `dc5b3e189b8c7e7911303d1a0224bbf9b4624112b71cb9f2d3d2c065a9354cb9`.
+- **SHA-256 of the key**: `eda94e18ac6c8d1d8abd21e3f439b76985440bc0becb2261248e3f5dea81d5b0`.
