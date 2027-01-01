@@ -1,0 +1,8 @@
+# The OSV snapshot for the held-out set chosen under SELECTION.md version 5 (HELD-OUT.md, step 1).
+# Fixed before that set's first seal; the evaluation run and the labels both use it. The earlier
+# sets keep their own files. A tool checks the zip against sha256 before using it.
+date: 2026-12-31
+url: https://osv-vulnerabilities.storage.googleapis.com/PyPI/all.zip # where it came from; changes daily
+archive: https://github.com/henrymbuguak/py-reachability-bench/releases/download/osv-pypi-2026-12-31/osv-pypi-2026-12-31.zip # permanent copy (release osv-pypi-2026-12-31)
+sha256: e54b4366ff724d38c60d970bf9638ae0609af534bbdabd0c0374e60ed35d9b4a
+advisories: 27537 # records in the zip

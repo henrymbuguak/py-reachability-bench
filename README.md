@@ -23,6 +23,7 @@ it themselves.
 | `labels/<project>.yaml` | The labels for the six original tuning projects; those for the 36 projects of seal 1 are in the [`seal-1` release](https://github.com/henrymbuguak/py-reachability-bench/releases/tag/seal-1), and those for 23 of the 25 of seal 2 in the [`seal-3` release](https://github.com/henrymbuguak/py-reachability-bench/releases/tag/seal-3) |
 | `labels/osv-snapshot.yaml` | The pinned OSV snapshot the labels and tool runs read advisories from, for the six original projects and the 36 of seal 1 |
 | `labels/osv-snapshot-2026-12-30.yaml` | The pinned OSV snapshot for the 25 projects chosen under `SELECTION.md` version 4 |
+| `labels/osv-snapshot-2026-12-31.yaml` | The pinned OSV snapshot for the 25 projects chosen under `SELECTION.md` version 5 |
 | `scripts/label_targets.py` | Lists the advisories a project needs a label for, and writes a skeleton label file |
 | `scripts/check_projects.py` | Checks `projects.yaml`, and with `--clones` checks each pin against local clones |
 | `harness/` | The tracing harness: runs each project in Docker and records what loads and executes (`harness/README.md`) |
